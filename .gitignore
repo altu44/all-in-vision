@@ -1,0 +1,11 @@
+# Datos y modelos (pesan mucho)
+data/
+models/
+
+# Experimentos de MLflow
+mlruns/
+
+# Entorno virtual y caché de Python
+.venv/
+__pycache__/
+.ipynb_checkpoints/
