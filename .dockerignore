@@ -1,0 +1,7 @@
+.git
+data
+models
+mlruns
+.venv
+__pycache__
+*.pt
