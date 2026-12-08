@@ -9,3 +9,6 @@ mlruns/
 .venv/
 __pycache__/
 .ipynb_checkpoints/
+
+# Pesos de modelos descargados (pesan mucho)
+*.pt

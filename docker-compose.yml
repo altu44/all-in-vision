@@ -1,0 +1,8 @@
+services:
+  jupyter:
+    build: .
+    ports:
+      - "127.0.0.1:8888:8888"   # solo accesible desde este equipo (seguridad)
+    volumes:
+      - .:/proyecto             # el código y los datos viven en el repo, no en la imagen
+    ipc: host                   # memoria compartida, recomendado por Ultralytics
