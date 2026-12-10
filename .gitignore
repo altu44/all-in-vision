@@ -12,3 +12,7 @@ __pycache__/
 
 # Pesos de modelos descargados (pesan mucho)
 *.pt
+
+# Autorización con datos de contacto reales: solo en local (la plantilla en blanco sí va a git)
+docs/permisos/autorizacion_imagen.html
+docs/permisos/autorizacion_imagen.pdf

@@ -6,3 +6,25 @@ services:
     volumes:
       - .:/proyecto             # el código y los datos viven en el repo, no en la imagen
     ipc: host                   # memoria compartida, recomendado por Ultralytics
+    environment:
+      # Ultralytics registra solo en este servidor (se llama "mlflow" dentro de la red de compose)
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MLFLOW_EXPERIMENT_NAME: all-in-vision
+    depends_on:
+      - mlflow
+
+  mlflow:
+    build: .                    # misma imagen (ya trae mlflow)
+    # Metadatos en SQLite y artefactos (pesos, gráficas) en carpetas dentro de /proyecto/mlruns,
+    # que está en .gitignore. El servidor guarda los artefactos que le envía el cliente por HTTP.
+    # --allowed-hosts: MLflow rechaza por seguridad cualquier Host que no esté en la lista
+    # (y "mlflow:5000", el nombre que usa Jupyter dentro de la red de compose, no viene por defecto).
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////proyecto/mlruns/mlflow.db
+      --artifacts-destination /proyecto/mlruns/artifacts
+      --allowed-hosts mlflow:5000,localhost:5000,127.0.0.1:5000
+    ports:
+      - "127.0.0.1:5000:5000"   # solo accesible desde este equipo
+    volumes:
+      - .:/proyecto
