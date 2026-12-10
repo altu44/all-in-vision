@@ -69,7 +69,7 @@ Todo se hizo antes de subir las fotos a Roboflow:
 2. **Ubicación GPS borrada** de los metadatos EXIF en las 34 fotos que la tenían. Se hizo sin recomprimir la imagen y comprobamos píxel a píxel que no cambiaba.
 3. **Fotogramas de vídeo** (sesión s04): 19 fotogramas, uno cada ~2,75 s. De cada momento se cogió el más nítido de ±0,5 s, medido con la varianza del Laplaciano (una medida de nitidez).
 4. **Descartados:** 3 vídeos duplicados y 2 PDF escaneados (en `data/propias/descartados/`).
-5. **Foto excluida:** `s01_001.jpg` sale con dos compañeros (Igor y Maitane). **No se subió a Roboflow** y solo se usa en local, como imagen sin etiquetas. Ver el apartado 6.
+5. **Foto excluida:** `s01_001.jpg` sale con dos compañeros (Igor y Maitane). **No se usa en el proyecto** (decisión del 2026-12-10): no se subió a Roboflow ni forma parte de ningún conjunto. Ver el apartado 6.
 
 De 108 fotos quedan **107 etiquetadas**.
 
@@ -137,7 +137,7 @@ Generado con `src/aumentar_test.py` (semilla 42, reproducible):
 
 - **Dataset público:** dominio público, sin restricciones de uso.
 - **Fotos propias:** hechas por el equipo, solo para uso académico. Las fotos no se suben a GitHub (`data/` está en `.gitignore`).
-- **Personas:** la única foto con personas identificables (`s01_001.jpg`) queda fuera de Roboflow y del repositorio. Hay una autorización de cesión de imagen; en git solo va la plantilla en blanco (`docs/permisos/autorizacion_imagen_plantilla.pdf`), no las copias firmadas.
+- **Personas:** la única foto con personas identificables (`s01_001.jpg`) queda fuera de Roboflow y del repositorio. Como no se usa, no se ha pedido la firma de la autorización de imagen; la plantilla queda en `docs/permisos/autorizacion_imagen_plantilla.pdf` por si se necesitara en el futuro.
 - **Metadatos:** se borró la ubicación GPS de todas las fotos.
 
 ## 7. Limitaciones conocidas
