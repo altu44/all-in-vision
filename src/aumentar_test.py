@@ -3,6 +3,11 @@ para formar un conjunto de test de robustez.
 
 Uso (Docker):
   docker compose run --rm jupyter python /proyecto/src/aumentar_test.py --entrada data/propias/roboflow
+Reparto usado (cada sesión entera en un solo conjunto, sin fugas):
+  test:        --sesiones s01,s02,s03 --min 14 --max 19
+  val propia:  --sesiones s04 --salida data/propias/val_propia
+  val pública aumentada: --entrada data/cartas/valid --yaml-entrada data/cartas/data.yaml
+                         --salida data/cartas/valid_aumentado --min 1 --max 1
 Autocomprobación:
   ... python /proyecto/src/aumentar_test.py --autocomprobar
 
@@ -236,6 +241,9 @@ def main(args):
     names_ref = leer_nombres(args.yaml_ref)
     names_exp = leer_nombres(ruta_yaml)
     pares = buscar_pares(entrada)
+    if args.sesiones:  # solo las fotos de esas sesiones (prefijo sXX_ del nombre)
+        elegidas = set(args.sesiones.split(","))
+        pares = [p for p in pares if p[1].name.split("_")[0] in elegidas]
     if not pares:
         sys.exit(f"ERROR: no hay imágenes en {entrada}")
 
@@ -374,6 +382,7 @@ def parsear():
     ap.add_argument("--max", type=int, default=15, help="máx. de variantes por imagen")
     ap.add_argument("--lado-max", type=int, default=1280,
                     help="reduce las imágenes cuyo lado mayor supere este valor (0 = no reducir)")
+    ap.add_argument("--sesiones", help="sesiones a usar, separadas por comas (p. ej. s01,s02,s03); def.: todas")
     ap.add_argument("--semilla", type=int, default=42)
     ap.add_argument("--sobrescribir", action="store_true")
     ap.add_argument("--autocomprobar", action="store_true")

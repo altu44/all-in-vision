@@ -43,7 +43,7 @@ No detectar una carta es menos grave: se nota que falta y se puede volver a enfo
 
 | Medida | Qué mide | Objetivo |
 |---|---|---|
-| **Fotos totalmente correctas** (medida del caso de uso) | % de las 107 fotos propias en las que se detectan **todas** las cartas y **ninguna** con la clase equivocada | **≥ 80 %** |
+| **Fotos totalmente correctas** (medida del caso de uso) | % de las 84 fotos propias del test (sesiones s01-s03) en las que se detectan **todas** las cartas y **ninguna** con la clase equivocada | **≥ 80 %** |
 | mAP50 | Calidad general del detector (la métrica estándar de YOLO) | Se informa para comparar YOLO y DETR |
 | Precisión y recall | Cuántas detecciones son correctas y cuántas cartas se encuentran | Se informa |
 | Confusiones 6↔9 | Cuántas veces se confunde un 6 con un 9 o al revés | Se informa aparte, por ser el error de mayor impacto |

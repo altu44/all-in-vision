@@ -3,7 +3,9 @@
 # archivo; por eso se usa una ruta absoluta.
 #
 # - train y val: dataset público de cartas (Roboflow). Con ellos se entrena y se ajusta.
-# - test: NUESTRAS fotos (107 originales + variantes transformadas). Es el examen final:
+# - test: NUESTRAS fotos de las sesiones s01-s03 (84 originales + variantes transformadas).
+#   La sesión s04 se reserva como validación propia (data/propias/val_propia) para elegir modelo.
+#   Es el examen final:
 #   NO se usa hasta el final, una sola vez, para no ajustar el modelo mirando el test.
 path: /proyecto/data
 train: cartas/train/images

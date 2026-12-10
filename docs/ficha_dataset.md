@@ -9,8 +9,10 @@ Detección de las 52 cartas de la baraja francesa con YOLO. Proyecto de Julen Al
 | Conjunto | Uso | Imágenes | Cajas | Origen |
 |---|---|---|---|---|
 | **Playing Cards v3** (público) | Entrenamiento y validación | 10.100 | 40.400 | Roboflow Universe, sintético |
-| **Fotos propias** | Test reservado (métrica principal) | 107 | 742 | Hechas por el equipo con el móvil |
-| **Fotos propias aumentadas** | Test de robustez | 1.414 (107 originales + 1.307 variantes) | 9.797 | Generadas con `src/aumentar_test.py` |
+| **Fotos propias s01-s03** | Test reservado (métrica principal) | 84 | 595 | Hechas por el equipo con el móvil |
+| **Fotos propias s01-s03 aumentadas** | Test de robustez | 1.468 (84 originales + 1.384 variantes) | 10.378 | Generadas con `src/aumentar_test.py` |
+| **Fotos propias s04 + variantes** | Validación propia (elegir el mejor modelo) | 293 (23 originales + 270 variantes) | 1.874 | Ídem |
+| **Validación pública aumentada** | Validación (confirmar la elección) | 2.020 variantes | 8.071 | Ídem, sobre la validación pública |
 
 La idea es entrenar solo con el dataset público y medir con fotos nuestras, que el modelo no ha visto nunca. Así sabemos si funciona fuera del dataset con el que aprendió: con nuestras barajas, nuestra luz y nuestro móvil.
 
@@ -114,13 +116,13 @@ Un recorte real de cada clase, sacado de nuestras fotos:
 
 ### 4.6 Problema pendiente
 
-Roboflow exportó las fotos **redimensionadas a 512 × 512 estirándolas** (opción *Resize* activada por defecto). Como las fotos del móvil no son cuadradas, las cartas salen algo deformadas. **Pendiente:** crear una versión nueva sin *Resize*, exportar otra vez y regenerar el test de robustez.
+Roboflow exportó las fotos **redimensionadas a 512 × 512 estirándolas** (opción *Resize* activada por defecto). Como las fotos del móvil no son cuadradas, las cartas salían algo deformadas. **Resuelto:** se creó la versión 3 sin *Resize*, se exportó otra vez y se regeneraron los conjuntos aumentados (las imágenes se reducen a 1280 px de lado mayor sin deformarlas).
 
 ## 5. Test de robustez (fotos aumentadas)
 
 Generado con `src/aumentar_test.py` (semilla 42, reproducible):
 
-- De cada una de las 107 fotos salen **entre 10 y 15 variantes**, más la original. Total: 1.414 imágenes y 9.797 cajas.
+- De cada una de las 84 fotos del test (sesiones s01, s02 y s03) salen **entre 14 y 19 variantes**, más la original. Total: 1.468 imágenes y 10.378 cajas.
 - Cada variante combina al azar 2-4 transformaciones:
   - **geométricas:** giro de hasta ±15°, escala 0,85-1,15, perspectiva leve, desplazamiento;
   - **de luz y color:** brillo y contraste, gamma 0,6-1,6, tono y saturación;
@@ -130,8 +132,19 @@ Generado con `src/aumentar_test.py` (semilla 42, reproducible):
 - `data/propias/test_aumentado/procedencia.csv` indica de qué foto sale cada variante y qué transformaciones lleva.
 
 **Cómo se usa:** las variantes **no cuentan como fotos nuevas**. Son la misma escena con otro aspecto. Por eso:
-- la **métrica principal** se calcula solo con las 107 originales;
+- la **métrica principal** se calcula solo con las 84 originales;
 - las variantes sirven para medir **cuánto empeora** el modelo con giros, poca luz o desenfoque.
+
+### 5.1 Validación para elegir el modelo
+
+Problema: la validación pública se parece demasiado al entrenamiento (siempre 3 cartas en abanico, 720 × 720). El baseline ya pasa de **0,99 de mAP50 en la época 6**, así que no sirve para decidir qué modelo es mejor. Y el test no se puede usar para elegir, porque entonces dejaría de ser un examen honesto.
+
+Solución (decidida el 2026-12-10):
+- **Validación propia: la sesión s04 entera** (baraja de Dani, fondo de silla). Se elige s04 porque así el test conserva las dos barajas y la sesión difícil (s02), y porque 19 de sus 23 fotos son fotogramas de vídeo muy parecidos entre sí, que en el test casi contarían como una sola foto. Coste: el test pasa de 107 a 84 fotos y ya no mide el fondo de silla. Se genera con `--sesiones s04` y 10-15 variantes por foto, en `data/propias/val_propia/`.
+- **Validación pública aumentada:** una variante transformada por cada imagen de la validación pública (2.020), en `data/cartas/valid_aumentado/`. Mismas transformaciones que el test.
+- **Cómo se elige el mejor modelo:** 1) mAP50-95 en la validación propia; 2) mAP50-95 en la validación pública aumentada, para confirmar; 3) FPS para desempatar. El test se ejecuta una sola vez, con el modelo ya elegido.
+
+Ninguna sesión está en dos conjuntos a la vez (comprobado por nombre de archivo).
 
 ## 6. Permisos y privacidad
 
