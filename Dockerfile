@@ -1,8 +1,9 @@
 # Imagen oficial de Ultralytics (CPU) con versión fija: trae ultralytics, torch, opencv, pandas y pillow
 FROM ultralytics/ultralytics:8.4.230-cpu
 
-# JupyterLab para ejecutar notebooks, y pandas (la imagen no lo trae y el notebook lo usa)
-RUN pip install --no-cache-dir jupyterlab pandas
+# JupyterLab para ejecutar notebooks, pandas (el notebook lo usa) y MLflow (seguimiento de experimentos;
+# Ultralytics lo detecta solo y registra parámetros, métricas y pesos)
+RUN pip install --no-cache-dir jupyterlab pandas mlflow
 
 # El código del proyecto llega montado como volumen en /proyecto
 WORKDIR /proyecto
