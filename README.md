@@ -22,8 +22,10 @@ YOLO solo hace la visión. Las probabilidades y la estrategia son código aparte
 | --- | --- |
 | Hello World con YOLO preentrenado | ✅ Hecho: `notebooks/01_hello_world.ipynb` |
 | Entorno reproducible (Docker + Jupyter) | ✅ Hecho |
-| Dataset (Roboflow Universe + fotos propias como test) | ⏳ Pendiente |
-| Entrenamiento: baseline y mejora con MLflow | ⏳ Pendiente |
+| Dataset (Roboflow Universe + fotos propias como validación y test) | ✅ Hecho: [ficha del dataset](docs/ficha_dataset.md) |
+| Definiciones previas (entrada, objetivo, medida de éxito...) | ✅ Hecho: [definiciones](docs/definiciones.md) |
+| Entrenamiento: baseline con MLflow | ✅ Hecho: `notebooks/02_entrenamiento.ipynb` |
+| Mejora 1: aumento de escala | 🔄 Entrenando |
 | Comparación YOLO frente a DETR | ⏳ Pendiente |
 | Lógica de póker y blackjack | ⏳ Pendiente |
 
@@ -36,14 +38,15 @@ Requisito: [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 ```bash
 git clone https://github.com/altu44/all-in-vision.git
 cd all-in-vision
-docker compose up -d --build     # construye la imagen (la primera vez tarda) y arranca Jupyter
+docker compose up -d --build     # construye la imagen (la primera vez tarda) y arranca Jupyter y MLflow
 docker compose logs jupyter      # copia la URL http://127.0.0.1:8888/lab?token=...
 ```
 
-Abre la URL en el navegador y entra en `notebooks/`. Para apagarlo: `docker compose down`.
+Abre la URL en el navegador y entra en `notebooks/`. El seguimiento de experimentos está en MLflow: http://127.0.0.1:5000 (experimento `all-in-vision`). Para apagarlo: `docker compose down`.
 
-- La imagen parte de `ultralytics/ultralytics:8.4.230-cpu` (versión fija) y añade JupyterLab y pandas.
-- Jupyter solo escucha en `127.0.0.1`, así que no es accesible desde otros equipos de la red.
+- La imagen parte de `ultralytics/ultralytics:8.4.230-cpu` (versión fija) y añade JupyterLab, pandas y MLflow.
+- Jupyter y MLflow solo escuchan en `127.0.0.1`, así que no son accesibles desde otros equipos de la red.
+- MLflow guarda los runs en `mlruns/` (SQLite y artefactos), que no va a git.
 - La carpeta del repositorio se monta en `/proyecto`: lo que se guarda en Jupyter aparece en el repo.
 
 ### Opción B: Google Colab
@@ -75,17 +78,58 @@ Ejemplo de salida:
 
 Conclusión: el modelo preentrenado no conoce la clase "carta". Detecta la taza, pero toma la reina de picas por un libro (falso positivo, que desaparece con el umbral 0,50). Por eso hay que entrenarlo con un dataset de cartas.
 
+## Datos
+
+Detalle completo en la [ficha del dataset](docs/ficha_dataset.md).
+
+| Conjunto | Origen | Imágenes | Uso |
+| --- | --- | --- | --- |
+| train | Dataset público de Roboflow Universe (720x720, 52 clases) | 7070 | Ajustar los pesos |
+| val pública | Mismo dataset | 2020 | Validación durante el entrenamiento |
+| val pública aumentada | Una variante transformada de cada imagen de val | 2020 | Elegir modelo (criterio 2) |
+| val propia | Nuestras fotos, sesión s04 (23 originales + 270 variantes) | 293 | Elegir modelo (criterio 1) |
+| test | Nuestras fotos, sesiones s01-s03 (84 originales + 1384 variantes) | 1468 | Examen final, **una sola vez** |
+
+Las variantes (rotación, luz, desenfoque...) se generan con `src/aumentar_test.py`. Las variantes de una foto nunca se reparten entre conjuntos. La métrica principal del test son las 84 fotos originales; las variantes miden la robustez.
+
+## Entrenamiento
+
+Notebook `notebooks/02_entrenamiento.ipynb`, modelo `yolo26n.pt` ajustado a las 52 cartas en CPU (unos 25 min por época), sin volteos (`fliplr=0`, `flipud=0`) porque una carta reflejada no existe. Los parámetros se cambian con variables de entorno: `EPOCAS`, `NOMBRE_RUN`, `ESCALA` e `IMGSZ_EVAL`.
+
+**Criterio para elegir modelo:** mAP50-95 en la val propia, luego en la val pública aumentada y, si empatan, FPS. La val pública se satura (mAP50 0,99 desde la época 6) y no sirve para comparar.
+
+**Baseline** (30 épocas, `imgsz=640`). Resultados en `reports/entrenamiento/`:
+
+| Conjunto | mAP50 | mAP50-95 |
+| --- | --- | --- |
+| Val pública | 0,9999 | 0,959 |
+| Val propia, evaluada a 640 | 0,113 | 0,038 |
+| Val propia, evaluada a 960 | 0,481 | 0,179 |
+| Val pública aumentada, evaluada a 960 | 0,984 | 0,765 |
+
+Hallazgo: nuestras fotos son de 720x1280 y a 640 se reducen a la mitad, así que las cartas quedan mucho más pequeñas que en el dataset público. Solo con evaluarlas a 960 el mAP50-95 de la val propia se multiplica casi por 5. Por eso nuestras fotos se evalúan a 960 (`IMGSZ_EVAL`).
+
+**Mejora 1** (en curso): igual que el baseline pero con `scale=0.9` en lugar de 0,5 (zoom aleatorio del 10 % al 190 %), para que el modelo vea también cartas pequeñas. Es el único cambio, así que la comparación es limpia.
+
 ## Estructura
 
 ```
 all-in-vision/
 ├── Dockerfile               ← imagen con Ultralytics + JupyterLab
-├── docker-compose.yml       ← arranca Jupyter en 127.0.0.1:8888
+├── docker-compose.yml       ← Jupyter (127.0.0.1:8888) y MLflow (127.0.0.1:5000)
+├── configs/data.yaml        ← rutas de train, val y test y las 52 clases
+├── docs/                    ← ficha del dataset, definiciones previas y plantilla de autorización de imagen
 ├── notebooks/
-│   └── 01_hello_world.ipynb
-├── reports/hello_world/     ← evidencias del Hello World (CSV, JSON, imágenes con cajas)
-├── data/                    ← imágenes de entrada (no va a git)
-└── models/                  ← pesos .pt, se descargan solos (no va a git)
+│   ├── 01_hello_world.ipynb
+│   └── 02_entrenamiento.ipynb
+├── src/aumentar_test.py     ← genera las variantes de nuestras fotos (val propia y test)
+├── reports/
+│   ├── hello_world/         ← evidencias del Hello World (CSV, JSON, imágenes con cajas)
+│   ├── entrenamiento/       ← métricas de cada modelo (CSV)
+│   └── figures/             ← figuras para el informe
+├── data/                    ← imágenes (no va a git)
+├── models/                  ← pesos .pt y runs de entrenamiento (no va a git)
+└── mlruns/                  ← base de datos y artefactos de MLflow (no va a git)
 ```
 
 `data/`, `models/`, `mlruns/` y los pesos `*.pt` no se suben a git (ver `.gitignore`).
