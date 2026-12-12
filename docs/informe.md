@@ -3,7 +3,7 @@
 **Detección de cartas con YOLO para póker y blackjack**
 Julen Altuna Torres y Daniel Magariño Baranda · Especialización en IA y Big Data · SAA, Unidad 5 · CEBANC · Diciembre de 2026
 
-> **Borrador.** Este archivo es el contenido del informe. La versión final se maqueta en PDF con la imagen de All-In Vision (portada, índice y paginación). Los huecos **[pendiente]** dependen de la mejora 1 y del test final; los **[completar]** solo los podéis rellenar vosotros.
+> **Borrador.** Este archivo es el contenido del informe. La versión final se maqueta en PDF con la imagen de All-In Vision (portada, índice y paginación). Los huecos **[pendiente]** dependen de la mejora 1 y del test final.
 
 ---
 
@@ -51,7 +51,7 @@ La propuesta inicial era una **foto estática**, y el vídeo en directo quedaba 
 | **Condiciones** | Luz de interior normal, cartas solapadas en parte, cámara algo inclinada. Fuera del alcance: contar fichas |
 | **Decisión del usuario** | Póker: probabilidad de ganar y apuesta recomendada. Blackjack: pedir, plantarse, doblar o separar |
 | **Error de mayor impacto** | Confundir una carta con otra, sobre todo **6↔9**: da un cálculo equivocado con total seguridad. No detectar una carta es menos grave, porque se nota |
-| **Medida de éxito** | ≥ 80 % de las 84 fotos del test con **todas** las cartas bien y **ninguna** con la clase equivocada. Además: mAP50, precisión, recall, confusiones 6↔9 y FPS (mínimo **[completar]**) |
+| **Medida de éxito** | ≥ 80 % de las 84 fotos del test con **todas** las cartas bien y **ninguna** con la clase equivocada. Además: mAP50, precisión, recall, confusiones 6↔9 y FPS (mínimo 3) |
 
 ## 4. Comparación de enfoques: YOLO frente a DETR
 *Detalle: `docs/comparacion_yolo_detr.md`.*
@@ -75,7 +75,7 @@ La propuesta inicial era una **foto estática**, y el vídeo en directo quedaba 
   4. 3 vídeos duplicados y 2 PDF descartados;
   5. la única foto con personas identificables (`s01_001`), excluida.
   Quedan **107 fotos etiquetadas**.
-- **Etiquetado** en Roboflow con las mismas reglas que el dataset público: **una caja por esquina visible**, ajustada al índice; si la esquina no se puede leer, no se etiqueta; las clases se eligen de la lista. Control de calidad: se corrigieron las clases erróneas `0` y `Q D`, y un polígono se convirtió en caja. **[completar: quién etiquetó cada sesión]**
+- **Etiquetado** en Roboflow con las mismas reglas que el dataset público: **una caja por esquina visible**, ajustada al índice; si la esquina no se puede leer, no se etiqueta; las clases se eligen de la lista. Control de calidad: se corrigieron las clases erróneas `0` y `Q D`, y un polígono se convirtió en caja. Etiquetaron la mitad de las fotos cada uno (Julen y Dani).
 - **Corrección:** la primera exportación de Roboflow estiraba las fotos a 512 × 512. Se volvió a exportar sin *Resize*.
 
 <figure>
@@ -186,8 +186,6 @@ Estrategia básica para 6 barajas, el crupier se planta con 17 blando, doblar co
 - **App móvil:** hoy el recorrido completo funciona en el ordenador (`predecir.py`). Trabajo futuro: app con la cámara, lectura en voz alta para accesibilidad y corrección por el usuario (aprendizaje activo).
 - **RT-DETR** entrenado en GPU, para completar la comparación.
 
-## 12. Reparto del trabajo
-**[completar: qué hizo cada uno]**
 
 ---
 

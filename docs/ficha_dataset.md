@@ -56,7 +56,7 @@ Las fotos se hicieron el 2026-12-09 en clase, con el móvil, en 4 sesiones. **Ca
 | Sesión | Baraja | Condiciones | Fotos | Cajas |
 |---|---|---|---|---|
 | `s01_julen_luz_buena` | Baraja de Julen (Fournier) | Buena luz | 37 | 264 |
-| `s02_julen_dificil` | Baraja de Julen (Fournier) | Difícil **[completar: qué la hace difícil]** | 17 | 81 |
+| `s02_julen_dificil` | Baraja de Julen (Fournier) | Difícil: cartas en la mano con los dedos tapando esquinas, manos moviéndose delante (desenfoque), fondo cargado (teclado, cables, pantalla), cartas muy solapadas, giradas en todos los ángulos y alguna cortada por el borde. La luz es normal | 17 | 81 |
 | `s03_dani_luz_buena` | Baraja de Dani | Buena luz | 30 | 250 |
 | `s04_dani_fondo_silla` | Baraja de Dani | Fondo de tela de silla; incluye 19 fotogramas de vídeo | 23 | 147 |
 | **Total** | | | **107** | **742** |
@@ -78,7 +78,7 @@ De 108 fotos quedan **107 etiquetadas**.
 ### 4.3 Etiquetado
 
 - **Herramienta:** Roboflow Annotate (proyecto privado `all-in-vision-propia`, versión 1, exportado en formato YOLO).
-- **Quién:** Julen y Dani. **[Completar: qué sesiones etiquetó cada uno.]**
+- **Quién:** Julen y Dani, la mitad de las fotos cada uno.
 - **Fechas:** 2026-12-09 y 2026-12-10.
 
 **Reglas de etiquetado** (las mismas que el dataset público, para que las cajas signifiquen lo mismo):

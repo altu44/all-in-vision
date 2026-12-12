@@ -49,4 +49,4 @@ No detectar una carta es menos grave: se nota que falta y se puede volver a enfo
 | mAP50 | Calidad general del detector (la métrica estándar de YOLO) | Se informa para comparar YOLO y DETR |
 | Precisión y recall | Cuántas detecciones son correctas y cuántas cartas se encuentran | Se informa |
 | Confusiones 6↔9 | Cuántas veces se confunde un 6 con un 9 o al revés | Se informa aparte, por ser el error de mayor impacto |
-| Velocidad | Fotogramas por segundo (FPS) | **[Completar: mínimo para considerarlo tiempo real]** |
+| Velocidad | Fotogramas por segundo (FPS) | **≥ 3 FPS**. Con la votación entre fotogramas (una carta cuenta si sale en 3 de los últimos 5), a 3 FPS una carta nueva aparece en 1 segundo, que basta para seguir una partida de cartas: las jugadas van a ritmo de segundos, no de décimas |
