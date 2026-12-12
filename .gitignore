@@ -16,3 +16,12 @@ __pycache__/
 # Autorización con datos de contacto reales: solo en local (la plantilla en blanco sí va a git)
 docs/permisos/autorizacion_imagen.html
 docs/permisos/autorizacion_imagen.pdf
+
+# Presentación: dependencias y renders
+presentacion/node_modules/
+presentacion/render/
+# La foto propia no va a git; el pptx y el pdf la llevan dentro (se regeneran con construir.sh)
+presentacion/assets/foto_s04_001.jpg
+presentacion/assets/ejemplos.png
+presentacion/all-in-vision.pptx
+presentacion/all-in-vision.pdf

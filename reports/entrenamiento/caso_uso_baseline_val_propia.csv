@@ -1,0 +1,294 @@
+foto,cartas_reales,predichas_sin_reglas,correcta_sin_reglas,predichas_con_reglas,avisos,resultado_con_reglas,confusiones_69,clase_equivocada_misma_esquina
+s04_001_jpg.rf.5dbf117983d2263a71117e40b66ff54e_aug01,4C 4D 7C JC QH,4C 4D 5C,False,4C 4D 5C,,error_silencioso,0,1
+s04_001_jpg.rf.5dbf117983d2263a71117e40b66ff54e_aug02,4C 4D 7C JC QH,4D 5C 7D QD,False,5C 7D QD,4D (0.36) descartada: se solapa con 7D (0.65),abstencion,0,3
+s04_001_jpg.rf.5dbf117983d2263a71117e40b66ff54e_aug03,4C 4D 7C JC QH,4C 4H 7C,False,4C 4H 7C,4C (0.48) descartada: se solapa con 7C (0.54),abstencion,0,2
+s04_001_jpg.rf.5dbf117983d2263a71117e40b66ff54e_aug04,4C 4D 7C JC QH,4C 4D QH,False,4C 4D QH,,error_silencioso,0,0
+s04_001_jpg.rf.5dbf117983d2263a71117e40b66ff54e_aug05,4C 4D 7C JC QH,6H,False,6H,"6/9 dudoso: 6H (conf 0.52), vuelve a enfocar",abstencion,0,1
+s04_001_jpg.rf.5dbf117983d2263a71117e40b66ff54e_aug06,4C 4D 7C JC QH,4C 5C 7D QD,False,4C 5C 7D QD,,error_silencioso,0,3
+s04_001_jpg.rf.5dbf117983d2263a71117e40b66ff54e_aug07,4C 4D 7C JC QH,4D KH,False,4D KH,,error_silencioso,0,1
+s04_001_jpg.rf.5dbf117983d2263a71117e40b66ff54e_aug08,4C 4D 7C JC QH,,False,,,error_silencioso,0,0
+s04_001_jpg.rf.5dbf117983d2263a71117e40b66ff54e_aug09,4C 4D 7C JC QH,KH,False,KH,,error_silencioso,0,1
+s04_001_jpg.rf.5dbf117983d2263a71117e40b66ff54e_aug10,4C 4D 7C JC QH,4H,False,4H,,error_silencioso,0,1
+s04_001_jpg.rf.5dbf117983d2263a71117e40b66ff54e_orig,4C 4D 7C JC QH,5C 7D QD,False,5C 7D QD,,error_silencioso,0,3
+s04_002_jpg.rf.37e4ae662c714fd1457620f8c4b044d5_aug01,4C 4D 7C JC QH,10H 4C,False,10H 4C,,error_silencioso,0,1
+s04_002_jpg.rf.37e4ae662c714fd1457620f8c4b044d5_aug02,4C 4D 7C JC QH,4C 4D 5C 7C JC QH,False,4C 4D 5C 7C JC QH,,error_silencioso,0,1
+s04_002_jpg.rf.37e4ae662c714fd1457620f8c4b044d5_aug03,4C 4D 7C JC QH,4C 4D JC QD,False,4C 4D JC QD,,error_silencioso,0,1
+s04_002_jpg.rf.37e4ae662c714fd1457620f8c4b044d5_aug04,4C 4D 7C JC QH,4C 4D 5H,False,4C 4D 5H,,error_silencioso,0,1
+s04_002_jpg.rf.37e4ae662c714fd1457620f8c4b044d5_aug05,4C 4D 7C JC QH,4C 4D 5C 6H,False,4C 4D 5C 6H,"4C (0.40) descartada: se solapa con 5C (0.53) | 6/9 dudoso: 6H (conf 0.50), vuelve a enfocar",abstencion,0,2
+s04_002_jpg.rf.37e4ae662c714fd1457620f8c4b044d5_aug06,4C 4D 7C JC QH,4C 4D 7C JC QD,False,4C 4D 7C JC QD,4C (0.53) descartada: se solapa con 7C (0.53) | más esquinas de 7C de las posibles (4): probable confusión,abstencion,0,2
+s04_002_jpg.rf.37e4ae662c714fd1457620f8c4b044d5_aug07,4C 4D 7C JC QH,4C 4D 5C QH,False,4C 4D 5C QH,,error_silencioso,0,0
+s04_002_jpg.rf.37e4ae662c714fd1457620f8c4b044d5_aug08,4C 4D 7C JC QH,4C 4D 7C JC QH,True,4C 4D 7C JC QH,4C (0.34) descartada: se solapa con 7C (0.37),abstencion,0,1
+s04_002_jpg.rf.37e4ae662c714fd1457620f8c4b044d5_aug09,4C 4D 7C JC QH,4D 4H,False,4D 4H,4H (0.52) descartada: se solapa con 4D (0.54),abstencion,0,2
+s04_002_jpg.rf.37e4ae662c714fd1457620f8c4b044d5_aug10,4C 4D 7C JC QH,10H 4C 4D 4H 7C,False,10H 4C 4D 7C,4H (0.31) descartada: se solapa con 4D (0.35),abstencion,0,2
+s04_002_jpg.rf.37e4ae662c714fd1457620f8c4b044d5_aug11,4C 4D 7C JC QH,4C 4D QH,False,4C 4D QH,,error_silencioso,0,0
+s04_002_jpg.rf.37e4ae662c714fd1457620f8c4b044d5_orig,4C 4D 7C JC QH,4C 4D 5C 7C JC,False,4C 4D 5C 7C JC,,error_silencioso,0,1
+s04_003_jpg.rf.5e86aa4fbfbbb21d19e467c0f1591316_aug01,4C 4D 7C JC QH,4C 4D 5C 7C JC QH,False,4C 4D 5C 7C JC QH,,error_silencioso,0,0
+s04_003_jpg.rf.5e86aa4fbfbbb21d19e467c0f1591316_aug02,4C 4D 7C JC QH,4C 4D 5C 7C JC QH,False,4C 4D 7C JC QH,5C (0.28) descartada: se solapa con 7C (0.68) | 5C (0.25) descartada: se solapa con 4C (0.42),abstencion,0,1
+s04_003_jpg.rf.5e86aa4fbfbbb21d19e467c0f1591316_aug03,4C 4D 7C JC QH,4C 4D 5C 7C QH,False,4C 4D 5C QH,4C (0.42) descartada: se solapa con 5C (0.82) | 7C (0.25) descartada: se solapa con 4C (0.31),abstencion,0,1
+s04_003_jpg.rf.5e86aa4fbfbbb21d19e467c0f1591316_aug04,4C 4D 7C JC QH,4C 4D 7C JC QH,True,4C 4D 7C JC QH,,correcta,0,0
+s04_003_jpg.rf.5e86aa4fbfbbb21d19e467c0f1591316_aug05,4C 4D 7C JC QH,4H 5H,False,5H,4H (0.40) descartada: se solapa con 5H (0.62),abstencion,0,2
+s04_003_jpg.rf.5e86aa4fbfbbb21d19e467c0f1591316_aug06,4C 4D 7C JC QH,4C 4D 7C JC QH,True,4C 4D 7C JC QH,7C (0.44) descartada: se solapa con 4C (0.54),abstencion,0,0
+s04_003_jpg.rf.5e86aa4fbfbbb21d19e467c0f1591316_aug07,4C 4D 7C JC QH,4C 4D 7C,False,4C 4D,7C (0.47) descartada: se solapa con 4C (0.66),abstencion,0,1
+s04_003_jpg.rf.5e86aa4fbfbbb21d19e467c0f1591316_aug08,4C 4D 7C JC QH,4C 4D 7C QH,False,4C 4D 7C QH,más esquinas de 7C de las posibles (3): probable confusión,abstencion,0,0
+s04_003_jpg.rf.5e86aa4fbfbbb21d19e467c0f1591316_aug09,4C 4D 7C JC QH,4C 4D 5C 7C QH,False,4D 5C 7C QH,5C (0.34) descartada: se solapa con 7C (0.40) | 4C (0.29) descartada: se solapa con 5C (0.57),abstencion,0,0
+s04_003_jpg.rf.5e86aa4fbfbbb21d19e467c0f1591316_aug10,4C 4D 7C JC QH,4C 4D 5C 7C JC,False,4C 4D 5C JC,7C (0.29) descartada: se solapa con 5C (0.54) | 4C (0.29) descartada: se solapa con 5C (0.57),abstencion,0,1
+s04_003_jpg.rf.5e86aa4fbfbbb21d19e467c0f1591316_orig,4C 4D 7C JC QH,4C 4D 5C 7C JC QH,False,4C 4D 5C 7C JC QH,5C (0.32) descartada: se solapa con 7C (0.73) | 4C (0.25) descartada: se solapa con 5C (0.60),abstencion,0,1
+s04_004_jpg.rf.5eddfb7cad8bf39dd41b943e6fee8bfb_aug01,4C 4D 7C 9S JC QH,4C 4D 6C 7C JC QD QH,False,4C 4D 6C 7C JC QH,QD (0.32) descartada: se solapa con QH (0.33),abstencion,1,2
+s04_004_jpg.rf.5eddfb7cad8bf39dd41b943e6fee8bfb_aug02,4C 4D 7C 9S JC QH,4C 4D 6C 7C JC QH,False,4C 4D 6C 7C JC QH,,error_silencioso,1,1
+s04_004_jpg.rf.5eddfb7cad8bf39dd41b943e6fee8bfb_aug03,4C 4D 7C 9S JC QH,4C 4D 7C JC QH,False,4C 4D 7C JC QH,,error_silencioso,0,1
+s04_004_jpg.rf.5eddfb7cad8bf39dd41b943e6fee8bfb_aug04,4C 4D 7C 9S JC QH,4C 4D 5C 6C JC,False,4C 4D 5C 6C JC,4C (0.33) descartada: se solapa con 5C (0.50),abstencion,1,2
+s04_004_jpg.rf.5eddfb7cad8bf39dd41b943e6fee8bfb_aug05,4C 4D 7C 9S JC QH,4D 5H,False,4D 5H,,error_silencioso,0,1
+s04_004_jpg.rf.5eddfb7cad8bf39dd41b943e6fee8bfb_aug06,4C 4D 7C 9S JC QH,4C 4D 5C 6C 7C 7D JC QH,False,4C 4D 5C 6C 7C JC QH,4C (0.49) descartada: se solapa con 5C (0.51) | 7D (0.30) descartada: se solapa con 4D (0.61),abstencion,1,3
+s04_004_jpg.rf.5eddfb7cad8bf39dd41b943e6fee8bfb_aug07,4C 4D 7C 9S JC QH,4D 6C QH,False,4D 6C QH,"6/9 dudoso: 6C (conf 0.51), vuelve a enfocar",abstencion,1,1
+s04_004_jpg.rf.5eddfb7cad8bf39dd41b943e6fee8bfb_aug08,4C 4D 7C 9S JC QH,4C 4D 6C 6S 7C JC QH,False,4C 4D 6S 7C JC QH,"6C (0.34) descartada: se solapa con 6S (0.55) | 6/9 dudoso: 6S (conf 0.55), vuelve a enfocar",abstencion,2,3
+s04_004_jpg.rf.5eddfb7cad8bf39dd41b943e6fee8bfb_aug09,4C 4D 7C 9S JC QH,4C 4D 6C 7C JC QD,False,4C 4D 6C 7C JC QD,,error_silencioso,1,2
+s04_004_jpg.rf.5eddfb7cad8bf39dd41b943e6fee8bfb_aug10,4C 4D 7C 9S JC QH,4C 4D 6C 7C,False,4C 4D 6C 7C,,error_silencioso,1,1
+s04_004_jpg.rf.5eddfb7cad8bf39dd41b943e6fee8bfb_aug11,4C 4D 7C 9S JC QH,4C 4D 6C JC QH,False,4C 4D 6C JC QH,"6/9 dudoso: 6C (conf 0.37), vuelve a enfocar",abstencion,1,1
+s04_004_jpg.rf.5eddfb7cad8bf39dd41b943e6fee8bfb_aug12,4C 4D 7C 9S JC QH,4C 4D 6C 7C,False,4C 4D 6C 7C,"7C (0.31) descartada: se solapa con 4C (0.33) | 6/9 dudoso: 6C (conf 0.36), vuelve a enfocar",abstencion,1,2
+s04_004_jpg.rf.5eddfb7cad8bf39dd41b943e6fee8bfb_aug13,4C 4D 7C 9S JC QH,4C 4D 5C 6C JC QD QH,False,4C 4D 5C 6C JC QH,QD (0.35) descartada: se solapa con QH (0.66) | más esquinas de 4C de las posibles (3): probable confusión,abstencion,1,4
+s04_004_jpg.rf.5eddfb7cad8bf39dd41b943e6fee8bfb_orig,4C 4D 7C 9S JC QH,4C 4D 6C 7C JC QH,False,4C 4D 6C 7C JC QH,"6/9 dudoso: 6C (conf 0.49), vuelve a enfocar",abstencion,1,2
+s04_005_jpg.rf.70d078fd85727b815657a975ab6dc5aa_aug01,3D AH,2D 3D,False,2D 3D,3D (0.74) descartada: se solapa con 2D (0.75) | 2D (0.49) descartada: se solapa con 3D (0.77),abstencion,0,1
+s04_005_jpg.rf.70d078fd85727b815657a975ab6dc5aa_aug02,3D AH,2D 3D AD,False,2D 3D AD,2D (0.25) descartada: se solapa con AD (0.40),abstencion,0,0
+s04_005_jpg.rf.70d078fd85727b815657a975ab6dc5aa_aug03,3D AH,2D 3D,False,2D 3D,3D (0.60) descartada: se solapa con 2D (0.63) | 2D (0.29) descartada: se solapa con 3D (0.65),abstencion,0,1
+s04_005_jpg.rf.70d078fd85727b815657a975ab6dc5aa_aug04,3D AH,2D 3D,False,2D 3D,2D (0.63) descartada: se solapa con 3D (0.81) | 2D (0.60) descartada: se solapa con 3D (0.66),abstencion,0,1
+s04_005_jpg.rf.70d078fd85727b815657a975ab6dc5aa_aug05,3D AH,2D 3D AD,False,2D 3D AD,,error_silencioso,0,1
+s04_005_jpg.rf.70d078fd85727b815657a975ab6dc5aa_aug06,3D AH,2D 3D AD AH,False,2D 3D AH,2D (0.48) descartada: se solapa con 3D (0.64) | 3D (0.30) descartada: se solapa con 2D (0.67) | AD (0.26) descartada: se solapa con AH (0.26),abstencion,0,0
+s04_005_jpg.rf.70d078fd85727b815657a975ab6dc5aa_aug07,3D AH,2D AD,False,2D AD,,error_silencioso,0,0
+s04_005_jpg.rf.70d078fd85727b815657a975ab6dc5aa_aug08,3D AH,2D 3D AD,False,2D 3D AD,,error_silencioso,0,0
+s04_005_jpg.rf.70d078fd85727b815657a975ab6dc5aa_aug09,3D AH,2D,False,2D,más esquinas de 2D de las posibles (4): probable confusión,abstencion,0,1
+s04_005_jpg.rf.70d078fd85727b815657a975ab6dc5aa_aug10,3D AH,2D 3D,False,2D 3D,2D (0.59) descartada: se solapa con 3D (0.69) | más esquinas de 2D de las posibles (3): probable confusión,abstencion,0,0
+s04_005_jpg.rf.70d078fd85727b815657a975ab6dc5aa_aug11,3D AH,2D 3D AD,False,2D 3D AD,2D (0.57) descartada: se solapa con 3D (0.79),abstencion,0,1
+s04_005_jpg.rf.70d078fd85727b815657a975ab6dc5aa_orig,3D AH,2D 3D,False,2D 3D,2D (0.65) descartada: se solapa con 3D (0.79) | 3D (0.52) descartada: se solapa con 2D (0.74) | más esquinas de 2D de las posibles (3): probable confusión,abstencion,0,1
+s04_006_jpg.rf.061bd5deffcae581435bc117535eb271_aug01,3D AH,2D 3D,False,2D 3D,,error_silencioso,0,2
+s04_006_jpg.rf.061bd5deffcae581435bc117535eb271_aug02,3D AH,2D,False,2D,,error_silencioso,0,2
+s04_006_jpg.rf.061bd5deffcae581435bc117535eb271_aug03,3D AH,2D 3D AD,False,2D 3D AD,3D (0.47) descartada: se solapa con 2D (0.60) | 2D (0.38) descartada: se solapa con AD (0.50),abstencion,0,4
+s04_006_jpg.rf.061bd5deffcae581435bc117535eb271_aug04,3D AH,2D 2H 3D,False,2D 2H 3D,2D (0.36) descartada: se solapa con 3D (0.73),abstencion,0,3
+s04_006_jpg.rf.061bd5deffcae581435bc117535eb271_aug05,3D AH,2D 3D AD,False,2D AD,2D (0.68) descartada: se solapa con AD (0.70) | 3D (0.48) descartada: se solapa con 2D (0.75) | 2D (0.25) descartada: se solapa con AD (0.29),abstencion,0,6
+s04_006_jpg.rf.061bd5deffcae581435bc117535eb271_aug06,3D AH,2D 3D AD,False,3D AD,2D (0.45) descartada: se solapa con 3D (0.85) | 2D (0.31) descartada: se solapa con AD (0.61),abstencion,0,4
+s04_006_jpg.rf.061bd5deffcae581435bc117535eb271_aug07,3D AH,2D 2H 3D,False,2D 2H,3D (0.50) descartada: se solapa con 2D (0.55),abstencion,0,3
+s04_006_jpg.rf.061bd5deffcae581435bc117535eb271_aug08,3D AH,2D 2H 3D AH,False,2D 3D AH,2D (0.37) descartada: se solapa con 3D (0.60) | 2H (0.28) descartada: se solapa con AH (0.46),abstencion,0,3
+s04_006_jpg.rf.061bd5deffcae581435bc117535eb271_aug09,3D AH,2H 3D,False,2H 3D,,error_silencioso,0,1
+s04_006_jpg.rf.061bd5deffcae581435bc117535eb271_aug10,3D AH,2D 3D AD,False,2D AD,3D (0.34) descartada: se solapa con 2D (0.49),abstencion,0,3
+s04_006_jpg.rf.061bd5deffcae581435bc117535eb271_aug11,3D AH,2D 3D AD,False,2D 3D,2D (0.69) descartada: se solapa con 3D (0.71) | AD (0.46) descartada: se solapa con 2D (0.53) | más esquinas de 2D de las posibles (3): probable confusión,abstencion,0,3
+s04_006_jpg.rf.061bd5deffcae581435bc117535eb271_aug12,3D AH,2D 3D,False,2D,3D (0.40) descartada: se solapa con 2D (0.76) | más esquinas de 2D de las posibles (3): probable confusión,abstencion,0,3
+s04_006_jpg.rf.061bd5deffcae581435bc117535eb271_orig,3D AH,2D 3D,False,2D 3D,3D (0.59) descartada: se solapa con 2D (0.72) | 2D (0.43) descartada: se solapa con 3D (0.75),abstencion,0,2
+s04_007_jpg.rf.0d0c1d63f68e02d6355e60e4489d3fa1_aug01,3D AH AS,2D 3D AD,False,3D AD,2D (0.30) descartada: se solapa con 3D (0.69),abstencion,0,1
+s04_007_jpg.rf.0d0c1d63f68e02d6355e60e4489d3fa1_aug02,3D AH AS,2D 2H 3D AD AS,False,2D 2H 3D AS,2D (0.59) descartada: se solapa con 3D (0.60) | 2D (0.46) descartada: se solapa con 3D (0.64) | AD (0.32) descartada: se solapa con 2D (0.39),abstencion,0,5
+s04_007_jpg.rf.0d0c1d63f68e02d6355e60e4489d3fa1_aug03,3D AH AS,2D 3D 7S AH,False,2D 3D 7S AH,2D (0.25) descartada: se solapa con 3D (0.49),abstencion,0,4
+s04_007_jpg.rf.0d0c1d63f68e02d6355e60e4489d3fa1_aug04,3D AH AS,2D 7S AD,False,2D 7S,AD (0.49) descartada: se solapa con 2D (0.51) | más esquinas de 2D de las posibles (3): probable confusión,abstencion,0,5
+s04_007_jpg.rf.0d0c1d63f68e02d6355e60e4489d3fa1_aug05,3D AH AS,2D 2H,False,2D 2H,,error_silencioso,0,3
+s04_007_jpg.rf.0d0c1d63f68e02d6355e60e4489d3fa1_aug06,3D AH AS,10C 2H 3D AH AS,False,10C 2H 3D AH AS,,error_silencioso,0,0
+s04_007_jpg.rf.0d0c1d63f68e02d6355e60e4489d3fa1_aug07,3D AH AS,2D 3D AH AS,False,3D AH AS,2D (0.27) descartada: se solapa con 3D (0.62),abstencion,0,1
+s04_007_jpg.rf.0d0c1d63f68e02d6355e60e4489d3fa1_aug08,3D AH AS,2D 3D,False,2D 3D,2D (0.25) descartada: se solapa con 3D (0.71),abstencion,0,3
+s04_007_jpg.rf.0d0c1d63f68e02d6355e60e4489d3fa1_aug09,3D AH AS,2D AD AH AS,False,2D AH AS,AD (0.40) descartada: se solapa con 2D (0.45) | más esquinas de 2D de las posibles (3): probable confusión,abstencion,0,3
+s04_007_jpg.rf.0d0c1d63f68e02d6355e60e4489d3fa1_aug10,3D AH AS,2D 2H AS,False,2D 2H AS,,error_silencioso,0,3
+s04_007_jpg.rf.0d0c1d63f68e02d6355e60e4489d3fa1_aug11,3D AH AS,2D 3D AS,False,2D 3D AS,2D (0.34) descartada: se solapa con 3D (0.70),abstencion,0,2
+s04_007_jpg.rf.0d0c1d63f68e02d6355e60e4489d3fa1_aug12,3D AH AS,2D 3D AS,False,2D 3D AS,2D (0.36) descartada: se solapa con 3D (0.39),abstencion,0,1
+s04_007_jpg.rf.0d0c1d63f68e02d6355e60e4489d3fa1_aug13,3D AH AS,2D 2H 3D AS,False,2D 2H 3D AS,,error_silencioso,0,2
+s04_007_jpg.rf.0d0c1d63f68e02d6355e60e4489d3fa1_aug14,3D AH AS,10C 2D 2H 3D 7C AD AS,False,10C 2D 2H 7C AS,3D (0.53) descartada: se solapa con 2D (0.66) | 3D (0.28) descartada: se solapa con 2D (0.69) | AD (0.28) descartada: se solapa con AS (0.81) | más esquinas de 2D de las posibles (3): probable confusión,abstencion,0,5
+s04_007_jpg.rf.0d0c1d63f68e02d6355e60e4489d3fa1_aug15,3D AH AS,2D 2H,False,2D 2H,,error_silencioso,0,3
+s04_007_jpg.rf.0d0c1d63f68e02d6355e60e4489d3fa1_orig,3D AH AS,10C 2D 2H 3D AS,False,10C 2D 2H 3D AS,,error_silencioso,0,2
+s04_008_jpg.rf.b2d9e9fed9040d4ab433a60b9543b55f_aug01,3D AH AS,2D 2H,False,2D 2H,2D (0.38) descartada: se solapa con 2H (0.42) | 2D (0.32) descartada: se solapa con 2H (0.55),abstencion,0,6
+s04_008_jpg.rf.b2d9e9fed9040d4ab433a60b9543b55f_aug02,3D AH AS,2D 3D AS,False,2D 3D AS,2D (0.50) descartada: se solapa con 3D (0.86) | 2D (0.41) descartada: se solapa con 3D (0.62),abstencion,0,3
+s04_008_jpg.rf.b2d9e9fed9040d4ab433a60b9543b55f_aug03,3D AH AS,2D 2H 3D AH,False,2D 2H 3D AH,2D (0.35) descartada: se solapa con 3D (0.43),abstencion,0,3
+s04_008_jpg.rf.b2d9e9fed9040d4ab433a60b9543b55f_aug04,3D AH AS,2D 2H AS,False,2D 2H AS,más esquinas de 2D de las posibles (3): probable confusión,abstencion,0,3
+s04_008_jpg.rf.b2d9e9fed9040d4ab433a60b9543b55f_aug05,3D AH AS,2D 2H 3D,False,2D 2H 3D,2D (0.61) descartada: se solapa con 3D (0.79),abstencion,0,1
+s04_008_jpg.rf.b2d9e9fed9040d4ab433a60b9543b55f_aug06,3D AH AS,2D 2H AD,False,2D 2H AD,,error_silencioso,0,2
+s04_008_jpg.rf.b2d9e9fed9040d4ab433a60b9543b55f_aug07,3D AH AS,,False,,,error_silencioso,0,0
+s04_008_jpg.rf.b2d9e9fed9040d4ab433a60b9543b55f_aug08,3D AH AS,2D 2H 3D AS,False,2H 3D AS,2D (0.44) descartada: se solapa con 3D (0.64) | 2D (0.37) descartada: se solapa con 3D (0.53),abstencion,0,2
+s04_008_jpg.rf.b2d9e9fed9040d4ab433a60b9543b55f_aug09,3D AH AS,10C 2D 2H AS,False,10C 2D 2H AS,,error_silencioso,0,3
+s04_008_jpg.rf.b2d9e9fed9040d4ab433a60b9543b55f_aug10,3D AH AS,2D 3D AS,False,2D AS,3D (0.50) descartada: se solapa con 2D (0.74) | más esquinas de 2D de las posibles (3): probable confusión,abstencion,0,3
+s04_008_jpg.rf.b2d9e9fed9040d4ab433a60b9543b55f_orig,3D AH AS,2D 3D AS,False,2D 3D AS,2D (0.42) descartada: se solapa con 3D (0.60) | más esquinas de 2D de las posibles (3): probable confusión,abstencion,0,3
+s04_009_jpg.rf.548e3a1e6723c5eb2cc404864714cc41_aug01,3D AH AS,2D 3D 7S AD,False,2D 3D 7S AD,2D (0.48) descartada: se solapa con 3D (0.73),abstencion,0,4
+s04_009_jpg.rf.548e3a1e6723c5eb2cc404864714cc41_aug02,3D AH AS,2D 3D AD AH AS,False,3D AH AS,AD (0.39) descartada: se solapa con AH (0.44) | 2D (0.33) descartada: se solapa con 3D (0.38),abstencion,0,2
+s04_009_jpg.rf.548e3a1e6723c5eb2cc404864714cc41_aug03,3D AH AS,3D AD AS,False,3D AD AS,,error_silencioso,0,1
+s04_009_jpg.rf.548e3a1e6723c5eb2cc404864714cc41_aug04,3D AH AS,2D 2H AS,False,2D 2H AS,,error_silencioso,0,3
+s04_009_jpg.rf.548e3a1e6723c5eb2cc404864714cc41_aug05,3D AH AS,2D 2H 3D AS,False,2D 2H 3D AS,2D (0.50) descartada: se solapa con 3D (0.53),abstencion,0,1
+s04_009_jpg.rf.548e3a1e6723c5eb2cc404864714cc41_aug06,3D AH AS,2D 2H 3D AS,False,2D 2H 3D AS,2D (0.54) descartada: se solapa con 3D (0.60) | 2D (0.26) descartada: se solapa con 3D (0.55),abstencion,0,3
+s04_009_jpg.rf.548e3a1e6723c5eb2cc404864714cc41_aug07,3D AH AS,2D,False,2D,más esquinas de 2D de las posibles (4): probable confusión,abstencion,0,4
+s04_009_jpg.rf.548e3a1e6723c5eb2cc404864714cc41_aug08,3D AH AS,2D 2H 3D AS,False,2D 2H 3D AS,2D (0.40) descartada: se solapa con 3D (0.66) | 2H (0.28) descartada: se solapa con 2D (0.36),abstencion,0,5
+s04_009_jpg.rf.548e3a1e6723c5eb2cc404864714cc41_aug09,3D AH AS,2D AD,False,2D AD,,error_silencioso,0,3
+s04_009_jpg.rf.548e3a1e6723c5eb2cc404864714cc41_aug10,3D AH AS,2D 2H 3D AH AS,False,2D 2H 3D AS,AH (0.38) descartada: se solapa con 2H (0.45) | 2D (0.31) descartada: se solapa con 3D (0.56) | 3D (0.30) descartada: se solapa con 2D (0.45),abstencion,0,4
+s04_009_jpg.rf.548e3a1e6723c5eb2cc404864714cc41_orig,3D AH AS,2D 3D AS,False,2D 3D AS,3D (0.38) descartada: se solapa con 2D (0.42),abstencion,0,1
+s04_010_jpg.rf.6fcfccd77637a5a17dd57331f8ef05d6_aug01,3D AD AH AS,2D 3D AD AS,False,2D 3D AD AS,3D (0.31) descartada: se solapa con 2D (0.53),abstencion,0,1
+s04_010_jpg.rf.6fcfccd77637a5a17dd57331f8ef05d6_aug02,3D AD AH AS,2D 2H 3D AD AH AS,False,2D 2H 3D AD AH AS,,error_silencioso,0,1
+s04_010_jpg.rf.6fcfccd77637a5a17dd57331f8ef05d6_aug03,3D AD AH AS,2D 3D AD AH,False,3D AD AH,2D (0.29) descartada: se solapa con 3D (0.46),abstencion,0,0
+s04_010_jpg.rf.6fcfccd77637a5a17dd57331f8ef05d6_aug04,3D AD AH AS,2D 2H,False,2D 2H,2D (0.30) descartada: se solapa con 2H (0.35),abstencion,0,2
+s04_010_jpg.rf.6fcfccd77637a5a17dd57331f8ef05d6_aug05,3D AD AH AS,2D 3D AD AH AS,False,2D AD AH AS,3D (0.65) descartada: se solapa con 2D (0.73) | AD (0.26) descartada: se solapa con AH (0.34),abstencion,0,1
+s04_010_jpg.rf.6fcfccd77637a5a17dd57331f8ef05d6_aug06,3D AD AH AS,2D 3D AD AS,False,3D AD AS,2D (0.49) descartada: se solapa con 3D (0.53) | AD (0.28) descartada: se solapa con 3D (0.49) | más esquinas de AD de las posibles (4): probable confusión,abstencion,0,2
+s04_010_jpg.rf.6fcfccd77637a5a17dd57331f8ef05d6_aug07,3D AD AH AS,2D AD AH AS,False,2D AD AH AS,,error_silencioso,0,2
+s04_010_jpg.rf.6fcfccd77637a5a17dd57331f8ef05d6_aug08,3D AD AH AS,2D 3D AD AH,False,3D AD AH,2D (0.29) descartada: se solapa con 3D (0.37) | más esquinas de AD de las posibles (3): probable confusión,abstencion,0,1
+s04_010_jpg.rf.6fcfccd77637a5a17dd57331f8ef05d6_aug09,3D AD AH AS,2D 3D AD AS,False,3D AD AS,2D (0.30) descartada: se solapa con 3D (0.73) | 2D (0.29) descartada: se solapa con 3D (0.56) | más esquinas de AD de las posibles (4): probable confusión,abstencion,0,2
+s04_010_jpg.rf.6fcfccd77637a5a17dd57331f8ef05d6_aug10,3D AD AH AS,2D 3D AD AH AS,False,3D AD AS,2D (0.50) descartada: se solapa con AD (0.69) | AH (0.34) descartada: se solapa con AD (0.34) | más esquinas de AD de las posibles (4): probable confusión,abstencion,0,2
+s04_010_jpg.rf.6fcfccd77637a5a17dd57331f8ef05d6_aug11,3D AD AH AS,2D AD,False,2D AD,2D (0.50) descartada: se solapa con AD (0.51) | AD (0.31) descartada: se solapa con 2D (0.46) | más esquinas de 2D de las posibles (3): probable confusión | más esquinas de AD de las posibles (3): probable confusión,abstencion,0,1
+s04_010_jpg.rf.6fcfccd77637a5a17dd57331f8ef05d6_aug12,3D AD AH AS,2D AD AH AS,False,2D AD AH AS,2D (0.49) descartada: se solapa con AD (0.50) | más esquinas de AD de las posibles (3): probable confusión,abstencion,0,2
+s04_010_jpg.rf.6fcfccd77637a5a17dd57331f8ef05d6_aug13,3D AD AH AS,2D 3D AD AH AS,False,2D 3D AD AH AS,3D (0.55) descartada: se solapa con 2D (0.57) | 2D (0.37) descartada: se solapa con 3D (0.56),abstencion,0,2
+s04_010_jpg.rf.6fcfccd77637a5a17dd57331f8ef05d6_aug14,3D AD AH AS,2D AD,False,2D AD,más esquinas de 2D de las posibles (3): probable confusión,abstencion,0,2
+s04_010_jpg.rf.6fcfccd77637a5a17dd57331f8ef05d6_orig,3D AD AH AS,2D 3D AD AH AS,False,3D AD AS,2D (0.49) descartada: se solapa con 3D (0.65) | AH (0.40) descartada: se solapa con AD (0.41) | más esquinas de AD de las posibles (4): probable confusión,abstencion,0,1
+s04_011_jpg.rf.7b42af589f1770205e1643b5fd1a4ac8_aug01,3D AD AH AS,2H AD,False,2H AD,,error_silencioso,0,1
+s04_011_jpg.rf.7b42af589f1770205e1643b5fd1a4ac8_aug02,3D AD AH AS,10C 2H 3D AD AS,False,10C 2H 3D AD AS,,error_silencioso,0,1
+s04_011_jpg.rf.7b42af589f1770205e1643b5fd1a4ac8_aug03,3D AD AH AS,2D 3D AD AH AS,False,3D AD AH AS,2D (0.27) descartada: se solapa con 3D (0.39),abstencion,0,1
+s04_011_jpg.rf.7b42af589f1770205e1643b5fd1a4ac8_aug04,3D AD AH AS,2D 3D AD AH AS,False,2D AD AH AS,3D (0.45) descartada: se solapa con 2D (0.65),abstencion,0,0
+s04_011_jpg.rf.7b42af589f1770205e1643b5fd1a4ac8_aug05,3D AD AH AS,2D AD AH,False,2D AD AH,,error_silencioso,0,1
+s04_011_jpg.rf.7b42af589f1770205e1643b5fd1a4ac8_aug06,3D AD AH AS,2D AD,False,2D AD,2D (0.27) descartada: se solapa con AD (0.60) | más esquinas de AD de las posibles (4): probable confusión,abstencion,0,2
+s04_011_jpg.rf.7b42af589f1770205e1643b5fd1a4ac8_aug07,3D AD AH AS,2D AD AH AS,False,2D AD AH AS,AD (0.40) descartada: se solapa con 2D (0.42) | AH (0.26) descartada: se solapa con AD (0.61) | más esquinas de 2D de las posibles (3): probable confusión,abstencion,0,1
+s04_011_jpg.rf.7b42af589f1770205e1643b5fd1a4ac8_aug08,3D AD AH AS,2D 3D AD AH AS,False,2D AD AH AS,3D (0.25) descartada: se solapa con 2D (0.48),abstencion,0,2
+s04_011_jpg.rf.7b42af589f1770205e1643b5fd1a4ac8_aug09,3D AD AH AS,2D 3D AD AH AS,False,AD AS,2D (0.43) descartada: se solapa con AD (0.45) | 3D (0.42) descartada: se solapa con AD (0.45) | AH (0.36) descartada: se solapa con AD (0.45) | 3D (0.36) descartada: se solapa con AD (0.53) | más esquinas de AD de las posibles (5): probable confusión,abstencion,0,3
+s04_011_jpg.rf.7b42af589f1770205e1643b5fd1a4ac8_aug10,3D AD AH AS,2D 3D AD AH AS,False,2D 3D AD AH AS,3D (0.47) descartada: se solapa con 2D (0.51) | 2D (0.44) descartada: se solapa con 3D (0.54),abstencion,0,2
+s04_011_jpg.rf.7b42af589f1770205e1643b5fd1a4ac8_orig,3D AD AH AS,2D 3D AD AH AS,False,2D 3D AD AH AS,2D (0.46) descartada: se solapa con 3D (0.48) | más esquinas de AD de las posibles (3): probable confusión,abstencion,0,2
+s04_012_jpg.rf.8acaf1d3d0335f1209c9fddf98d1ceca_aug01,3D 5D AD AH AS,2D 3D 5D AD AS,False,2D 3D 5D AD AS,AD (0.35) descartada: se solapa con 3D (0.75),abstencion,0,2
+s04_012_jpg.rf.8acaf1d3d0335f1209c9fddf98d1ceca_aug02,3D 5D AD AH AS,2D 3D 5D 9D AD AS,False,2D 3D 5D 9D AD AS,"2D (0.35) descartada: se solapa con AD (0.40) | 3D (0.30) descartada: se solapa con 2D (0.41) | 6/9 dudoso: 9D (conf 0.26), vuelve a enfocar",abstencion,0,5
+s04_012_jpg.rf.8acaf1d3d0335f1209c9fddf98d1ceca_aug03,3D 5D AD AH AS,2D 6D 9D AD,False,2D 6D 9D AD,"AD (0.27) descartada: se solapa con 2D (0.36) | más esquinas de AD de las posibles (3): probable confusión | 6/9 dudoso: 6D (conf 0.34), vuelve a enfocar | 6/9 dudoso: 9D (conf 0.31), vuelve a enfocar",abstencion,0,6
+s04_012_jpg.rf.8acaf1d3d0335f1209c9fddf98d1ceca_aug04,3D 5D AD AH AS,2D 6D 9D 9H AD AS,False,2D 6D 9H AD AS,"9D (0.30) descartada: se solapa con 9H (0.33) | más esquinas de AD de las posibles (3): probable confusión | 6/9 dudoso: 9H (conf 0.33), vuelve a enfocar",abstencion,0,5
+s04_012_jpg.rf.8acaf1d3d0335f1209c9fddf98d1ceca_aug05,3D 5D AD AH AS,2D 3D 5D AD AH AS,False,3D 5D AD AH AS,2D (0.56) descartada: se solapa con AD (0.61) | AD (0.41) descartada: se solapa con 3D (0.47) | 2D (0.25) descartada: se solapa con 3D (0.47) | más esquinas de AD de las posibles (3): probable confusión,abstencion,0,4
+s04_012_jpg.rf.8acaf1d3d0335f1209c9fddf98d1ceca_aug06,3D 5D AD AH AS,2D 3D 5D 8D AD,False,2D 5D AD,3D (0.43) descartada: se solapa con AD (0.57) | 8D (0.26) descartada: se solapa con 5D (0.66) | más esquinas de AD de las posibles (4): probable confusión,abstencion,0,4
+s04_012_jpg.rf.8acaf1d3d0335f1209c9fddf98d1ceca_aug07,3D 5D AD AH AS,3D 5D 6D AD AH AS,False,3D 5D AD AH AS,AD (0.35) descartada: se solapa con AH (0.36) | 6D (0.27) descartada: se solapa con 5D (0.58),abstencion,0,2
+s04_012_jpg.rf.8acaf1d3d0335f1209c9fddf98d1ceca_aug08,3D 5D AD AH AS,3D 5D AD AH AS,True,3D 5D AD AH AS,AD (0.39) descartada: se solapa con AH (0.40),abstencion,0,1
+s04_012_jpg.rf.8acaf1d3d0335f1209c9fddf98d1ceca_aug09,3D 5D AD AH AS,2D 3D 5D AD AS,False,2D 3D 5D AD AS,AD (0.27) descartada: se solapa con 3D (0.69),abstencion,0,2
+s04_012_jpg.rf.8acaf1d3d0335f1209c9fddf98d1ceca_aug10,3D 5D AD AH AS,2D 5D AD,False,2D 5D AD,,error_silencioso,0,1
+s04_012_jpg.rf.8acaf1d3d0335f1209c9fddf98d1ceca_aug11,3D 5D AD AH AS,2D 3D 5D 6D AD AS,False,2D 3D 5D AD AS,6D (0.44) descartada: se solapa con 5D (0.53) | AD (0.38) descartada: se solapa con 3D (0.67) | 3D (0.36) descartada: se solapa con 2D (0.41) | más esquinas de AD de las posibles (3): probable confusión,abstencion,0,4
+s04_012_jpg.rf.8acaf1d3d0335f1209c9fddf98d1ceca_aug12,3D 5D AD AH AS,2D 2H 3D 5D 6D AD AH AS,False,2D 3D 6D AD AH AS,2D (0.51) descartada: se solapa con 3D (0.60) | 2H (0.44) descartada: se solapa con AH (0.44) | 5D (0.31) descartada: se solapa con 6D (0.31) | 2D (0.28) descartada: se solapa con AD (0.53),abstencion,0,2
+s04_012_jpg.rf.8acaf1d3d0335f1209c9fddf98d1ceca_orig,3D 5D AD AH AS,2D 3D 5D AD AS,False,2D 3D 5D AD AS,3D (0.30) descartada: se solapa con 5D (0.96) | AD (0.27) descartada: se solapa con 3D (0.62) | 2D (0.27) descartada: se solapa con 3D (0.41),abstencion,0,3
+s04_013_jpg.rf.805dc48232cfc2dbe532f334c5e53332_aug01,3D 5D AD AH AS,3D 5D 6D AD AH AS,False,3D 5D 6D AD AH AS,"5D (0.35) descartada: se solapa con 6D (0.58) | 6D (0.25) descartada: se solapa con 5D (0.56) | 6/9 dudoso: 6D (conf 0.58), vuelve a enfocar",abstencion,0,3
+s04_013_jpg.rf.805dc48232cfc2dbe532f334c5e53332_aug02,3D 5D AD AH AS,3D 5D 6D 9D AD AH AS,False,3D 6D 9D AD AH AS,"5D (0.47) descartada: se solapa con 9D (0.49) | AD (0.37) descartada: se solapa con 3D (0.45) | 6/9 dudoso: 9D (conf 0.49), vuelve a enfocar",abstencion,0,5
+s04_013_jpg.rf.805dc48232cfc2dbe532f334c5e53332_aug03,3D 5D AD AH AS,10D 2D 3D 5D AD AS,False,2D 3D 5D AD AS,10D (0.27) descartada: se solapa con 5D (0.30),abstencion,0,2
+s04_013_jpg.rf.805dc48232cfc2dbe532f334c5e53332_aug04,3D 5D AD AH AS,2D 3H 5D 6D AD AH AS,False,2D 3H 5D 6D AD AH AS,5D (0.27) descartada: se solapa con 6D (0.60),abstencion,0,4
+s04_013_jpg.rf.805dc48232cfc2dbe532f334c5e53332_aug05,3D 5D AD AH AS,2D 5D 9D AD AS,False,2D 5D 9D AD AS,"2D (0.51) descartada: se solapa con AD (0.62) | más esquinas de AD de las posibles (5): probable confusión | 6/9 dudoso: 9D (conf 0.28), vuelve a enfocar",abstencion,0,6
+s04_013_jpg.rf.805dc48232cfc2dbe532f334c5e53332_aug06,3D 5D AD AH AS,3D 5D 6D AD AS,False,3D 5D 6D AD AS,"6D (0.39) descartada: se solapa con 5D (0.64) | 5D (0.31) descartada: se solapa con 6D (0.41) | más esquinas de AD de las posibles (3): probable confusión | 6/9 dudoso: 6D (conf 0.41), vuelve a enfocar",abstencion,0,3
+s04_013_jpg.rf.805dc48232cfc2dbe532f334c5e53332_aug07,3D 5D AD AH AS,3D 4D 5D AD AS,False,3D 4D 5D AD AS,AD (0.33) descartada: se solapa con 3D (0.68) | más esquinas de 3D de las posibles (3): probable confusión,abstencion,0,3
+s04_013_jpg.rf.805dc48232cfc2dbe532f334c5e53332_aug08,3D 5D AD AH AS,2D 3D 5D AD AS,False,3D 5D AD AS,3D (0.56) descartada: se solapa con AD (0.68) | 2D (0.40) descartada: se solapa con 3D (0.52) | más esquinas de AD de las posibles (3): probable confusión,abstencion,0,0
+s04_013_jpg.rf.805dc48232cfc2dbe532f334c5e53332_aug09,3D 5D AD AH AS,3D 5D 6D AD AS,False,3D 5D 6D AD AS,,error_silencioso,0,1
+s04_013_jpg.rf.805dc48232cfc2dbe532f334c5e53332_aug10,3D 5D AD AH AS,3D 3H 5D 6D 9D AD AS,False,3D 3H 5D 6D AD AS,9D (0.27) descartada: se solapa con 5D (0.61) | más esquinas de AD de las posibles (4): probable confusión,abstencion,0,4
+s04_013_jpg.rf.805dc48232cfc2dbe532f334c5e53332_aug11,3D 5D AD AH AS,2D 3D 4D 5D AD AS,False,2D 3D 4D 5D AD AS,3D (0.53) descartada: se solapa con 2D (0.73),abstencion,0,0
+s04_013_jpg.rf.805dc48232cfc2dbe532f334c5e53332_aug12,3D 5D AD AH AS,3D 5D AD AS,False,3D 5D AD AS,AD (0.33) descartada: se solapa con 3D (0.67) | más esquinas de 3D de las posibles (3): probable confusión,abstencion,0,2
+s04_013_jpg.rf.805dc48232cfc2dbe532f334c5e53332_aug13,3D 5D AD AH AS,3D 5D 6D AD AH AS,False,3D 5D 6D AD AH AS,5D (0.28) descartada: se solapa con 6D (0.74) | más esquinas de AD de las posibles (3): probable confusión,abstencion,0,3
+s04_013_jpg.rf.805dc48232cfc2dbe532f334c5e53332_orig,3D 5D AD AH AS,2D 3D 5D 6D AD AH AS,False,2D 3D 5D 6D AD AH AS,5D (0.54) descartada: se solapa con 6D (0.72) | 6D (0.28) descartada: se solapa con 5D (0.77),abstencion,0,4
+s04_014_jpg.rf.1741985ea665e5b0dc445459c7b101d0_aug01,2S 9H KC,9H JC,False,9H JC,"6/9 dudoso: 9H (conf 0.58), vuelve a enfocar",abstencion,0,0
+s04_014_jpg.rf.1741985ea665e5b0dc445459c7b101d0_aug02,2S 9H KC,6H JC KC,False,6H JC KC,"6/9 dudoso: 6H (conf 0.38), vuelve a enfocar",abstencion,1,2
+s04_014_jpg.rf.1741985ea665e5b0dc445459c7b101d0_aug03,2S 9H KC,9H,False,9H,,error_silencioso,0,0
+s04_014_jpg.rf.1741985ea665e5b0dc445459c7b101d0_aug04,2S 9H KC,3S 9H,False,3S 9H,,error_silencioso,0,0
+s04_014_jpg.rf.1741985ea665e5b0dc445459c7b101d0_aug05,2S 9H KC,,False,,,error_silencioso,0,0
+s04_014_jpg.rf.1741985ea665e5b0dc445459c7b101d0_aug06,2S 9H KC,3S 6H KC,False,3S 6H KC,"6/9 dudoso: 6H (conf 0.29), vuelve a enfocar",abstencion,1,1
+s04_014_jpg.rf.1741985ea665e5b0dc445459c7b101d0_aug07,2S 9H KC,9H,False,9H,,error_silencioso,0,0
+s04_014_jpg.rf.1741985ea665e5b0dc445459c7b101d0_aug08,2S 9H KC,9H,False,9H,,error_silencioso,0,0
+s04_014_jpg.rf.1741985ea665e5b0dc445459c7b101d0_aug09,2S 9H KC,6H JC,False,6H JC,"6/9 dudoso: 6H (conf 0.51), vuelve a enfocar",abstencion,1,2
+s04_014_jpg.rf.1741985ea665e5b0dc445459c7b101d0_aug10,2S 9H KC,KS,False,KS,,error_silencioso,0,1
+s04_014_jpg.rf.1741985ea665e5b0dc445459c7b101d0_aug11,2S 9H KC,3S 6H JC KC,False,3S 6H JC,KC (0.38) descartada: se solapa con JC (0.45),abstencion,1,3
+s04_014_jpg.rf.1741985ea665e5b0dc445459c7b101d0_aug12,2S 9H KC,10H 2S KC,False,10H 2S KC,,error_silencioso,0,1
+s04_014_jpg.rf.1741985ea665e5b0dc445459c7b101d0_orig,2S 9H KC,2S 6H JC KC,False,2S 6H JC,"KC (0.38) descartada: se solapa con JC (0.57) | 6/9 dudoso: 6H (conf 0.45), vuelve a enfocar",abstencion,1,3
+s04_015_jpg.rf.81fb1a0479d8c62350470bcfea1809b2_aug01,2S 9H KC,2S KC,False,2S KC,,error_silencioso,0,0
+s04_015_jpg.rf.81fb1a0479d8c62350470bcfea1809b2_aug02,2S 9H KC,2S 6H JC KC,False,2S 6H JC,"KC (0.26) descartada: se solapa con JC (0.83) | 6/9 dudoso: 6H (conf 0.30), vuelve a enfocar",abstencion,1,3
+s04_015_jpg.rf.81fb1a0479d8c62350470bcfea1809b2_aug03,2S 9H KC,10H,False,10H,,error_silencioso,0,1
+s04_015_jpg.rf.81fb1a0479d8c62350470bcfea1809b2_aug04,2S 9H KC,4C 9H JC KC,False,9H JC KC,4C (0.25) descartada: se solapa con KC (0.50),abstencion,0,2
+s04_015_jpg.rf.81fb1a0479d8c62350470bcfea1809b2_aug05,2S 9H KC,4H,False,4H,,error_silencioso,0,1
+s04_015_jpg.rf.81fb1a0479d8c62350470bcfea1809b2_aug06,2S 9H KC,2S 6H KC,False,2S 6H KC,,error_silencioso,1,1
+s04_015_jpg.rf.81fb1a0479d8c62350470bcfea1809b2_aug07,2S 9H KC,6H 9H JC KC,False,9H KC,"6H (0.45) descartada: se solapa con 9H (0.56) | JC (0.44) descartada: se solapa con KC (0.50) | 6/9 dudoso: 9H (conf 0.56), vuelve a enfocar",abstencion,1,2
+s04_015_jpg.rf.81fb1a0479d8c62350470bcfea1809b2_aug08,2S 9H KC,2S 6H 9H JC KC,False,2S 9H JC KC,6H (0.51) descartada: se solapa con 9H (0.66),abstencion,1,2
+s04_015_jpg.rf.81fb1a0479d8c62350470bcfea1809b2_aug09,2S 9H KC,2S 6H KC,False,2S 6H KC,"6/9 dudoso: 6H (conf 0.29), vuelve a enfocar",abstencion,1,1
+s04_015_jpg.rf.81fb1a0479d8c62350470bcfea1809b2_aug10,2S 9H KC,6H 9H KC KS,False,6H KS,9H (0.45) descartada: se solapa con 6H (0.61) | KC (0.43) descartada: se solapa con KS (0.64),abstencion,1,2
+s04_015_jpg.rf.81fb1a0479d8c62350470bcfea1809b2_aug11,2S 9H KC,4H,False,4H,,error_silencioso,0,1
+s04_015_jpg.rf.81fb1a0479d8c62350470bcfea1809b2_aug12,2S 9H KC,,False,,,error_silencioso,0,0
+s04_015_jpg.rf.81fb1a0479d8c62350470bcfea1809b2_orig,2S 9H KC,2S 6H 9H KC,False,2S 9H KC,"6H (0.30) descartada: se solapa con 9H (0.44) | 6/9 dudoso: 9H (conf 0.44), vuelve a enfocar",abstencion,1,1
+s04_016_jpg.rf.24196eda80216b3a38998f963427d60d_aug01,2H 2S 9H KC,2H 9H KC KS,False,2H 9H KC,KS (0.29) descartada: se solapa con KC (0.50),abstencion,0,1
+s04_016_jpg.rf.24196eda80216b3a38998f963427d60d_aug02,2H 2S 9H KC,2H,False,2H,,error_silencioso,0,0
+s04_016_jpg.rf.24196eda80216b3a38998f963427d60d_aug03,2H 2S 9H KC,6H JC,False,6H JC,"6/9 dudoso: 6H (conf 0.50), vuelve a enfocar",abstencion,1,2
+s04_016_jpg.rf.24196eda80216b3a38998f963427d60d_aug04,2H 2S 9H KC,2H 6H KC,False,2H 6H KC,"6/9 dudoso: 6H (conf 0.51), vuelve a enfocar",abstencion,1,1
+s04_016_jpg.rf.24196eda80216b3a38998f963427d60d_aug05,2H 2S 9H KC,7H,False,7H,,error_silencioso,0,0
+s04_016_jpg.rf.24196eda80216b3a38998f963427d60d_aug06,2H 2S 9H KC,2H 9H KC,False,2H 9H KC,,error_silencioso,0,0
+s04_016_jpg.rf.24196eda80216b3a38998f963427d60d_aug07,2H 2S 9H KC,10H 2H,False,10H 2H,,error_silencioso,0,1
+s04_016_jpg.rf.24196eda80216b3a38998f963427d60d_aug08,2H 2S 9H KC,10H,False,10H,,error_silencioso,0,1
+s04_016_jpg.rf.24196eda80216b3a38998f963427d60d_aug09,2H 2S 9H KC,10H,False,10H,,error_silencioso,0,1
+s04_016_jpg.rf.24196eda80216b3a38998f963427d60d_aug10,2H 2S 9H KC,2D 2H 9H JC KC,False,2D 2H 9H JC KC,"2H (0.26) descartada: se solapa con 2D (0.30) | 6/9 dudoso: 9H (conf 0.43), vuelve a enfocar",abstencion,0,2
+s04_016_jpg.rf.24196eda80216b3a38998f963427d60d_orig,2H 2S 9H KC,2H 6H JC KC,False,2H 6H JC KC,"6/9 dudoso: 6H (conf 0.33), vuelve a enfocar",abstencion,1,2
+s04_017_jpg.rf.ec592e5ac990249aefa118b9826c0d73_aug01,10H 2H 2S 9H KC QS,10H 2H 9H JC KC KS,False,10H 2H 9H JC KC,KS (0.35) descartada: se solapa con KC (0.89),abstencion,0,2
+s04_017_jpg.rf.ec592e5ac990249aefa118b9826c0d73_aug02,10H 2H 2S 9H KC QS,10H 2H JC KC KS,False,10H 2H JC KC,KS (0.28) descartada: se solapa con KC (0.59) | más esquinas de 2H de las posibles (3): probable confusión,abstencion,0,3
+s04_017_jpg.rf.ec592e5ac990249aefa118b9826c0d73_aug03,10H 2H 2S 9H KC QS,10H 2D 2H,False,10H 2D,2H (0.43) descartada: se solapa con 2D (0.67),abstencion,0,1
+s04_017_jpg.rf.ec592e5ac990249aefa118b9826c0d73_aug04,10H 2H 2S 9H KC QS,10H 2D 2H 2S 9H JC KC KS,False,10H 2D 2H 2S 9H JC KC,2H (0.44) descartada: se solapa con 2D (0.55) | 9H (0.37) descartada: se solapa con 10H (0.49) | KS (0.28) descartada: se solapa con KC (0.70),abstencion,0,4
+s04_017_jpg.rf.ec592e5ac990249aefa118b9826c0d73_aug05,10H 2H 2S 9H KC QS,2D 2H 9H,False,2D 2H 9H,"2D (0.60) descartada: se solapa con 2H (0.63) | 6/9 dudoso: 9H (conf 0.54), vuelve a enfocar",abstencion,0,0
+s04_017_jpg.rf.ec592e5ac990249aefa118b9826c0d73_aug06,10H 2H 2S 9H KC QS,10H 2H 9H,False,10H 2H 9H,10H (0.57) descartada: se solapa con 9H (0.64),abstencion,0,1
+s04_017_jpg.rf.ec592e5ac990249aefa118b9826c0d73_aug07,10H 2H 2S 9H KC QS,10H 2D,False,10H 2D,,error_silencioso,0,1
+s04_017_jpg.rf.ec592e5ac990249aefa118b9826c0d73_aug08,10H 2H 2S 9H KC QS,10H 2D 2H 8H QC,False,10H 2D 8H QC,2H (0.37) descartada: se solapa con 2D (0.57),abstencion,0,2
+s04_017_jpg.rf.ec592e5ac990249aefa118b9826c0d73_aug09,10H 2H 2S 9H KC QS,10H 2H 9H JC KC,False,10H 2H 9H JC KC,"6/9 dudoso: 9H (conf 0.39), vuelve a enfocar",abstencion,0,2
+s04_017_jpg.rf.ec592e5ac990249aefa118b9826c0d73_aug10,10H 2H 2S 9H KC QS,10H 2D 2H 9H JC KC,False,10H 2D 2H 9H JC KC,2H (0.40) descartada: se solapa con 2D (0.64),abstencion,0,3
+s04_017_jpg.rf.ec592e5ac990249aefa118b9826c0d73_aug11,10H 2H 2S 9H KC QS,10H 2H 4H 9H KC,False,10H 2H 4H KC,10H (0.40) descartada: se solapa con 4H (0.61) | 9H (0.30) descartada: se solapa con 10H (0.39),abstencion,0,2
+s04_017_jpg.rf.ec592e5ac990249aefa118b9826c0d73_aug12,10H 2H 2S 9H KC QS,10H 2H 3H 9H KC QC,False,10H 2H 3H 9H KC QC,,error_silencioso,0,1
+s04_017_jpg.rf.ec592e5ac990249aefa118b9826c0d73_aug13,10H 2H 2S 9H KC QS,10H 2H 6H JC KC QC,False,10H 2H 6H JC KC QC,,error_silencioso,1,4
+s04_017_jpg.rf.ec592e5ac990249aefa118b9826c0d73_orig,10H 2H 2S 9H KC QS,10H 2D 2H 9H JC KC QC,False,10H 2D 2H 9H JC KC QC,2H (0.35) descartada: se solapa con 2D (0.63),abstencion,0,4
+s04_018_jpg.rf.dc144a1bb27388a55f35f91d73fd9171_aug01,9S QH,5H,False,5H,,error_silencioso,0,1
+s04_018_jpg.rf.dc144a1bb27388a55f35f91d73fd9171_aug02,9S QH,4H 5H,False,4H,5H (0.38) descartada: se solapa con 4H (0.77),abstencion,0,3
+s04_018_jpg.rf.dc144a1bb27388a55f35f91d73fd9171_aug03,9S QH,JH,False,JH,,error_silencioso,0,2
+s04_018_jpg.rf.dc144a1bb27388a55f35f91d73fd9171_aug04,9S QH,4H JH,False,4H JH,,error_silencioso,0,1
+s04_018_jpg.rf.dc144a1bb27388a55f35f91d73fd9171_aug05,9S QH,4H 6C QH,False,4H 6C QH,"6/9 dudoso: 6C (conf 0.36), vuelve a enfocar",abstencion,1,2
+s04_018_jpg.rf.dc144a1bb27388a55f35f91d73fd9171_aug06,9S QH,,False,,,error_silencioso,0,0
+s04_018_jpg.rf.dc144a1bb27388a55f35f91d73fd9171_aug07,9S QH,4H,False,4H,,error_silencioso,0,1
+s04_018_jpg.rf.dc144a1bb27388a55f35f91d73fd9171_aug08,9S QH,4H,False,4H,,error_silencioso,0,1
+s04_018_jpg.rf.dc144a1bb27388a55f35f91d73fd9171_aug09,9S QH,4H KD,False,4H KD,,error_silencioso,0,2
+s04_018_jpg.rf.dc144a1bb27388a55f35f91d73fd9171_aug10,9S QH,QH,False,QH,,error_silencioso,0,0
+s04_018_jpg.rf.dc144a1bb27388a55f35f91d73fd9171_orig,9S QH,6C JH,False,6C JH,"6/9 dudoso: 6C (conf 0.55), vuelve a enfocar",abstencion,1,3
+s04_019_jpg.rf.17e329a7fdf37e190b24ad52ec2ccf8a_aug01,4D 9S QH,4D,False,4D,,error_silencioso,0,0
+s04_019_jpg.rf.17e329a7fdf37e190b24ad52ec2ccf8a_aug02,4D 9S QH,4H 7D,False,4H 7D,,error_silencioso,0,2
+s04_019_jpg.rf.17e329a7fdf37e190b24ad52ec2ccf8a_aug03,4D 9S QH,10C 4D JH QH,False,10C 4D QH,JH (0.34) descartada: se solapa con QH (0.59),abstencion,0,2
+s04_019_jpg.rf.17e329a7fdf37e190b24ad52ec2ccf8a_aug04,4D 9S QH,4D 4H,False,4D 4H,,error_silencioso,0,1
+s04_019_jpg.rf.17e329a7fdf37e190b24ad52ec2ccf8a_aug05,4D 9S QH,4D 4H,False,4D 4H,,error_silencioso,0,1
+s04_019_jpg.rf.17e329a7fdf37e190b24ad52ec2ccf8a_aug06,4D 9S QH,4D QH,False,4D QH,,error_silencioso,0,0
+s04_019_jpg.rf.17e329a7fdf37e190b24ad52ec2ccf8a_aug07,4D 9S QH,10H 4D 4H,False,10H 4H,4D (0.48) descartada: se solapa con 4H (0.71),abstencion,0,1
+s04_019_jpg.rf.17e329a7fdf37e190b24ad52ec2ccf8a_aug08,4D 9S QH,,False,,,error_silencioso,0,0
+s04_019_jpg.rf.17e329a7fdf37e190b24ad52ec2ccf8a_aug09,4D 9S QH,10H 2D 4H,False,2D 4H,10H (0.28) descartada: se solapa con 4H (0.36),abstencion,0,3
+s04_019_jpg.rf.17e329a7fdf37e190b24ad52ec2ccf8a_aug10,4D 9S QH,4D JH,False,4D JH,,error_silencioso,0,1
+s04_019_jpg.rf.17e329a7fdf37e190b24ad52ec2ccf8a_aug11,4D 9S QH,4D JH QH,False,4D QH,JH (0.31) descartada: se solapa con QH (0.57),abstencion,0,1
+s04_019_jpg.rf.17e329a7fdf37e190b24ad52ec2ccf8a_aug12,4D 9S QH,4D,False,4D,,error_silencioso,0,0
+s04_019_jpg.rf.17e329a7fdf37e190b24ad52ec2ccf8a_orig,4D 9S QH,4D QH,False,4D QH,,error_silencioso,0,0
+s04_020_jpg.rf.949fc671e5028f35071775907126225f_aug01,4D 9S QH,4D QH,False,4D QH,,error_silencioso,0,0
+s04_020_jpg.rf.949fc671e5028f35071775907126225f_aug02,4D 9S QH,4D 4H,False,4D 4H,,error_silencioso,0,0
+s04_020_jpg.rf.949fc671e5028f35071775907126225f_aug03,4D 9S QH,4D JH QH,False,4D QH,JH (0.26) descartada: se solapa con QH (0.34),abstencion,0,0
+s04_020_jpg.rf.949fc671e5028f35071775907126225f_aug04,4D 9S QH,4D JH QD,False,4D JH,QD (0.34) descartada: se solapa con JH (0.46) | más esquinas de 4D de las posibles (3): probable confusión,abstencion,0,1
+s04_020_jpg.rf.949fc671e5028f35071775907126225f_aug05,4D 9S QH,4D 4H 5H,False,4D 5H,4H (0.49) descartada: se solapa con 5H (0.52),abstencion,0,0
+s04_020_jpg.rf.949fc671e5028f35071775907126225f_aug06,4D 9S QH,2D 4D QD,False,2D 4D QD,4D (0.31) descartada: se solapa con 2D (0.44),abstencion,0,1
+s04_020_jpg.rf.949fc671e5028f35071775907126225f_aug07,4D 9S QH,4D,False,4D,más esquinas de 4D de las posibles (3): probable confusión,abstencion,0,0
+s04_020_jpg.rf.949fc671e5028f35071775907126225f_aug08,4D 9S QH,,False,,,error_silencioso,0,0
+s04_020_jpg.rf.949fc671e5028f35071775907126225f_aug09,4D 9S QH,4D JH QD QH,False,4D QD,JH (0.38) descartada: se solapa con QD (0.41) | QH (0.30) descartada: se solapa con QD (0.41),abstencion,0,0
+s04_020_jpg.rf.949fc671e5028f35071775907126225f_aug10,4D 9S QH,10H 4H 7C,False,10H 4H 7C,,error_silencioso,0,0
+s04_020_jpg.rf.949fc671e5028f35071775907126225f_aug11,4D 9S QH,4D JH,False,4D JH,,error_silencioso,0,1
+s04_020_jpg.rf.949fc671e5028f35071775907126225f_aug12,4D 9S QH,4D 7D,False,4D 7D,4D (0.47) descartada: se solapa con 7D (0.51),abstencion,0,1
+s04_020_jpg.rf.949fc671e5028f35071775907126225f_aug13,4D 9S QH,10H 2D 4H,False,10H 2D 4H,,error_silencioso,0,0
+s04_020_jpg.rf.949fc671e5028f35071775907126225f_aug14,4D 9S QH,4D 4H QH,False,4D 4H QH,4D (0.35) descartada: se solapa con 4H (0.49),abstencion,0,1
+s04_020_jpg.rf.949fc671e5028f35071775907126225f_orig,4D 9S QH,4D,False,4D,,error_silencioso,0,0
+s04_021_jpg.rf.e696e997a7b6b020aa7e371ea217b910_aug01,4C 4D 9S QH,10H 4H 7C KH,False,4H 7C KH,10H (0.26) descartada: se solapa con KH (0.53),abstencion,0,5
+s04_021_jpg.rf.e696e997a7b6b020aa7e371ea217b910_aug02,4C 4D 9S QH,,False,,,error_silencioso,0,0
+s04_021_jpg.rf.e696e997a7b6b020aa7e371ea217b910_aug03,4C 4D 9S QH,,False,,,error_silencioso,0,0
+s04_021_jpg.rf.e696e997a7b6b020aa7e371ea217b910_aug04,4C 4D 9S QH,4C 4D 4H 7C,False,4D 7C,4H (0.53) descartada: se solapa con 4D (0.57) | 4C (0.50) descartada: se solapa con 7C (0.61),abstencion,0,2
+s04_021_jpg.rf.e696e997a7b6b020aa7e371ea217b910_aug05,4C 4D 9S QH,10H 4D 4H 7C,False,10H 4H 7C,4D (0.37) descartada: se solapa con 4H (0.46),abstencion,0,3
+s04_021_jpg.rf.e696e997a7b6b020aa7e371ea217b910_aug06,4C 4D 9S QH,4D 4H QH,False,4H QH,4D (0.30) descartada: se solapa con 4H (0.35),abstencion,0,1
+s04_021_jpg.rf.e696e997a7b6b020aa7e371ea217b910_aug07,4C 4D 9S QH,4H,False,4H,,error_silencioso,0,1
+s04_021_jpg.rf.e696e997a7b6b020aa7e371ea217b910_aug08,4C 4D 9S QH,4C 4D 4H,False,4C 4H,4D (0.27) descartada: se solapa con 4H (0.49),abstencion,0,1
+s04_021_jpg.rf.e696e997a7b6b020aa7e371ea217b910_aug09,4C 4D 9S QH,4H KH,False,KH,4H (0.41) descartada: se solapa con KH (0.51),abstencion,0,2
+s04_021_jpg.rf.e696e997a7b6b020aa7e371ea217b910_aug10,4C 4D 9S QH,10H 4D 4H 7C,False,10H 4D 7C,4H (0.37) descartada: se solapa con 4D (0.40),abstencion,0,3
+s04_021_jpg.rf.e696e997a7b6b020aa7e371ea217b910_aug11,4C 4D 9S QH,4C 4D 5H 6H,False,4C 4D 5H,6H (0.26) descartada: se solapa con 5H (0.29),abstencion,0,2
+s04_021_jpg.rf.e696e997a7b6b020aa7e371ea217b910_aug12,4C 4D 9S QH,4H,False,4H,,error_silencioso,0,1
+s04_021_jpg.rf.e696e997a7b6b020aa7e371ea217b910_aug13,4C 4D 9S QH,2D,False,2D,,error_silencioso,0,1
+s04_021_jpg.rf.e696e997a7b6b020aa7e371ea217b910_orig,4C 4D 9S QH,4D 4H 7C QH,False,4H 7C QH,4D (0.26) descartada: se solapa con 4H (0.29),abstencion,0,2
+s04_022_jpg.rf.5aa0434b059d314af21b851a007d4612_aug01,4C 4D 9S QH,,False,,,error_silencioso,0,0
+s04_022_jpg.rf.5aa0434b059d314af21b851a007d4612_aug02,4C 4D 9S QH,10H,False,10H,,error_silencioso,0,1
+s04_022_jpg.rf.5aa0434b059d314af21b851a007d4612_aug03,4C 4D 9S QH,5C 7C JH,False,5C 7C JH,,error_silencioso,0,2
+s04_022_jpg.rf.5aa0434b059d314af21b851a007d4612_aug04,4C 4D 9S QH,4H KH,False,KH,4H (0.38) descartada: se solapa con KH (0.43),abstencion,0,2
+s04_022_jpg.rf.5aa0434b059d314af21b851a007d4612_aug05,4C 4D 9S QH,4D QH,False,4D QH,,error_silencioso,0,0
+s04_022_jpg.rf.5aa0434b059d314af21b851a007d4612_aug06,4C 4D 9S QH,4H 5H,False,4H,5H (0.30) descartada: se solapa con 4H (0.52),abstencion,0,2
+s04_022_jpg.rf.5aa0434b059d314af21b851a007d4612_aug07,4C 4D 9S QH,,False,,,error_silencioso,0,0
+s04_022_jpg.rf.5aa0434b059d314af21b851a007d4612_aug08,4C 4D 9S QH,4C 4D,False,4C 4D,,error_silencioso,0,0
+s04_022_jpg.rf.5aa0434b059d314af21b851a007d4612_aug09,4C 4D 9S QH,4H KH QH,False,4H QH,KH (0.34) descartada: se solapa con QH (0.41),abstencion,0,2
+s04_022_jpg.rf.5aa0434b059d314af21b851a007d4612_aug10,4C 4D 9S QH,4H 7C KH QH,False,4H 7C QH,KH (0.36) descartada: se solapa con QH (0.43),abstencion,0,3
+s04_022_jpg.rf.5aa0434b059d314af21b851a007d4612_aug11,4C 4D 9S QH,4D 4H 7C QH,False,4H 7C QH,4D (0.34) descartada: se solapa con 4H (0.46),abstencion,0,3
+s04_022_jpg.rf.5aa0434b059d314af21b851a007d4612_aug12,4C 4D 9S QH,4D 4H,False,4D 4H,,error_silencioso,0,1
+s04_022_jpg.rf.5aa0434b059d314af21b851a007d4612_aug13,4C 4D 9S QH,4D 4H QD,False,4H QD,4D (0.28) descartada: se solapa con 4H (0.29),abstencion,0,2
+s04_022_jpg.rf.5aa0434b059d314af21b851a007d4612_orig,4C 4D 9S QH,4D 7C QH,False,4D 7C QH,,error_silencioso,0,1
+s04_023_jpg.rf.44319e65938efcd2e6d5fa9b4c76ad28_aug01,4C 4D QH,4H JH,False,4H JH,,error_silencioso,0,2
+s04_023_jpg.rf.44319e65938efcd2e6d5fa9b4c76ad28_aug02,4C 4D QH,,False,,,error_silencioso,0,0
+s04_023_jpg.rf.44319e65938efcd2e6d5fa9b4c76ad28_aug03,4C 4D QH,4D,False,4D,,error_silencioso,0,0
+s04_023_jpg.rf.44319e65938efcd2e6d5fa9b4c76ad28_aug04,4C 4D QH,4C 4D,False,4C 4D,,error_silencioso,0,0
+s04_023_jpg.rf.44319e65938efcd2e6d5fa9b4c76ad28_aug05,4C 4D QH,4D JH QD QH,False,4D QH,JH (0.37) descartada: se solapa con QH (0.51) | QD (0.27) descartada: se solapa con QH (0.51),abstencion,0,2
+s04_023_jpg.rf.44319e65938efcd2e6d5fa9b4c76ad28_aug06,4C 4D QH,4H,False,4H,,error_silencioso,0,1
+s04_023_jpg.rf.44319e65938efcd2e6d5fa9b4c76ad28_aug07,4C 4D QH,4H,False,4H,,error_silencioso,0,2
+s04_023_jpg.rf.44319e65938efcd2e6d5fa9b4c76ad28_aug08,4C 4D QH,AH QD QH,False,AH QD,QH (0.33) descartada: se solapa con QD (0.42),abstencion,0,1
+s04_023_jpg.rf.44319e65938efcd2e6d5fa9b4c76ad28_aug09,4C 4D QH,4H,False,4H,,error_silencioso,0,1
+s04_023_jpg.rf.44319e65938efcd2e6d5fa9b4c76ad28_aug10,4C 4D QH,4H KH,False,4H,KH (0.39) descartada: se solapa con 4H (0.77),abstencion,0,2
+s04_023_jpg.rf.44319e65938efcd2e6d5fa9b4c76ad28_orig,4C 4D QH,,False,,,error_silencioso,0,0

@@ -1,0 +1,6 @@
+Métrica,Sin reglas,Con reglas
+Fotos totalmente correctas,0.0 % (0/23),0.0 % (0/23)
+"Abstenciones (""vuelve a enfocar"")",0 %,69.6 % (16/23)
+Errores silenciosos,100.0 % (23/23),30.4 % (7/23)
+Confusiones 6<->9 (cajas),5,
+Clase equivocada en la misma esquina (cajas),42,
