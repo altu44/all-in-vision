@@ -111,6 +111,13 @@ CABECERA_MOVIL = f"""
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="All-In Vision">
 <link rel="apple-touch-icon" href="{URL}/icono.png">
+<script>
+  // En el móvil, al tocar "subir foto" se abre directamente la cámara trasera (en el PC no cambia nada).
+  // Gradio crea el campo de archivo más tarde, así que se vigila la página hasta que aparece.
+  new MutationObserver(() => document.querySelectorAll('input[type=file]').forEach(i => {{
+    if (!i.hasAttribute('capture')) {{ i.setAttribute('accept', 'image/*'); i.setAttribute('capture', 'environment'); }}
+  }})).observe(document.documentElement, {{ childList: true, subtree: true }});
+</script>
 """
 
 
