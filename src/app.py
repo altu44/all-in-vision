@@ -4,6 +4,7 @@ Uso (dentro del contenedor):
     python src/app.py            # y abrir http://127.0.0.1:7860
 """
 import argparse
+from pathlib import Path
 
 import numpy as np
 
@@ -42,14 +43,37 @@ JS_VOZ = """(frase, voz) => {
 }"""
 
 
+ESTATICO = Path(__file__).resolve().parent / "estatico"  # logo y fuentes Montserrat locales (la demo funciona sin internet)
+URL = "/gradio_api/file=" + ESTATICO.as_posix()  # así sirve Gradio 6 los ficheros permitidos con set_static_paths
+
+
+def _css():
+    """Marca All-In Vision: fuentes locales, fondo salvia, tarjetas blancas redondeadas y sin pie de Gradio."""
+    caras = "".join(f"@font-face{{font-family:Montserrat;font-weight:{w};src:url({URL}/fuentes/Montserrat-{n}.ttf)}}"
+                    for n, w in (("Light", 300), ("Regular", 400), ("Medium", 500), ("Bold", 700)))
+    return caras + """
+    .gradio-container{background:#D4DED6 !important;color:#204232;font-family:Montserrat,sans-serif}
+    h1,h2,h3,label,.block-title,button{font-weight:700;color:#204232}
+    .gradio-container .block,.gradio-container .form{background:#fff;border:0;border-radius:18px;box-shadow:none}
+    #cabecera{background:transparent !important;display:flex;align-items:center;gap:24px;padding:8px 0}
+    #cabecera img{height:120px}
+    #cabecera p{color:#223C31;font-weight:300;margin:0}
+    button.primary{background:#204232 !important;color:#D4DED6 !important;border-radius:12px}
+    input[type=radio]:checked,input[type=checkbox]:checked{background-color:#9882CA !important;border-color:#9882CA !important}
+    input[type=range]{accent-color:#9882CA}
+    """
+
+
 def construir(modelo):
-    """Crea la interfaz y su tema (el tema va en launch() en Gradio 6). Gradio se importa aquí para que procesar() no lo necesite."""
+    """Crea la interfaz, su tema y su css (ambos van en launch() en Gradio 6). Gradio se importa aquí para que procesar() no lo necesite."""
     import gradio as gr
-    tema = gr.themes.Base(primary_hue=gr.themes.Color(
-        c50="#f1ebf8", c100="#e3d9f1", c200="#d0c2e8", c300="#bba8dc", c400="#a995d3",
-        c500="#9882ca", c600="#7f69b0", c700="#665493", c800="#4d4070", c900="#352c4d", c950="#201a2f"))
+    gr.set_static_paths([ESTATICO])
+    lila = gr.themes.Color(c50="#f1ebf8", c100="#e3d9f1", c200="#d0c2e8", c300="#bba8dc", c400="#a995d3",
+                           c500="#9882ca", c600="#7f69b0", c700="#665493", c800="#4d4070", c900="#352c4d", c950="#201a2f")
+    tema = gr.themes.Base(primary_hue=lila, font=["Montserrat", "sans-serif"])
     with gr.Blocks(title="All-In Vision") as demo:
-        gr.Markdown("# All-In Vision\n### YOLO · Visión Artificial · CEBANC\n" + AYUDA)
+        # El logo ya lleva el nombre y el subtítulo "YOLO · Visión Artificial · CEBANC"
+        gr.HTML(f'<img src="{URL}/logo-horizontal.png" alt="All-In Vision"><p>{AYUDA}</p>', elem_id="cabecera")
         with gr.Row():
             with gr.Column():
                 foto = gr.Image(sources=["upload", "webcam"], type="numpy", label="Foto de la mesa")
@@ -64,7 +88,7 @@ def construir(modelo):
         frase = gr.Textbox(visible=False)
         boton.click(lambda i, j, r: procesar(i, j, r, modelo), [foto, juego, rivales],
                     [salida, texto, frase]).then(None, [frase, voz], None, js=JS_VOZ)
-    return demo, tema
+    return demo, tema, _css()
 
 
 def main():
@@ -74,8 +98,8 @@ def main():
     args = ap.parse_args()
     from ultralytics import YOLO  # el modelo se carga una sola vez, al arrancar
     # 0.0.0.0 hace falta dentro del contenedor; quién entra lo decide el puerto publicado en compose
-    demo, tema = construir(YOLO(args.pesos))
-    demo.launch(server_name="0.0.0.0", server_port=args.puerto, theme=tema,
+    demo, tema, css = construir(YOLO(args.pesos))
+    demo.launch(server_name="0.0.0.0", server_port=args.puerto, theme=tema, css=css, footer_links=[],
                 max_file_size="10mb")  # una foto de móvil ocupa menos; evita que una subida enorme tumbe la demo
 
 
