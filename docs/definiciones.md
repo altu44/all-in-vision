@@ -35,6 +35,8 @@ YOLO solo hace la parte de visión. Las probabilidades, la suma y la estrategia 
 
 **Confundir una carta con otra**, sobre todo **un 6 con un 9** o al revés. Girados 180° se parecen mucho (ver `docs/ficha_dataset.md`, apartado 4.5). Una confusión así da un cálculo equivocado con total seguridad y el usuario no se entera.
 
+La lógica marca "6/9 dudoso" por debajo de conf 0,6 y pide volver a enfocar (R4, ver `docs/logica_juego.md`).
+
 No detectar una carta es menos grave: se nota que falta y se puede volver a enfocar.
 
 ## 6. Medida de éxito

@@ -8,11 +8,11 @@ Proyecto de la tarea **YOLO (SAA, Unidad 5)** de la Especialización en IA y Big
 
 ## Idea
 
-Cada jugador hace con el móvil una foto de su mano y otra de las cartas comunes. YOLO detecta qué cartas hay y una lógica aparte, sin YOLO, calcula el resultado:
+La entrada es vídeo en tiempo real de la cámara del móvil, fotograma a fotograma. YOLO detecta qué cartas hay y una lógica aparte, sin YOLO, calcula el resultado:
 
 - **Póker:** probabilidad de ganar de cada mano por simulación Monte Carlo. La fase (flop, turn, river) se deduce del número de cartas comunitarias.
-- **Blackjack:** suma de la mano.
-- **Resultado dudoso:** una baraja no tiene cartas repetidas. Si una carta sale dos veces o con poca confianza, la app pide otra foto.
+- **Blackjack:** suma, estrategia básica (pedir/plantarse/doblar/separar) y cuenta Hi-Lo.
+- **Resultado dudoso:** reglas de la baraja (cartas repetidas, solapes, 6/9 con poca confianza). Si saltan, la app pide volver a enfocar.
 
 YOLO solo hace la visión. Las probabilidades y la estrategia son código aparte.
 
@@ -27,7 +27,7 @@ YOLO solo hace la visión. Las probabilidades y la estrategia son código aparte
 | Entrenamiento: baseline con MLflow | ✅ Hecho: `notebooks/02_entrenamiento.ipynb` |
 | Mejora 1: aumento de escala | 🔄 Entrenando |
 | Comparación YOLO frente a DETR | ⏳ Pendiente |
-| Lógica de póker y blackjack | ⏳ Pendiente |
+| Lógica de póker y blackjack | ✅ Hecho: [lógica del juego](docs/logica_juego.md) |
 
 ## Cómo ejecutarlo
 
@@ -118,11 +118,16 @@ all-in-vision/
 ├── Dockerfile               ← imagen con Ultralytics + JupyterLab
 ├── docker-compose.yml       ← Jupyter (127.0.0.1:8888) y MLflow (127.0.0.1:5000)
 ├── configs/data.yaml        ← rutas de train, val y test y las 52 clases
-├── docs/                    ← ficha del dataset, definiciones previas y plantilla de autorización de imagen
+├── docs/                    ← ficha del dataset, definiciones previas, lógica del juego y plantilla de autorización de imagen
 ├── notebooks/
 │   ├── 01_hello_world.ipynb
 │   └── 02_entrenamiento.ipynb
 ├── src/aumentar_test.py     ← genera las variantes de nuestras fotos (val propia y test)
+├── src/cartas.py            ← limpia las detecciones de YOLO con las reglas de la baraja
+├── src/poker.py             ← Texas Hold'em: evaluar manos, probabilidad de ganar y recomendación
+├── src/blackjack.py         ← Blackjack: estrategia básica y contador Hi-Lo
+├── src/predecir.py          ← vídeo/foto/webcam → YOLO → reglas → recomendación (se ejecuta en el contenedor)
+├── tests/                   ← pruebas unitarias; ejecutar con `python -m unittest discover -s tests -v`
 ├── reports/
 │   ├── hello_world/         ← evidencias del Hello World (CSV, JSON, imágenes con cajas)
 │   ├── entrenamiento/       ← métricas de cada modelo (CSV)
