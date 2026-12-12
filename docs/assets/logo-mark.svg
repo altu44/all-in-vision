@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260" width="240" height="260">
+  <title>All-In Vision</title>
+  <defs>
+    <!-- Pica: se reutiliza para los índices y para la pica grande del centro -->
+    <path id="pica" d="M50 8 C44 18 14 38 14 58 C14 73 31 80 43 69 C41 79 36 86 28 92 L72 92 C64 86 59 79 57 69 C69 80 86 73 86 58 C86 38 56 18 50 8 Z"/>
+    <!-- Rayado diagonal de la etiqueta de detección -->
+    <pattern id="rayas" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#204232" stroke-width="1.4"/>
+    </pattern>
+  </defs>
+  <!-- Cartas translúcidas lilas detrás -->
+  <rect x="62" y="46" width="112" height="160" rx="11" fill="#A5A2BF" opacity="0.45" transform="rotate(-13 118 126)"/>
+  <rect x="70" y="44" width="112" height="160" rx="11" fill="#9882CA" opacity="0.30" transform="rotate(11 126 124)"/>
+  <!-- Hojas y pétalos -->
+  <ellipse cx="34" cy="70" rx="9" ry="3.6" fill="#10495A" transform="rotate(-35 34 70)"/>
+  <ellipse cx="206" cy="58" rx="8" ry="3.2" fill="#9882CA" transform="rotate(30 206 58)"/>
+  <ellipse cx="214" cy="196" rx="9" ry="3.6" fill="#88B0A7" transform="rotate(-20 214 196)"/>
+  <ellipse cx="28" cy="206" rx="7" ry="3" fill="#9882CA" transform="rotate(25 28 206)"/>
+  <ellipse cx="196" cy="236" rx="6" ry="2.6" fill="#10495A" transform="rotate(60 196 236)"/>
+  <ellipse cx="46" cy="28" rx="6" ry="2.4" fill="#88B0A7" transform="rotate(10 46 28)"/>
+  <!-- Carta principal: as de picas en verde oscuro -->
+  <rect x="64" y="50" width="112" height="160" rx="11" fill="#204232"/>
+  <g fill="#D4DED6" font-family="Montserrat, Inter, Arial, sans-serif" font-weight="700">
+    <text x="74" y="76" font-size="22">A</text>
+    <use href="#pica" transform="translate(74 81) scale(0.15)"/>
+    <g transform="rotate(180 120 130)">
+      <text x="74" y="76" font-size="22">A</text>
+      <use href="#pica" transform="translate(74 81) scale(0.15)"/>
+    </g>
+  </g>
+  <!-- Pica grande hueca en el centro -->
+  <use href="#pica" transform="translate(90 98) scale(0.6)" fill="none" stroke="#D4DED6" stroke-width="5" stroke-linejoin="round"/>
+  <!-- Marco de detección: caja fina, esquinas marcadas y etiqueta rayada -->
+  <rect x="54" y="40" width="132" height="180" fill="none" stroke="#204232" stroke-width="1.6"/>
+  <g stroke="#204232" stroke-width="4" fill="none" stroke-linecap="square">
+    <path d="M54 56 V40 H70"/><path d="M170 40 H186 V56"/>
+    <path d="M186 204 V220 H170"/><path d="M70 220 H54 V204"/>
+  </g>
+  <rect x="54" y="24" width="52" height="16" fill="#D4DED6"/>
+  <rect x="54" y="24" width="52" height="16" fill="url(#rayas)" opacity="0.35"/>
+  <rect x="54" y="24" width="52" height="16" fill="none" stroke="#204232" stroke-width="1.6"/>
+  <text x="80" y="36.5" text-anchor="middle" font-family="Montserrat, Inter, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#204232">AS 0.99</text>
+</svg>

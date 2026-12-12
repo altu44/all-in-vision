@@ -1,7 +1,7 @@
 # Informe técnico: All-In Vision
 
 **Detección de cartas con YOLO para póker y blackjack**
-Julen Altuna Torres y Daniel **[completar apellidos]** · Especialización en IA y Big Data · SAA, Unidad 5 · CEBANC · Diciembre de 2026
+Julen Altuna Torres y Daniel Magariño Baranda · Especialización en IA y Big Data · SAA, Unidad 5 · CEBANC · Diciembre de 2026
 
 > **Borrador.** Este archivo es el contenido del informe. La versión final se maqueta en PDF con la imagen de All-In Vision (portada, índice y paginación). Los huecos **[pendiente]** dependen de la mejora 1 y del test final; los **[completar]** solo los podéis rellenar vosotros.
 
