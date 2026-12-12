@@ -13,8 +13,8 @@ const { applyTheme } = require("./apply_theme.js");
 const RESULTADOS = {
   // Baseline: reports/entrenamiento/baseline_val*.csv y docs/informe.md (6.1)
   baseline: { valPublica640: 0.959, valPropia640: 0.038, valPropia960: 0.179, valPublicaAum960: 0.765 },
-  // Mejora 1 (scale 0,9): rellenar cuando termine el entrenamiento
-  mejora1: { valPropia960: null, valPublicaAum960: null },
+  // Mejora 1 (scale 0,9): reports/entrenamiento/mejora1_escala_val_elegir_960.csv
+  mejora1: { valPropia960: 0.194, valPublicaAum960: 0.774 },
   // Caso de uso en val propia, 23 originales (caso_uso_baseline_val_propia_orig_resumen.csv), en %
   casoUso: {
     etiqueta: "Baseline",
@@ -23,7 +23,7 @@ const RESULTADOS = {
   },
   // Test final (84 fotos originales), se ejecuta una sola vez
   test: { precision: null, recall: null, mAP50: null, fotosCorrectas: null /* % */, confusiones69: null, fps: null },
-  fpsProvisional: 4, // ~4 FPS medidos con un entrenamiento en marcha
+  fpsProvisional: "14,5", // inferencia de la mejora 1 con la CPU libre (fps_formatos.csv)
 };
 
 // ───────────────────────── Estilo ─────────────────────────
@@ -293,8 +293,8 @@ const nueva = (master, seccion, notas) => {
     const hayMejora = m.valPropia960 !== null && m.valPublicaAum960 !== null;
     const s = nueva("CONTENIDO", "Resultados",
       "Julen: Para la mejora 1 cambiamos una sola cosa respecto al baseline: la escala del aumento de datos, de 0,5 a 0,9. Es un zoom aleatorio del 10 al 190 por ciento, para que el modelo vea también cartas pequeñas. Evaluamos a 960 píxeles en la validación propia y en la pública aumentada. " +
-      (hayMejora ? "Aquí vemos la comparación." : "Los resultados de la mejora todavía están pendientes."));
-    s.addText("Mejora 1: cartas más pequeñas en el entrenamiento", { placeholder: "title" });
+      (hayMejora ? "La mejora 1 gana en los dos conjuntos: de 0,179 a 0,194 en nuestras fotos y de 0,765 a 0,774 en la pública aumentada, así que es el modelo elegido por el criterio que fijamos antes de entrenar. Pero la subida es pequeña, y en la medida del caso de uso no gana ninguna foto correcta: está más segura de sí misma, se calla menos y se equivoca algo más. Por eso medimos también el caso de uso, y por eso la mejora 2 son fotos reales nuevas." : "Los resultados de la mejora todavía están pendientes."));
+    s.addText("Mejora 1: más mAP, no más aciertos", { placeholder: "title" });
     tarjeta(s, 0.6, 1.8, 4.7, 4.8);
     T(s, "0,5 → 0,9", { x: 1.1, y: 2.4, w: 3.9, h: 1.1, fontSize: 54, fontFace: FX, valign: "middle" });
     marcoDeteccion(s, 0.95, 2.35, 3.85, 1.2, "scale");
@@ -416,7 +416,7 @@ const nueva = (master, seccion, notas) => {
     const grandes = [
       ["FOTOS TOTALMENTE CORRECTAS", t.fotosCorrectas, pct, "objetivo ≥ 80 % de las 84 fotos originales", "todas bien"],
       ["CONFUSIONES 6↔9", t.confusiones69, ent, "el error de mayor impacto", "6↔9"],
-      ["FPS", t.fps, (v) => num(v, 1), "objetivo ≥ 3 · provisional ~" + RESULTADOS.fpsProvisional + " con la CPU ocupada", "≥ 3 FPS"],
+      ["FPS", t.fps, (v) => num(v, 1), "objetivo ≥ 3 · en validación ~" + RESULTADOS.fpsProvisional + " (solo el modelo)", "≥ 3 FPS"],
     ];
     grandes.forEach(([n, v, f, nota, et], i) => {
       const x = 0.6 + i * 4.143;

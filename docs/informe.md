@@ -3,7 +3,7 @@
 **Detección de cartas con YOLO para póker y blackjack**
 Julen Altuna Torres y Daniel Magariño Baranda · Especialización en IA y Big Data · SAA, Unidad 5 · CEBANC · Diciembre de 2026
 
-> **Borrador.** Este archivo es el contenido del informe. La versión final se maqueta en PDF con la imagen de All-In Vision (portada, índice y paginación). Los huecos **[pendiente]** dependen de la mejora 1 y del test final.
+> **Borrador.** Este archivo es el contenido del informe. La versión final se maqueta en PDF con la imagen de All-In Vision (portada, índice y paginación). Los huecos **[pendiente]** dependen de la mejora 2, del test final y del vídeo de demo.
 
 ---
 
@@ -122,14 +122,22 @@ Es igual que el baseline, cambiando **solo** `scale` de 0,5 a 0,9 (zoom aleatori
 
 | Conjunto (a 960) | Baseline mAP50-95 | Mejora 1 mAP50-95 |
 |---|---|---|
-| Val propia | 0,179 | **[pendiente]** |
-| Val pública aumentada | 0,765 | **[pendiente]** |
-| Val pública (a 640) | 0,959 | **[pendiente]** |
+| Val propia (293 imágenes) | 0,179 | **0,194** |
+| Val propia, solo originales (23) | 0,276 | **0,283** |
+| Val pública aumentada | 0,765 | **0,774** |
+| Val pública (a 640) | **0,959** | 0,949 |
 
-**[pendiente: elección del modelo y por qué]**
+*Datos: `reports/entrenamiento/mejora1_escala_val*.csv` y runs `baseline_validacion_960` y `mejora1_escala_validacion_960` de MLflow.*
+
+**Elección: mejora 1.** Con el criterio fijado antes de entrenar (primero mAP50-95 en la val propia, después en la val pública aumentada), la mejora 1 gana en los dos. La subida es pequeña (+0,015, un 8 % relativo): ver cartas más pequeñas ayuda, pero no cierra el salto de dominio. Baja un poco en la val pública sin aumentar, algo esperable porque se ajusta menos a ese dataset concreto.
+
+<figure>
+<img src="../reports/figures/mlflow_comparar.png" alt="Comparación de runs en MLflow">
+<figcaption>MLflow: comparación de la validación a 960 del baseline y de la mejora 1.</figcaption>
+</figure>
 
 ### 6.3 Medida del caso de uso
-*Código: `src/caso_de_uso.py`. Datos: `reports/entrenamiento/caso_uso_baseline_val_propia_orig_resumen.csv`.*
+*Código: `src/caso_de_uso.py`. Datos: `reports/entrenamiento/caso_uso_{baseline,mejora1}_val_propia_orig_resumen.csv`.*
 
 El mAP mide cajas, pero lo que le importa al jugador es la **foto entera**. `src/caso_de_uso.py` pasa cada foto por el modelo y clasifica el resultado en tres casos, sin reglas y con las reglas R1-R4:
 - **Foto totalmente correcta:** salen todas las cartas y ninguna con la clase equivocada.
@@ -150,14 +158,24 @@ Hay además 5 confusiones 6↔9 y 42 cajas con clase equivocada en la misma esqu
 
 **Conclusión:** las reglas bajan los errores silenciosos del 100 % al 30 %, pero **no suben las fotos correctas**: convierten errores en abstenciones. El problema de fondo es el salto de dominio (apartado 6.1), no la lógica.
 
+**Mejora 1 (mismas 23 fotos, umbral 0,25):**
+
+| Métrica (con reglas) | Baseline | Mejora 1 |
+|---|---|---|
+| Fotos totalmente correctas | 0 % | 0 % |
+| Abstenciones | 69,6 % (16/23) | 60,9 % (14/23) |
+| Errores silenciosos | **30,4 % (7/23)** | 39,1 % (9/23) |
+
+En las 293 imágenes, la mejora 1 acierta 5 fotos sin reglas (1,7 %) frente a 4 del baseline, pero también sube los errores silenciosos con reglas (43,0 % frente a 38,6 %). **El mAP sube y el caso de uso empeora:** la mejora 1 está más segura de sí misma, así que salta menos veces una regla y la app responde más, pero no acierta más. Es la razón de medir el caso de uso además del mAP. Se mantiene la mejora 1 como modelo de partida, porque así lo fijaba el criterio, y la mejora 2 se compara también con esta tabla.
+
 ### 6.4 Curva "callar o equivocarse"
-*Código: `src/graficar_barrido.py`. Datos: `reports/entrenamiento/caso_uso_baseline_val_propia_orig_barrido.csv`.*
+*Código: `src/graficar_barrido.py`. Datos: `reports/entrenamiento/caso_uso_{baseline,mejora1}_val_propia_orig_barrido.csv`.*
 
 Se repite la medida anterior (23 originales, con reglas) variando el umbral de confianza de YOLO.
 
 <figure>
 <img src="../reports/figures/curva_callar_equivocarse.png" alt="Curva callar o equivocarse">
-<figcaption>Baseline en la val propia (23 originales): según el umbral, la app se calla (abstención) o responde mal (error silencioso).</figcaption>
+<figcaption>Baseline (línea continua) y mejora 1 (discontinua) en la val propia (23 originales): según el umbral, la app se calla (abstención) o responde mal (error silencioso).</figcaption>
 </figure>
 
 | Umbral | Abstenciones | Errores silenciosos | Fotos correctas |
@@ -170,6 +188,7 @@ Se repite la medida anterior (23 originales, con reglas) variando el umbral de c
 - **Umbral bajo:** YOLO deja pasar cajas dudosas, las reglas detectan contradicciones y la app se calla.
 - **Umbral alto:** esas cajas se filtran, no hay contradicciones y la app responde con seguridad aunque falle.
 - **Fotos correctas: 0 en todos los umbrales** salvo 1 foto (de 23) entre 0,30 y 0,40 solo sin reglas. Ningún umbral arregla el modelo: el umbral solo cambia *cómo* falla.
+- **Mejora 1:** su curva de errores está por encima de la del baseline en los umbrales bajos (hasta 0,35) y por debajo en los altos. Tampoco consigue ninguna foto correcta con reglas.
 
 ## 7. Evaluación en el test reservado
 **[pendiente: se ejecuta una sola vez con el modelo elegido]**
@@ -209,9 +228,17 @@ Estrategia básica para 6 barajas, el crupier se planta con 17 blando, doblar co
 ### 8.4 Vídeo en tiempo real
 `src/predecir.py` recibe un vídeo, una foto o la webcam y hace YOLO → reglas → juego en cada fotograma. Guarda en caché el Monte Carlo (las mismas cartas se repiten muchos fotogramas) y aplica una **votación entre fotogramas**: una carta o un aviso solo cuenta si aparece en 3 de los últimos 5 fotogramas. En 40 fotogramas de un vídeo nuestro (baseline), la votación reduce los cambios de salida de 23 a 15 y los "vuelve a enfocar" de 13 a 8. A cambio, una carta nueva tarda 3 fotogramas en aparecer (~0,7 s a 4 FPS). Con `--guardar` genera el vídeo anotado de la demo.
 
-**FPS:** ~4 FPS en CPU a 960 px, medidos con un entrenamiento en marcha. **[pendiente: medida con la CPU libre]**
+**FPS:** con la CPU libre, la inferencia de la mejora 1 a 960 px tarda **69 ms por imagen (14,5 FPS)** en PyTorch. Con la app completa (`predecir.py`, YOLO + reglas + juego + dibujar) medimos ~4 FPS, pero con un entrenamiento en marcha. Las dos cifras superan el objetivo de 3 FPS.
 
-**Formatos de exportación:** `src/medir_formatos.py` compara PyTorch, ONNX y OpenVINO en CPU. El script ya existe; la medida se hará con la CPU libre. **[pendiente]**
+**Formatos de exportación:** `src/medir_formatos.py` exporta la mejora 1 y mide cada formato en CPU (Intel i7-13620H, dentro de Docker, 960 px, mediana de 69 medidas sobre la val pública) y comprueba con la validación que no pierde precisión.
+
+| Formato | ms por imagen | FPS | Tamaño | mAP50-95 (val pública) |
+|---|---|---|---|---|
+| **PyTorch** | **68,8** | **14,5** | 5,5 MB | 0,948 |
+| ONNX | 76,4 | 13,1 | 10,1 MB | 0,948 |
+| OpenVINO | 101,7 | 9,8 | 10,2 MB | 0,948 |
+
+*Datos: `reports/entrenamiento/fps_formatos.csv`.* Los tres formatos dan la misma precisión. En esta máquina **ningún formato exportado es más rápido que PyTorch**, aunque se esperaba lo contrario. Una explicación probable es que la versión de PyTorch del contenedor ya está muy optimizada para CPU y que OpenVINO se instaló durante la misma ejecución. Por eso nos quedamos con PyTorch. ONNX sigue siendo útil para llevar el modelo a un móvil o a otra plataforma.
 
 ### 8.5 Pruebas
 45 pruebas unitarias y de integración: categorías de póker, as bajo, desempates, probabilidades conocidas, tablas de blackjack, Hi-Lo, reglas R1-R4, votación y el recorrido completo con detecciones simuladas.
@@ -247,12 +274,12 @@ Estrategia básica para 6 barajas, el crupier se planta con 17 blando, doblar co
 | Comparación de dos enfoques | YOLO frente a DETR, con medida | `docs/comparacion_yolo_detr.md` · apartado 4 |
 | Dataset: origen, permisos, reglas, ejemplos por clase | Ficha del dataset | `docs/ficha_dataset.md` · apartado 5 |
 | Particiones por sesión | s04 para validación, s01-s03 para test | apartado 5.3 |
-| Baseline y mejora en validación | Tabla comparativa | apartado 6 **[pendiente]** |
+| Baseline y mejora en validación | Tabla comparativa | apartado 6.2 |
 | Test con precisión, recall, mAP y medida del caso de uso | Tabla y errores ilustrados | apartado 7 **[pendiente]** |
 | Medida del caso de uso (baseline) | Correctas, abstenciones y errores silenciosos, sin y con reglas | `src/caso_de_uso.py` · apartado 6.3 |
 | Curva callar o equivocarse | Barrido de umbrales | `src/graficar_barrido.py`, `reports/figures/curva_callar_equivocarse.png` · apartado 6.4 |
-| Formatos de exportación (ONNX/OpenVINO) | Script de medida | `src/medir_formatos.py` · apartado 8.4 **[pendiente]** |
-| MLflow | Runs `baseline` y `mejora1_escala` | apartado 6 |
+| Formatos de exportación (ONNX/OpenVINO) | Tabla de FPS, tamaño y mAP | `src/medir_formatos.py` · apartado 8.4 |
+| MLflow | Runs exportados (`reports/entrenamiento/mlflow_runs.csv`) y captura | apartado 6.2 |
 | Repositorio reproducible | README, Dockerfile, `configs/data.yaml`, ejemplo de entrada y salida | `README.md` |
 | Riesgo RIA | Riesgo mínimo | `docs/riesgo_ria.md` · apartado 10 |
 | Vídeo de demo con un acierto y un fallo | Vídeo | apartado 9 **[pendiente]** |

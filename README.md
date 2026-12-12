@@ -25,7 +25,7 @@ YOLO solo hace la visión. Las probabilidades y la estrategia son código aparte
 | Dataset (Roboflow Universe + fotos propias como validación y test) | ✅ Hecho: [ficha del dataset](docs/ficha_dataset.md) |
 | Definiciones previas (entrada, objetivo, medida de éxito...) | ✅ Hecho: [definiciones](docs/definiciones.md) |
 | Entrenamiento: baseline con MLflow | ✅ Hecho: `notebooks/02_entrenamiento.ipynb` |
-| Mejora 1: aumento de escala | 🔄 Entrenando |
+| Mejora 1: aumento de escala | ✅ Hecho: gana al baseline en validación (val propia 0,179 → 0,194), modelo elegido de momento |
 | Comparación YOLO frente a DETR | ✅ Investigación y medida en CPU: [comparación](docs/comparacion_yolo_detr.md) (sin entrenar DETR) |
 | Lógica de póker y blackjack | ✅ Hecho: [lógica del juego](docs/logica_juego.md) |
 | Análisis de riesgo según el RIA | ✅ Hecho: [riesgo mínimo](docs/riesgo_ria.md) |
@@ -117,7 +117,7 @@ Notebook `notebooks/02_entrenamiento.ipynb`, modelo `yolo26n.pt` ajustado a las 
 
 Hallazgo: nuestras fotos son de 720x1280 y a 640 se reducen a la mitad, así que las cartas quedan mucho más pequeñas que en el dataset público. Solo con evaluarlas a 960 el mAP50-95 de la val propia se multiplica casi por 5. Por eso nuestras fotos se evalúan a 960 (`IMGSZ_EVAL`).
 
-**Mejora 1** (en curso): igual que el baseline pero con `scale=0.9` en lugar de 0,5 (zoom aleatorio del 10 % al 190 %), para que el modelo vea también cartas pequeñas. Es el único cambio, así que la comparación es limpia.
+**Mejora 1**: igual que el baseline pero con `scale=0.9` en lugar de 0,5 (zoom aleatorio del 10 % al 190 %), para que el modelo vea también cartas pequeñas. Es el único cambio, así que la comparación es limpia. Resultado (mAP50-95 a 960): val propia 0,179 → **0,194** y val pública aumentada 0,765 → **0,774**. Gana, pero poco, y no sube las fotos totalmente correctas (ver informe, apartados 6.2 y 6.3).
 
 ## Lógica del juego y demo
 
