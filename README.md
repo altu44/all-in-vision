@@ -111,6 +111,36 @@ Hallazgo: nuestras fotos son de 720x1280 y a 640 se reducen a la mitad, así que
 
 **Mejora 1** (en curso): igual que el baseline pero con `scale=0.9` en lugar de 0,5 (zoom aleatorio del 10 % al 190 %), para que el modelo vea también cartas pequeñas. Es el único cambio, así que la comparación es limpia.
 
+## Lógica del juego y demo
+
+YOLO solo detecta las esquinas de las cartas. `src/predecir.py` lleva cada fotograma por el resto del camino: limpia las detecciones con las reglas de la baraja, separa las cartas del jugador (mitad de abajo) de las de la mesa o el crupier (mitad de arriba) y calcula la recomendación. Si alguna regla salta, no recomienda nada y pide volver a enfocar. Detalles, supuestos y límites en [docs/logica_juego.md](docs/logica_juego.md).
+
+```bash
+# Dentro del contenedor (docker compose up -d)
+docker compose exec jupyter python /proyecto/src/predecir.py --fuente /proyecto/data/propias/demo/clip.mp4 --juego poker
+
+# Lo mismo, guardando el vídeo con las cajas y el texto de la app (vídeo de demo)
+docker compose exec jupyter python /proyecto/src/predecir.py --fuente /proyecto/data/propias/demo/clip.mp4 --juego poker --guardar /proyecto/data/propias/demo/salida.mp4
+
+# Pruebas de la lógica (no necesitan Docker ni YOLO)
+python -m unittest discover -s tests -v
+```
+
+`--fuente` admite un vídeo, una foto o `0` (webcam), y `--juego` puede ser `poker` o `blackjack`. Si `--guardar` acaba en `.jpg`, se guarda solo el último fotograma.
+
+Ejemplo de salida real (baseline, fotograma 30 de un vídeo nuestro con un 3♦ sobre la mesa):
+
+```
+--- fotograma 30 ---
+jugador: - | mesa: 2D
+aviso: 3D (0.65) descartada: se solapa con 2D (0.80)
+⚠ vuelve a enfocar
+
+30 fotogramas | YOLO 230 ms/fot | lógica 0 ms/fot | 4.35 FPS medios
+```
+
+El modelo confunde el 3♦ con un 2♦ en las dos esquinas, y en una de ellas también ve el 3♦. Las dos clases compiten por la misma esquina, así que la regla R1 da el aviso y la app no da una recomendación equivocada. Los FPS están medidos en CPU con un entrenamiento en marcha.
+
 ## Estructura
 
 ```

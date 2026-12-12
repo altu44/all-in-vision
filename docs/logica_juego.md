@@ -42,6 +42,9 @@ Dentro del contenedor (con `docker compose up -d`):
 
 ```bash
 docker compose exec jupyter python /proyecto/src/predecir.py --fuente /proyecto/data/video.mp4 --juego poker
+
+# Guardar el vídeo anotado (cajas de YOLO + texto de las reglas) para la demo
+docker compose exec jupyter python /proyecto/src/predecir.py --fuente /proyecto/data/video.mp4 --juego poker --guardar /proyecto/data/propias/demo/salida.mp4
 ```
 
 `--fuente` puede ser un vídeo, una foto o `0` (webcam). Solo imprime cuando cambian las cartas o los avisos, y al final muestra los FPS medios. Opciones: `--pesos`, `--imgsz`, `--rivales`, `--max-fotogramas`, `--simulaciones`.

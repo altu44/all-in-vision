@@ -4,7 +4,9 @@ Uso (dentro del contenedor):
     python src/predecir.py --fuente video.mp4 --juego poker
 """
 import argparse
+import os
 import time
+import unicodedata
 from functools import lru_cache
 
 import blackjack
@@ -61,6 +63,30 @@ def analizar(detecciones, juego, rivales=1, simulaciones=2000, semilla=None):
         return lineas + ["mano pasada de 21"]
 
 
+def _ascii(texto):
+    """cv2.putText no dibuja tildes ni símbolos: se quitan (⚠ -> !!)."""
+    texto = texto.replace("⚠", "!!")
+    return unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
+
+
+def dibujar_texto(imagen, lineas):
+    """Escribe las líneas arriba a la izquierda sobre un rectángulo negro (modifica la imagen)."""
+    import cv2
+    escala = imagen.shape[1] / 1000          # letra proporcional al ancho
+    grosor = max(1, round(escala * 2))
+    alto_linea = round(36 * escala)
+    ancho = 0
+    textos = [_ascii(l) for l in lineas]
+    for t in textos:
+        ancho = max(ancho, cv2.getTextSize(t, cv2.FONT_HERSHEY_SIMPLEX, escala, grosor)[0][0])
+    cv2.rectangle(imagen, (0, 0), (ancho + 20, alto_linea * len(textos) + 10), (0, 0, 0), -1)
+    for i, (l, t) in enumerate(zip(lineas, textos)):
+        color = (0, 0, 255) if "vuelve a enfocar" in l else \
+                (0, 255, 0) if l.startswith(("recomendación", "jugada")) else (255, 255, 255)
+        cv2.putText(imagen, t, (10, alto_linea * (i + 1)), cv2.FONT_HERSHEY_SIMPLEX,
+                    escala, color, grosor, cv2.LINE_AA)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--fuente", required=True, help="vídeo, foto o número de webcam (0)")
@@ -70,8 +96,15 @@ def main():
     ap.add_argument("--rivales", type=int, default=1)
     ap.add_argument("--max-fotogramas", type=int, default=None)
     ap.add_argument("--simulaciones", type=int, default=2000)
+    ap.add_argument("--guardar", default=None,
+                    help="salida .mp4 anotado, o .jpg/.png con solo el último fotograma")
     args = ap.parse_args()
     fuente = int(args.fuente) if args.fuente.isdigit() else args.fuente
+    escritor, ultima = None, None
+    es_foto = bool(args.guardar) and args.guardar.lower().endswith((".jpg", ".jpeg", ".png"))
+    if args.guardar:
+        import cv2
+        os.makedirs(os.path.dirname(os.path.abspath(args.guardar)), exist_ok=True)
 
     from ultralytics import YOLO  # aquí dentro para poder importar el módulo sin ultralytics
     flujo = YOLO(args.pesos).predict(source=fuente, stream=True, imgsz=args.imgsz,
@@ -95,6 +128,25 @@ def main():
             print(f"--- fotograma {n} ---")
             print("\n".join(lineas))
             anterior = lineas
+        if args.guardar:
+            # Las cajas son las de YOLO sin limpiar; el texto ya refleja las reglas R1-R4
+            imagen = resultado.plot()
+            dibujar_texto(imagen, lineas)
+            if not es_foto and escritor is None:
+                fps = cv2.VideoCapture(fuente).get(cv2.CAP_PROP_FPS) if isinstance(fuente, str) else 0
+                escritor = cv2.VideoWriter(args.guardar, cv2.VideoWriter_fourcc(*"mp4v"),
+                                           fps if fps and fps > 0 else 30,
+                                           (imagen.shape[1], imagen.shape[0]))
+            if escritor:
+                escritor.write(imagen)
+            ultima = imagen
+
+    if escritor:
+        escritor.release()
+    if es_foto and ultima is not None:
+        cv2.imwrite(args.guardar, ultima)
+    if args.guardar:
+        print(f"\nGuardado en {args.guardar}")
 
     total = t_yolo + t_logica
     if n:
