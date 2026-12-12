@@ -35,7 +35,11 @@ La propuesta inicial era una **foto estática**, y el vídeo en directo quedaba 
 
 **Fallo real explicado:** la reina de picas se detecta como *book* (0,47), un falso positivo que desaparece con el umbral 0,50. El modelo no conoce la clase "carta" y la confunde con el objeto rectangular más parecido. **Conclusión:** hay que entrenarlo con un dataset de cartas, y el umbral alto reduce falsos positivos a costa de perder detecciones.
 
-**[Insertar figura: `reports/hello_world/propias_conf0.25/02_dificil.jpg` frente a `propias_conf0.5/02_dificil.jpg`]**
+<figure class="doble">
+<img src="../reports/hello_world/propias_conf0.25/02_dificil.jpg" alt="Escena difícil con umbral 0,25">
+<img src="../reports/hello_world/propias_conf0.5/02_dificil.jpg" alt="Escena difícil con umbral 0,50">
+<figcaption>Escena difícil: con umbral 0,25 (izquierda) la reina de picas sale como <em>book</em> (0,47); con 0,50 (derecha) solo queda la taza.</figcaption>
+</figure>
 
 ## 3. Definiciones previas
 *Decididas antes de entrenar, el 2026-12-10. Detalle: `docs/definiciones.md`.*
@@ -74,7 +78,10 @@ La propuesta inicial era una **foto estática**, y el vídeo en directo quedaba 
 - **Etiquetado** en Roboflow con las mismas reglas que el dataset público: **una caja por esquina visible**, ajustada al índice; si la esquina no se puede leer, no se etiqueta; las clases se eligen de la lista. Control de calidad: se corrigieron las clases erróneas `0` y `Q D`, y un polígono se convirtió en caja. **[completar: quién etiquetó cada sesión]**
 - **Corrección:** la primera exportación de Roboflow estiraba las fotos a 512 × 512. Se volvió a exportar sin *Resize*.
 
-**[Insertar figura: `reports/figures/ejemplos_por_clase.png`]**
+<figure>
+<img src="../reports/figures/ejemplos_por_clase.png" alt="Ejemplos por clase">
+<figcaption>Ejemplos de esquinas etiquetadas por clase en nuestras fotos.</figcaption>
+</figure>
 
 ### 5.3 Particiones agrupadas por sesión
 Cada sesión va entera a un solo conjunto, para que fotos casi iguales no queden repartidas entre ellos (fuga de datos).
