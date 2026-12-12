@@ -214,7 +214,7 @@ const nueva = (master, seccion, notas) => {
   // ─── 5. Datos ───
   {
     const s = nueva("CONTENIDO", "Datos y enfoque",
-      "Dani: Entrenamos con 10.100 imágenes sintéticas del dataset público de Roboflow, con las 52 clases, y medimos con 107 fotos nuestras de dos barajas y cuatro sesiones. Las particiones van por sesión: la s04 sirve para elegir modelo y las s01 a s03 son el test, que se usa una sola vez. Quitamos el GPS, no hay personas identificables y no usamos volteos en espejo porque una carta reflejada no existe.");
+      "Dani: Entrenamos con 10.100 imágenes sintéticas del dataset público de Roboflow, con las 52 clases, y medimos con 107 fotos nuestras de dos barajas y cuatro sesiones. Las particiones van por sesión: la s04 sirve para elegir modelo y las s01 a s03 son el test, que se usa una sola vez. De cada foto sacamos variantes giradas, con poca luz o desenfocadas, pero no cuentan como fotos nuevas: solo miden la robustez, y la métrica principal usa las originales. Quitamos el GPS, no hay personas identificables y no usamos volteos en espejo porque una carta reflejada no existe.");
     s.addText("Entrenamos con cartas sintéticas y medimos con las nuestras", { placeholder: "title" });
     const col = [
       [0.6, "10.100", "ENTRENAR", "imágenes sintéticas", "Roboflow · 52 clases · dominio público"],
@@ -227,18 +227,20 @@ const nueva = (master, seccion, notas) => {
       T(s, l1, { x: x + 0.4, y: 3.6, w: 5.0, h: 0.35, fontSize: 18, bold: true });
       T(s, l2, { x: x + 0.4, y: 4.0, w: 5.0, h: 0.3, fontSize: 14, color: NEGRO_V });
     });
+    // Tercera línea: variantes (giros, luz, desenfoque) que solo miden robustez, no son fotos nuevas
     const chips = [
-      ["Dataset público", "train 7.070 · val pública 2.020", BLANCO],
-      ["s04 · 23 fotos", "validación propia: elegir modelo", BLANCO],
-      ["s01-s03 · 84 fotos", "test: una sola vez", CLARO],
+      ["Dataset público", "train 7.070 · val pública 2.020", "entrenar y validar", BLANCO],
+      ["s04 · 23 fotos", "validación propia: elegir modelo", "+ 270 variantes de robustez", BLANCO],
+      ["s01-s03 · 84 fotos", "test: una sola vez", "+ 1.384 variantes de robustez", CLARO],
     ];
-    chips.forEach(([a, b, f], i) => {
+    chips.forEach(([a, b, c, f], i) => {
       const x = 0.6 + i * 4.1;
-      tarjeta(s, x, 4.8, 3.93, 1.1, f);
+      tarjeta(s, x, 4.8, 3.93, 1.45, f);
       T(s, a, { x: x + 0.25, y: 4.95, w: 3.5, h: 0.35, fontSize: 16, bold: true });
       T(s, b, { x: x + 0.25, y: 5.4, w: 3.5, h: 0.3, fontSize: 14, color: NEGRO_V });
+      T(s, c, { x: x + 0.25, y: 5.75, w: 3.5, h: 0.3, fontSize: 14, color: NEGRO_V, italic: true });
     });
-    T(s, "Sin volteos en espejo · GPS borrado · sin personas identificables", { x: 0.6, y: 6.2, w: 11.4, h: 0.3, fontSize: 14, color: NEGRO_V });
+    T(s, "Variantes = la misma foto girada, oscurecida o desenfocada: la métrica principal usa solo las originales", { x: 0.6, y: 6.45, w: 11.4, h: 0.3, fontSize: 12, color: NEGRO_V });
   }
 
   // ─── 6. YOLO frente a DETR ───
