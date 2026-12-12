@@ -240,8 +240,23 @@ Estrategia básica para 6 barajas, el crupier se planta con 17 blando, doblar co
 
 *Datos: `reports/entrenamiento/fps_formatos.csv`.* Los tres formatos dan la misma precisión. En esta máquina **ningún formato exportado es más rápido que PyTorch**, aunque se esperaba lo contrario. Una explicación probable es que la versión de PyTorch del contenedor ya está muy optimizada para CPU y que OpenVINO se instaló durante la misma ejecución. Por eso nos quedamos con PyTorch. ONNX sigue siendo útil para llevar el modelo a un móvil o a otra plataforma.
 
-### 8.5 Pruebas
-51 pruebas unitarias y de integración: categorías de póker, as bajo, desempates, probabilidades conocidas, tablas de blackjack, Hi-Lo, reglas R1-R4, votación, el recorrido completo con detecciones simuladas, la medida del caso de uso y la preparación de las fotos de la mejora 2 (que nunca entren s01-s04).
+### 8.5 App web, voz y marcador
+*Código: `src/app.py` (interfaz) y `src/predecir.py` (`analizar_datos`, `dibujar_marcador`).*
+
+Para la demo en directo, `src/app.py` monta una app web con **Gradio**: se sube una foto (o se usa la webcam), se elige póker o blackjack y el número de rivales, y la app devuelve la imagen con las cajas, un **marcador** y la recomendación por escrito. Usa el mismo recorrido que el vídeo (YOLO → reglas R1-R4 → juego), sin votación porque es una sola foto.
+
+<figure>
+<img src="../reports/figures/app_web.png" alt="App web de All-In Vision">
+<figcaption>App web con una imagen del dataset público: jugador 6♦ 8♠ (14) contra un 5♣ → plantarse, con un 46 % de riesgo de pasarse si pide.</figcaption>
+</figure>
+
+- **Marcador estilo retransmisión:** franja inferior con una barra. En póker muestra la **probabilidad de ganar** (Monte Carlo); en blackjack, el **riesgo de pasarse si pides** (`blackjack.prob_pasarse`: cartas que pasan de 21 entre 13 rangos, suponiendo baraja infinita, un error pequeño con 6 barajas). En vídeo (`predecir.py --guardar`) la barra sube poco a poco hacia el valor real (25 % del camino por fotograma). Si una regla salta, la franja dice "VUELVE A ENFOCAR" y no hay barra.
+- **Voz:** la app lee la jugada en voz alta ("Sumas 14 contra un 5. Plántate.") con la síntesis de voz del **navegador**: no se envía nada a servicios externos y funciona sin internet. Se puede desactivar.
+- **Imagen de marca y sin internet:** colores de All-In Vision, logo y Montserrat servida por la propia app (licencia OFL).
+- **Seguridad:** por defecto solo se abre en el propio equipo (`127.0.0.1`). Para usarla desde el móvil se publica en la red local a propósito (`APP_HOST=0.0.0.0`) solo durante la demo; fotos limitadas a 10 MB y rivales acotados a 1-5. Revisado con un análisis de seguridad sin hallazgos graves.
+
+### 8.6 Pruebas
+58 pruebas unitarias y de integración: categorías de póker, as bajo, desempates, probabilidades conocidas, tablas de blackjack, riesgo de pasarse, Hi-Lo, reglas R1-R4, votación, el recorrido completo con detecciones simuladas, el marcador, la app con un modelo simulado, la medida del caso de uso y la preparación de las fotos de la mejora 2 (que nunca entren s01-s04).
 
 ## 9. Demo
 **[pendiente: enlace al vídeo]** con un **acierto** y un **fallo**. Fallo candidato: un 3♦ que el baseline ve como 2♦ en las dos esquinas. R1 descarta la detección buena (3D, 0,65) porque la equivocada tiene más confianza, pero la app no da una recomendación equivocada: dice "vuelve a enfocar".
@@ -255,7 +270,7 @@ Estrategia básica para 6 barajas, el crupier se planta con 17 blando, doblar co
 - **Salto de dominio:** se entrena con cartas sintéticas y se prueba con fotos reales. Siguiente paso: añadir al entrenamiento fotos reales de otras sesiones, sin tocar el test.
 - **Solo dos barajas propias:** otra baraja podría fallar.
 - **Velocidad en CPU:** exportar a TFLite o CoreML para el móvil.
-- **App móvil:** hoy el recorrido completo funciona en el ordenador (`predecir.py`). Trabajo futuro: app con la cámara, lectura en voz alta para accesibilidad y corrección por el usuario (aprendizaje activo).
+- **App móvil nativa:** hoy la app web (apartado 8.5) se usa desde el navegador del móvil, pero el modelo corre en el portátil. Trabajo futuro: modelo dentro del móvil (TFLite o CoreML), vídeo continuo con la cámara y corrección por el usuario (aprendizaje activo).
 - **RT-DETR** entrenado en GPU, para completar la comparación.
 - **Plan de mejora 2:** ajuste fino con **fotos reales de sesiones nuevas** (s05 en adelante, con fondos distintos, nunca s01-s04), en Colab con GPU. **[pendiente]** El test se ejecuta **una sola vez**, con el modelo elegido tras comparar baseline, mejora 1 y mejora 2 en validación.
 
@@ -282,5 +297,6 @@ Estrategia básica para 6 barajas, el crupier se planta con 17 blando, doblar co
 | MLflow | Runs exportados (`reports/entrenamiento/mlflow_runs.csv`) y captura | apartado 6.2 |
 | Repositorio reproducible | README, Dockerfile, `configs/data.yaml`, ejemplo de entrada y salida | `README.md` |
 | Riesgo RIA | Riesgo mínimo | `docs/riesgo_ria.md` · apartado 10 |
+| Demo en directo | App web con marcador y voz | `src/app.py` · apartado 8.5 |
 | Vídeo de demo con un acierto y un fallo | Vídeo | apartado 9 **[pendiente]** |
 | Presentación | 10 minutos más 5 de preguntas | `presentacion/generar.js` (genera el pptx) · **[pendiente]** ensayo |

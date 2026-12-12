@@ -147,7 +147,7 @@ const nueva = (master, seccion, notas) => {
     const filas = [
       [fa.FaBrain, "Calcularlo de cabeza es difícil", "Muchas cartas a la vista y poco tiempo para decidir."],
       [fa.FaMobileAlt, "La app lo hace desde el móvil", "Apuntas a la mesa y el vídeo en directo hace el resto."],
-      [fa.FaUniversalAccess, "Aprender y ser accesible", "Enseña probabilidades; en el futuro, leerá las cartas en voz alta."],
+      [fa.FaUniversalAccess, "Aprender y ser accesible", "Enseña probabilidades y dice la jugada en voz alta."],
     ];
     for (let i = 0; i < 3; i++) {
       const y = 2.0 + i * 1.55;
@@ -385,12 +385,18 @@ const nueva = (master, seccion, notas) => {
   // ─── 11. Demo ───
   {
     const s = nueva("CONTENIDO", "Lógica, demo y riesgo",
-      "Dani: Ahora reproducimos el vídeo de la demo, con un acierto y un fallo. En el fallo, el baseline ve un 3 de diamantes como 2 de diamantes, pero la app no da una recomendación equivocada: dice vuelve a enfocar. Si el vídeo no se reproduce, tenemos una captura de reserva de cada caso.");
+      "Dani: Primero, la app web en directo: subimos una foto y en un par de segundos vemos las cartas, el marcador con el riesgo de pasarse o la probabilidad de ganar, y la jugada, que además lo dice en voz alta. Funciona sin internet, en el portátil. Después, el vídeo del fallo. En el fallo, el baseline ve un 3 de diamantes como 2 de diamantes, pero la app no da una recomendación equivocada: dice vuelve a enfocar. Si el vídeo no se reproduce, tenemos una captura de reserva de cada caso.");
     s.addText("Demo: un acierto y un fallo", { placeholder: "title" });
-    [[0.7, "acierto", "Acierto: la app lee las cartas y da su recomendación"],
+    [[0.7, "acierto", "Acierto: la app web lee las cartas, enseña el marcador y dice la jugada en voz alta"],
      [6.93, "fallo", "Fallo: un 3♦ visto como 2♦; la app no recomienda y pide volver a enfocar"]].forEach(([x, et, pie]) => {
       tarjeta(s, x, 2.2, 5.7, 3.2, CLARO);
-      await_placeholder(s, x);
+      if (et === "acierto") {
+        // Captura de la app web con una imagen pública (1240x655): se encaja en la tarjeta sin deformarla
+        s.addImage({ path: A("app_web_demo.png"), x, y: 2.2 + (3.2 - 5.7 * 655 / 1240) / 2, w: 5.7, h: 5.7 * 655 / 1240,
+          altText: "App web: foto de tres cartas, cajas de YOLO y marcador con 46 % de riesgo de pasarse y la jugada plantarse" });
+      } else {
+        await_placeholder(s, x);
+      }
       marcoDeteccion(s, x - 0.1, 2.1, 5.9, 3.4, et);
       T(s, pie, { x: x - 0.1, y: 5.8, w: 5.9, h: 0.8, fontSize: 14, color: NEGRO_V });
     });
