@@ -8,6 +8,8 @@ abanico de cartas solapadas no hay forma fiable de saber qué esquinas son de la
 carta sin ver su contorno. Por eso agrupamos por clase (cada clase es una carta única).
 """
 
+from collections import deque
+
 RANGOS = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"]
 PALOS = ["C", "D", "H", "S"]
 
@@ -87,6 +89,33 @@ def limpiar(detecciones, conf_min=0.25, iou=0.5, conf_69=0.6):
         if rango_y_palo(c["clase"])[0] in ("6", "9") and c["conf"] < conf_69:
             avisos.append(f"6/9 dudoso: {c['clase']} (conf {c['conf']:.2f}), vuelve a enfocar")
     return cartas, avisos
+
+
+class Votacion:
+    """Estabiliza la salida en vídeo: una carta (o un aviso) solo cuenta si sale en k de los últimos n fotogramas."""
+
+    def __init__(self, n=5, k=3):
+        if not 1 <= k <= n:
+            raise ValueError(f"Se necesita 1 <= k <= n (k={k}, n={n})")
+        self.k = k
+        self.historial = deque(maxlen=n)  # (cartas, avisos) de cada fotograma reciente
+
+    def actualizar(self, cartas, avisos):
+        """Guarda el fotograma y devuelve (cartas_estables, avisos_estables)."""
+        self.historial.append((cartas, avisos))
+
+        # Cuántos fotogramas tienen cada clase; el dict que queda es el más reciente (centro actual)
+        veces, recientes = {}, {}
+        for cartas_f, _ in self.historial:
+            for c in cartas_f:
+                veces[c["clase"]] = veces.get(c["clase"], 0) + 1
+                recientes[c["clase"]] = c
+        estables = [c for clase, c in recientes.items() if veces[clase] >= self.k]
+        estables.sort(key=lambda c: c["conf"], reverse=True)
+
+        # Avisos: si hubo alguno en k fotogramas, se devuelven los del fotograma más reciente que los tenga
+        con_aviso = [a for _, a in self.historial if a]
+        return estables, (con_aviso[-1] if len(con_aviso) >= self.k else [])
 
 
 def separar_por_zona(cartas, corte_y=0.5):

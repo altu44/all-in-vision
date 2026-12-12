@@ -13,7 +13,7 @@ import blackjack
 import cartas
 import poker
 
-# shortcut: decide fotograma a fotograma; votación entre fotogramas (idea 2) pendiente si la salida parpadea
+# Coste de la votación: con 5/3 una carta nueva tarda 3 fotogramas en aparecer (~0,7 s a 4 FPS).
 
 
 def _nombres(lista):
@@ -27,9 +27,14 @@ def _probabilidad(mano, mesa, rivales, simulaciones, semilla):
     return poker.probabilidad_ganar(list(mano), list(mesa), rivales, simulaciones, semilla)
 
 
-def analizar(detecciones, juego, rivales=1, simulaciones=2000, semilla=None):
-    """Convierte las detecciones de UN fotograma en líneas de texto (función pura, sin YOLO)."""
+def analizar(detecciones, juego, rivales=1, simulaciones=2000, semilla=None, votacion=None):
+    """Convierte las detecciones de UN fotograma en líneas de texto (sin YOLO).
+
+    Con `votacion` (cartas.Votacion) solo se usan las cartas y avisos estables entre fotogramas.
+    """
     lista, avisos = cartas.limpiar(detecciones)
+    if votacion:
+        lista, avisos = votacion.actualizar(lista, avisos)
     abajo, arriba = cartas.separar_por_zona(lista)
     mano, otras = [c["clase"] for c in abajo], [c["clase"] for c in arriba]
     resto = "mesa" if juego == "poker" else "crupier"
@@ -96,9 +101,15 @@ def main():
     ap.add_argument("--rivales", type=int, default=1)
     ap.add_argument("--max-fotogramas", type=int, default=None)
     ap.add_argument("--simulaciones", type=int, default=2000)
+    ap.add_argument("--votos", default="5/3",
+                    help="N/K: una carta cuenta si sale en K de los últimos N fotogramas (1/1 = sin votación)")
     ap.add_argument("--guardar", default=None,
                     help="salida .mp4 anotado, o .jpg/.png con solo el último fotograma")
     args = ap.parse_args()
+    try:
+        votacion = cartas.Votacion(*map(int, args.votos.split("/")))
+    except ValueError as e:
+        ap.error(f"--votos debe ser N/K con 1 <= K <= N ({e})")
     fuente = int(args.fuente) if args.fuente.isdigit() else args.fuente
     escritor, ultima = None, None
     es_foto = bool(args.guardar) and args.guardar.lower().endswith((".jpg", ".jpeg", ".png"))
@@ -121,7 +132,7 @@ def main():
         n += 1
         # Semilla fija: mismas cartas -> misma salida, y así solo se imprime cuando algo cambia
         lineas = analizar(cartas.desde_yolo(resultado), args.juego, args.rivales,
-                          args.simulaciones, semilla=0)
+                          args.simulaciones, semilla=0, votacion=votacion)
         t_yolo += t1 - t0
         t_logica += time.perf_counter() - t1
         if lineas != anterior:

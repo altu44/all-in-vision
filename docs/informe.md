@@ -1,0 +1,205 @@
+# Informe técnico: All-In Vision
+
+**Detección de cartas con YOLO para póker y blackjack**
+Julen Altuna Torres y Daniel **[completar apellidos]** · Especialización en IA y Big Data · SAA, Unidad 5 · CEBANC · Diciembre de 2026
+
+> **Borrador.** Este archivo es el contenido del informe. La versión final se maqueta en PDF con la imagen de All-In Vision (portada, índice y paginación). Los huecos **[pendiente]** dependen de la mejora 1 y del test final; los **[completar]** solo los podéis rellenar vosotros.
+
+---
+
+## 1. Introducción
+
+### 1.1 Problema
+En una partida de póker o blackjack, saber qué probabilidad tienes de ganar, o qué jugada es la correcta, exige calcular rápido con muchas cartas a la vista. All-In Vision lo hace por ti: apuntas con el móvil a la mesa, un detector reconoce las cartas y una lógica aparte te dice tu probabilidad y la jugada recomendada.
+
+### 1.2 Enfoque
+- **Visión (YOLO):** detecta las 52 cartas de la baraja francesa. Cada esquina visible de una carta es un objeto.
+- **Lógica (código aparte, sin IA):** reglas de la baraja para descartar detecciones imposibles, probabilidad de ganar en póker por Monte Carlo, y estrategia básica y cuenta Hi-Lo en blackjack.
+
+### 1.3 Cambio respecto a la propuesta inicial
+La propuesta inicial era una **foto estática**, y el vídeo en directo quedaba fuera de la primera versión. Tras la sugerencia del profesor de que el proyecto era "pobre", decidimos que la entrada sea **vídeo en tiempo real** de la cámara del móvil. Eso añade dos retos: la velocidad (FPS) y la estabilidad de la salida entre fotogramas (apartado 8.4).
+
+## 2. Hello World
+*Evidencias: `notebooks/01_hello_world.ipynb`, `reports/hello_world/` (CSV, JSON e imágenes con cajas).*
+
+- **Modelo:** `yolo26n.pt` preentrenado en COCO (80 clases, ninguna es "carta").
+- **Imágenes:** el lote común de clase (`bus.jpg` y `zidane.jpg`) y 3 propias: una sencilla, una difícil y una sin objetos de las clases evaluadas.
+- **Umbrales:** 0,25 y 0,50.
+
+| Imagen | Umbral | Clase detectada | Confianza |
+|---|---|---|---|
+| 02_dificil.jpg | 0,25 | cup | 0,615 |
+| 02_dificil.jpg | 0,25 | book | 0,469 |
+| 02_dificil.jpg | 0,50 | cup | 0,615 |
+| 03_sin_objetos.jpg | 0,25 / 0,50 | (sin detecciones) | |
+
+**Fallo real explicado:** la reina de picas se detecta como *book* (0,47), un falso positivo que desaparece con el umbral 0,50. El modelo no conoce la clase "carta" y la confunde con el objeto rectangular más parecido. **Conclusión:** hay que entrenarlo con un dataset de cartas, y el umbral alto reduce falsos positivos a costa de perder detecciones.
+
+**[Insertar figura: `reports/hello_world/propias_conf0.25/02_dificil.jpg` frente a `propias_conf0.5/02_dificil.jpg`]**
+
+## 3. Definiciones previas
+*Decididas antes de entrenar, el 2026-12-10. Detalle: `docs/definiciones.md`.*
+
+| Definición | Valor |
+|---|---|
+| **Entrada** | Vídeo en tiempo real de la cámara del móvil, analizado fotograma a fotograma |
+| **Objetivo** | Detectar qué cartas hay (52 clases) y dónde están, para calcular la mano en póker y la suma en blackjack |
+| **Condiciones** | Luz de interior normal, cartas solapadas en parte, cámara algo inclinada. Fuera del alcance: contar fichas |
+| **Decisión del usuario** | Póker: probabilidad de ganar y apuesta recomendada. Blackjack: pedir, plantarse, doblar o separar |
+| **Error de mayor impacto** | Confundir una carta con otra, sobre todo **6↔9**: da un cálculo equivocado con total seguridad. No detectar una carta es menos grave, porque se nota |
+| **Medida de éxito** | ≥ 80 % de las 84 fotos del test con **todas** las cartas bien y **ninguna** con la clase equivocada. Además: mAP50, precisión, recall, confusiones 6↔9 y FPS (mínimo **[completar]**) |
+
+## 4. Comparación de enfoques: YOLO frente a DETR
+*Detalle: `docs/comparacion_yolo_detr.md`.*
+
+- **YOLO** es una red convolucional de una sola pasada que filtra las cajas duplicadas con NMS. **DETR** usa un *transformer* con "consultas" que devuelven un objeto cada una, sin NMS. **RT-DETR** es su versión para tiempo real en GPU.
+- **Medida en nuestra CPU** (modelos preentrenados, 640 px): YOLO26n, 2,6 M parámetros, 6,2 GFLOPs y **71 ms por imagen**; RT-DETR-l, 33,0 M parámetros, 110,2 GFLOPs y **654 ms por imagen** (unas 9 veces más lento).
+- **Decisión:** YOLO26n, porque la entrada es vídeo en tiempo real y no tenemos GPU. RT-DETR queda como trabajo futuro, entrenado en GPU.
+
+## 5. Datos
+*Detalle: `docs/ficha_dataset.md`.*
+
+### 5.1 Dataset público
+**Playing Cards v3** (Augmented Startups, Roboflow Universe, dominio público): 10.100 imágenes sintéticas de 720 × 720, 52 clases, siempre 3 cartas en abanico, 4 cajas por imagen. Elegimos la v3 y no la v4 porque la v4 trae **volteos en espejo**, y una carta reflejada no existe. Lo revisamos: no tiene imágenes sin etiquetas, cajas fuera de rango ni imágenes repetidas entre particiones.
+
+### 5.2 Fotos propias
+- **Recogida:** 108 fotos y fotogramas hechos con el móvil el 2026-12-09, en 4 sesiones (s01-s04) con dos barajas: la de Julen (Fournier) y la de Dani.
+- **Preparación** (antes de subirlas a Roboflow):
+  1. renombrado `sXX_NNN.jpg` con tabla de procedencia;
+  2. **GPS borrado** del EXIF en 34 fotos, sin recomprimir (comprobado píxel a píxel);
+  3. 19 fotogramas sacados de vídeo en s04, uno cada ~2,75 s, eligiendo el más nítido de ±0,5 s con la varianza del Laplaciano;
+  4. 3 vídeos duplicados y 2 PDF descartados;
+  5. la única foto con personas identificables (`s01_001`), excluida.
+  Quedan **107 fotos etiquetadas**.
+- **Etiquetado** en Roboflow con las mismas reglas que el dataset público: **una caja por esquina visible**, ajustada al índice; si la esquina no se puede leer, no se etiqueta; las clases se eligen de la lista. Control de calidad: se corrigieron las clases erróneas `0` y `Q D`, y un polígono se convirtió en caja. **[completar: quién etiquetó cada sesión]**
+- **Corrección:** la primera exportación de Roboflow estiraba las fotos a 512 × 512. Se volvió a exportar sin *Resize*.
+
+**[Insertar figura: `reports/figures/ejemplos_por_clase.png`]**
+
+### 5.3 Particiones agrupadas por sesión
+Cada sesión va entera a un solo conjunto, para que fotos casi iguales no queden repartidas entre ellos (fuga de datos).
+
+| Conjunto | Contenido | Imágenes | Uso |
+|---|---|---|---|
+| train | dataset público | 7.070 | entrenar |
+| val pública | dataset público | 2.020 | seguimiento del entrenamiento (se satura: mAP50 0,99 en la época 6) |
+| val pública aumentada | 1 variante por imagen de val | 2.020 | confirmar la elección |
+| **val propia** | sesión s04 (23 originales y 270 variantes) | 293 | **elegir modelo** |
+| **test** | sesiones s01-s03 (84 originales y 1.384 variantes) | 1.468 | **examen final, una sola vez** |
+
+Las variantes (giro, escala, perspectiva, luz, gamma, desenfoque, ruido, JPEG, sombra; **sin espejo**) se generan con `src/aumentar_test.py` (semilla 42). La métrica principal usa solo las fotos originales; las variantes miden la robustez.
+
+### 5.4 Permisos y privacidad
+Dataset público en dominio público. Fotos propias de uso académico, fuera de GitHub (`data/` en `.gitignore`), sin GPS y sin personas identificables.
+
+## 6. Entrenamiento y experimentos
+*Evidencias: `notebooks/02_entrenamiento.ipynb`, MLflow (experimento `all-in-vision`), `reports/entrenamiento/`.*
+
+- **Entorno reproducible:** Docker con Ultralytics 8.4.230 (CPU), JupyterLab y MLflow. El mismo notebook funciona en Colab.
+- **Modelo:** `yolo26n.pt` ajustado a 52 clases, 30 épocas, `imgsz=640`, semilla 42, **sin volteos** (`fliplr=0`, `flipud=0`). Unos 25 minutos por época en CPU.
+- **Criterio de elección:** 1) mAP50-95 en la val propia; 2) mAP50-95 en la val pública aumentada; 3) FPS.
+
+### 6.1 Baseline
+
+| Conjunto | Precisión | Recall | mAP50 | mAP50-95 |
+|---|---|---|---|---|
+| Val pública | 0,997 | 0,997 | 0,9999 | 0,959 |
+| Val propia (evaluada a 640) | 0,076 | 0,328 | 0,113 | 0,038 |
+| Val propia (evaluada a 960) | 0,621 | 0,468 | 0,481 | 0,179 |
+| Val pública aumentada (evaluada a 960) | 0,969 | 0,955 | 0,984 | 0,765 |
+
+**Hallazgo: salto de dominio.** El modelo es casi perfecto en el dataset público y muy malo con nuestras fotos. No es un fallo de etiquetas: el modelo confunde cartas parecidas (AH→AD, 3D→2D) y solo encuentra 74 de 147 cajas. Nuestras fotos son de 720 × 1280 y, a 640 px, las esquinas quedan mucho más pequeñas que en el dataset público. **Solo con evaluarlas a 960 px, el mAP50-95 se multiplica casi por 5** (0,038 → 0,179).
+
+### 6.2 Mejora 1: aumento de escala
+Es igual que el baseline, cambiando **solo** `scale` de 0,5 a 0,9 (zoom aleatorio del 10 % al 190 %), para que el modelo vea también cartas pequeñas. Se evalúa a 960 px. El entrenamiento se cortó tras la época 11 y se reanudó en el mismo run de MLflow (`models/reanudar_baseline.py`).
+
+| Conjunto (a 960) | Baseline mAP50-95 | Mejora 1 mAP50-95 |
+|---|---|---|
+| Val propia | 0,179 | **[pendiente]** |
+| Val pública aumentada | 0,765 | **[pendiente]** |
+| Val pública (a 640) | 0,959 | **[pendiente]** |
+
+**[pendiente: elección del modelo y por qué]**
+
+## 7. Evaluación en el test reservado
+**[pendiente: se ejecuta una sola vez con el modelo elegido]**
+
+| Medida | Test, 84 originales | Test, variantes |
+|---|---|---|
+| Precisión | | |
+| Recall | | |
+| mAP50 / mAP50-95 | | |
+| **Fotos totalmente correctas** (objetivo ≥ 80 %) | | |
+| Confusiones 6↔9 | | |
+| FPS (CPU, sin otras cargas) | | |
+
+**[pendiente: errores ilustrados, con 2-4 fotos con cajas y su explicación]**
+
+## 8. Lógica del juego y aplicación
+*Detalle: `docs/logica_juego.md`. Código: `src/cartas.py`, `src/poker.py`, `src/blackjack.py`, `src/predecir.py`. Pruebas: `tests/` (unittest).*
+
+### 8.1 Reglas de la baraja (R1-R4)
+| Regla | Qué hace | Por qué |
+|---|---|---|
+| R1 | Si dos cajas de clase distinta se solapan, se queda la de más confianza y **avisa** | La NMS de YOLO (por defecto) es por clase y deja pasar dos clases en la misma esquina |
+| R2 | Agrupa las cajas de la misma clase en una carta | Una carta tiene hasta 2 esquinas visibles |
+| R3 | Avisa si una carta tiene más de 2 esquinas | Es físicamente imposible: hay una confusión |
+| R4 | Avisa si sale un 6 o un 9 con confianza < 0,6 | Es el error de mayor impacto |
+
+Si hay algún aviso, la app **no recomienda nada** y pide volver a enfocar. Prefiere no decir nada antes que decir algo mal.
+
+**Límite comprobado:** si el modelo se equivoca en una sola caja con una clase plausible, ninguna regla lo detecta. Con el baseline, en la foto `s04_001` (4C, 4D, QH, 7C, JC) el modelo vio 7D, QD y 5C, y no saltó ninguna regla.
+
+### 8.2 Póker
+Texas Hold'em con una baraja. Evaluador de la mejor mano de 5 entre 7 cartas, fase deducida del número de cartas comunitarias y **probabilidad de ganar por Monte Carlo** (los empates cuentan 1/k). Comprobado con valores conocidos: AK del mismo palo gana un 67,0 % contra una mano al azar y 7-2 de distinto palo un 34,6 %. Recomendación: retirarse, pasar, igualar o subir, comparando la probabilidad con las *pot odds* y con el reparto justo 1/(rivales+1). Es una regla simple, no teoría de juegos.
+
+### 8.3 Blackjack
+Estrategia básica para 6 barajas, el crupier se planta con 17 blando, doblar con 2 cartas y tras separar, sin rendición. **Tabla contrastada con BlackjackInfo: coinciden todas las celdas.** Contador Hi-Lo con cuenta real.
+
+### 8.4 Vídeo en tiempo real
+`src/predecir.py` recibe un vídeo, una foto o la webcam y hace YOLO → reglas → juego en cada fotograma. Guarda en caché el Monte Carlo (las mismas cartas se repiten muchos fotogramas) y aplica una **votación entre fotogramas**: una carta o un aviso solo cuenta si aparece en 3 de los últimos 5 fotogramas. En 40 fotogramas de un vídeo nuestro (baseline), la votación reduce los cambios de salida de 23 a 15 y los "vuelve a enfocar" de 13 a 8. A cambio, una carta nueva tarda 3 fotogramas en aparecer (~0,7 s a 4 FPS). Con `--guardar` genera el vídeo anotado de la demo.
+
+**FPS:** ~4 FPS en CPU a 960 px, medidos con un entrenamiento en marcha. **[pendiente: medida con la CPU libre]**
+
+### 8.5 Pruebas
+37 pruebas unitarias y de integración: categorías de póker, as bajo, desempates, probabilidades conocidas, tablas de blackjack, Hi-Lo, reglas R1-R4, votación y el recorrido completo con detecciones simuladas.
+
+## 9. Demo
+**[pendiente: enlace al vídeo]** con un **acierto** y un **fallo**. Fallo candidato: un 3♦ que el baseline ve como 2♦ en las dos esquinas. R1 descarta la detección buena (3D, 0,65) porque la equivocada tiene más confianza, pero la app no da una recomendación equivocada: dice "vuelve a enfocar".
+
+## 10. Riesgo según el RIA
+*Detalle: `docs/riesgo_ria.md`.*
+
+**Riesgo mínimo.** No es una práctica prohibida (art. 5), no está en el anexo III (art. 6) y no está en los casos obligatorios de transparencia (art. 50). Hoy queda fuera del RIA como desarrollo sin comercializar (art. 2(8)). Medidas: reglas R1-R4, explicación de cada recomendación, aviso voluntario de IA, sin dinero real, solo mayores de edad y no usar en partidas con dinero. El riesgo principal es técnico: una carta mal reconocida.
+
+## 11. Limitaciones y trabajo futuro
+- **Salto de dominio:** se entrena con cartas sintéticas y se prueba con fotos reales. Siguiente paso: añadir al entrenamiento fotos reales de otras sesiones, sin tocar el test.
+- **Solo dos barajas propias:** otra baraja podría fallar.
+- **Velocidad en CPU:** exportar a TFLite o CoreML para el móvil.
+- **App móvil:** hoy el recorrido completo funciona en el ordenador (`predecir.py`). Trabajo futuro: app con la cámara, lectura en voz alta para accesibilidad y corrección por el usuario (aprendizaje activo).
+- **RT-DETR** entrenado en GPU, para completar la comparación.
+
+## 12. Reparto del trabajo
+**[completar: qué hizo cada uno]**
+
+---
+
+## Anexo: correspondencia con la rúbrica
+
+| Apartado de la rúbrica | Evidencia | Dónde |
+|---|---|---|
+| Hello World: se ejecuta | Notebook ejecutado | `notebooks/01_hello_world.ipynb` |
+| Hello World: imágenes y datos | Imágenes con cajas, CSV y JSON | `reports/hello_world/` · apartado 2 |
+| Hello World: dos umbrales | 0,25 frente a 0,50 | apartado 2 |
+| Hello World: fallo explicado | Reina de picas como *book* | apartado 2 |
+| Definiciones previas | Entrada, objetivo, condiciones, decisión, error, éxito | `docs/definiciones.md` · apartado 3 |
+| Comparación de dos enfoques | YOLO frente a DETR, con medida | `docs/comparacion_yolo_detr.md` · apartado 4 |
+| Dataset: origen, permisos, reglas, ejemplos por clase | Ficha del dataset | `docs/ficha_dataset.md` · apartado 5 |
+| Particiones por sesión | s04 para validación, s01-s03 para test | apartado 5.3 |
+| Baseline y mejora en validación | Tabla comparativa | apartado 6 **[pendiente]** |
+| Test con precisión, recall, mAP y medida del caso de uso | Tabla y errores ilustrados | apartado 7 **[pendiente]** |
+| MLflow | Runs `baseline` y `mejora1_escala` | apartado 6 |
+| Repositorio reproducible | README, Dockerfile, `configs/data.yaml`, ejemplo de entrada y salida | `README.md` |
+| Riesgo RIA | Riesgo mínimo | `docs/riesgo_ria.md` · apartado 10 |
+| Vídeo de demo con un acierto y un fallo | Vídeo | apartado 9 **[pendiente]** |
+| Presentación | 10 minutos más 5 de preguntas | **[pendiente]** |

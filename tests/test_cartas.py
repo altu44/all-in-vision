@@ -86,5 +86,48 @@ class TestCartas(unittest.TestCase):
         self.assertEqual(d[0]["caja"], (0.1, 0.2, 0.3, 0.4))
 
 
+class TestVotacion(unittest.TestCase):
+    def carta(self, clase="AH"):
+        return {"clase": clase, "conf": 0.9, "centro": (0.5, 0.5)}
+
+    def pasar(self, v, pasos):
+        """Envía una lista de (cartas, avisos) y devuelve la salida del último fotograma."""
+        for c, a in pasos:
+            salida = v.actualizar(c, a)
+        return salida
+
+    def test_carta_en_un_fotograma_no_es_estable(self):
+        """Una carta que sale en 1 de 5 fotogramas no se considera estable."""
+        pasos = [([self.carta()], [])] + [([], [])] * 4
+        self.assertEqual(self.pasar(cartas.Votacion(5, 3), pasos)[0], [])
+
+    def test_carta_en_tres_fotogramas_es_estable(self):
+        """Una carta que sale en 3 de 5 fotogramas sí es estable."""
+        pasos = [([self.carta()], []), ([], []), ([self.carta()], []), ([], []), ([self.carta()], [])]
+        estables, _ = self.pasar(cartas.Votacion(5, 3), pasos)
+        self.assertEqual([c["clase"] for c in estables], ["AH"])
+
+    def test_aviso_en_un_fotograma_se_ignora(self):
+        """Un aviso en un solo fotograma no llega a la salida."""
+        pasos = [([], ["aviso"])] + [([], [])] * 4
+        self.assertEqual(self.pasar(cartas.Votacion(5, 3), pasos)[1], [])
+
+    def test_aviso_en_tres_fotogramas_se_mantiene(self):
+        """Un aviso en 3 de 5 fotogramas se mantiene (con el texto del más reciente)."""
+        pasos = [([], ["viejo"]), ([], []), ([], ["medio"]), ([], []), ([], ["nuevo"])]
+        self.assertEqual(self.pasar(cartas.Votacion(5, 3), pasos)[1], ["nuevo"])
+
+    def test_sin_votacion_n1_k1(self):
+        """Con n=1 y k=1 devuelve lo mismo que recibe."""
+        c = [self.carta("AH"), self.carta("2C")]
+        self.assertEqual(cartas.Votacion(1, 1).actualizar(c, ["x"]), (c, ["x"]))
+
+    def test_k_mayor_que_n(self):
+        """Con k > n (o k < 1) lanza ValueError."""
+        for n, k in ((3, 4), (3, 0)):
+            with self.assertRaises(ValueError):
+                cartas.Votacion(n, k)
+
+
 if __name__ == "__main__":
     unittest.main()

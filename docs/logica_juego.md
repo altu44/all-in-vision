@@ -21,6 +21,12 @@ Si hay algún aviso, la app muestra "vuelve a enfocar" y no calcula la recomenda
 
 **Límite:** las reglas no corrigen un error de una sola caja con una clase plausible. Lo comprobamos con la foto `s04_001` de la val propia: el baseline vio 7D, QD y 5C donde había 4C, 4D, QH, 7C y JC, y ninguna regla saltó. Tampoco se emparejan las dos esquinas de una misma carta.
 
+## Votación entre fotogramas
+
+En vídeo YOLO cambia de opinión de un fotograma a otro (una carta aparece y desaparece, un aviso R1 sale una sola vez) y la app parpadeaba entre "vuelve a enfocar" y una recomendación. `Votacion(n, k)` (en `src/cartas.py`) guarda los últimos `n` fotogramas ya limpiados y solo deja pasar una carta, o un aviso, si aparece en al menos `k` de ellos. De cada carta estable se usa su detección más reciente (centro actual).
+
+Se controla con `--votos N/K` en `predecir.py` (por defecto `5/3`; `1/1` = sin votación). **Coste:** con 5/3 una carta nueva tarda 3 fotogramas en aparecer (~0,7 s a 4 FPS), y una que desaparece tarda en irse hasta que salen de la ventana.
+
 ## Póker
 
 Texas Hold'em con una baraja. La probabilidad de ganar se calcula con Monte Carlo (reparte al azar el resto de la mesa y las manos de los rivales); un empate entre k jugadores cuenta 1/k.
@@ -47,7 +53,7 @@ docker compose exec jupyter python /proyecto/src/predecir.py --fuente /proyecto/
 docker compose exec jupyter python /proyecto/src/predecir.py --fuente /proyecto/data/video.mp4 --juego poker --guardar /proyecto/data/propias/demo/salida.mp4
 ```
 
-`--fuente` puede ser un vídeo, una foto o `0` (webcam). Solo imprime cuando cambian las cartas o los avisos, y al final muestra los FPS medios. Opciones: `--pesos`, `--imgsz`, `--rivales`, `--max-fotogramas`, `--simulaciones`.
+`--fuente` puede ser un vídeo, una foto o `0` (webcam). Solo imprime cuando cambian las cartas o los avisos, y al final muestra los FPS medios. Opciones: `--pesos`, `--imgsz`, `--rivales`, `--max-fotogramas`, `--simulaciones`, `--votos`.
 
 Tests (también valen dentro del contenedor):
 

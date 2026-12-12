@@ -159,4 +159,4 @@ Ninguna sesión está en dos conjuntos a la vez (comprobado por nombre de archiv
 - **Diseño de las cartas:** solo hay dos barajas propias. Una baraja con otro diseño de figuras o índices podría fallar.
 - **Composición fija del dataset público:** siempre 3 cartas en abanico. Las fotos con muchas cartas o muy separadas son nuevas para el modelo.
 - **Pocas cajas por clase** en el test propio (6-34): las métricas por carta tienen mucha variación.
-- **Imágenes estiradas** a 512 × 512 (apartado 4.6), pendiente de corregir.
+- **Imágenes estiradas** a 512 × 512 en la primera exportación de Roboflow: ya corregido (apartado 4.6).

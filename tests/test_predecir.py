@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+import cartas
 import predecir
 
 
@@ -45,6 +46,21 @@ class TestPredecir(unittest.TestCase):
         t = self.texto([det("6H", 0.8, conf=0.4, x=0.3), det("2C", 0.8, x=0.6)], "poker")
         self.assertIn("6/9 dudoso", t)
         self.assertIn("vuelve a enfocar", t)
+
+    def test_votacion_ignora_aviso_suelto(self):
+        """Con Votacion(5,3), un aviso R1 en un solo fotograma no da "vuelve a enfocar" y la recomendación sigue."""
+        buenos = [det("AH", 0.8, x=0.3), det("AS", 0.8, x=0.6),
+                  det("2C", 0.2, x=0.2), det("7D", 0.2, x=0.4), det("KH", 0.2, x=0.6)]
+        # AD con el mismo hueco que AH pero menos confianza: dispara R1
+        con_aviso = buenos + [det("AD", 0.8, conf=0.7, x=0.3)]
+        v = cartas.Votacion(5, 3)
+        for dets in [buenos] * 3:  # calentamiento: las cartas tardan k fotogramas en ser estables
+            self.texto(dets, "poker", votacion=v)
+        for dets in [con_aviso, buenos]:
+            t = self.texto(dets, "poker", votacion=v)
+            self.assertNotIn("vuelve a enfocar", t)
+            self.assertIn("recomendación:", t)
+        self.assertIn("vuelve a enfocar", self.texto(con_aviso, "poker"))  # sin votación sí salta
 
     def test_falta_algo(self):
         """Con una sola carta del jugador dice qué falta."""
