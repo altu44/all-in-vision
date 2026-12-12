@@ -80,6 +80,9 @@ El error de mayor impacto es una recomendación equivocada dicha con seguridad: 
 **¿Cómo sabéis que la lógica de póker y blackjack está bien?**
 Con probabilidades conocidas (AK del mismo palo gana ~67 % contra una mano al azar), la tabla de estrategia básica contrastada celda a celda con BlackjackInfo, y 51 tests automáticos.
 
+**¿Cómo calculáis la probabilidad de ganar sin ver las cartas de los rivales?**
+No las vemos: las simulamos (Monte Carlo). Quitamos de la baraja las cartas que se ven, repartimos al azar 2 cartas a cada rival y completamos la mesa, y miramos quién gana (un empate cuenta como media victoria). Lo repetimos 2.000 veces: el porcentaje de victorias es la probabilidad (la *equity* de las calculadoras de póker). Ejemplo: AK del mismo palo contra 1 rival, ~67 %, como en las tablas. Con más rivales baja, porque hay más manos que pueden ganarte. Error con 2.000 simulaciones: ~±1 %. **Límite:** supone que los rivales tienen cualquier mano; no interpreta sus apuestas ni ve las cartas de quien se retira.
+
 **¿Qué hace la votación entre fotogramas?**
 Una carta o un aviso solo cuenta si aparece en 3 de los últimos 5 fotogramas. En un vídeo nuestro baja los cambios de salida de 23 a 15 y los avisos de 13 a 8. A cambio, una carta nueva tarda ~3 fotogramas en aparecer.
 
