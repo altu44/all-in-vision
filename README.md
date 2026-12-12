@@ -26,6 +26,7 @@ YOLO solo hace la visión. Las probabilidades y la estrategia son código aparte
 | Definiciones previas (entrada, objetivo, medida de éxito...) | ✅ Hecho: [definiciones](docs/definiciones.md) |
 | Entrenamiento: baseline con MLflow | ✅ Hecho: `notebooks/02_entrenamiento.ipynb` |
 | Mejora 1: aumento de escala | ✅ Hecho: gana al baseline en validación (val propia 0,179 → 0,194), modelo elegido de momento |
+| Mejora 2: fotos reales nuevas (Colab) | ⏳ Preparada: fotos el 13-dic ([guía](docs/guia_fotos_mejora2.md)) |
 | Comparación YOLO frente a DETR | ✅ Investigación y medida en CPU: [comparación](docs/comparacion_yolo_detr.md) (sin entrenar DETR) |
 | Lógica de póker y blackjack | ✅ Hecho: [lógica del juego](docs/logica_juego.md) |
 | Análisis de riesgo según el RIA | ✅ Hecho: [riesgo mínimo](docs/riesgo_ria.md) |
@@ -165,10 +166,12 @@ all-in-vision/
 ├── Dockerfile               ← imagen con Ultralytics + JupyterLab
 ├── docker-compose.yml       ← Jupyter (127.0.0.1:8888) y MLflow (127.0.0.1:5000)
 ├── configs/data.yaml        ← rutas de train, val y test y las 52 clases
+├── docs/guia_fotos_mejora2.md ← guía para hacer y etiquetar las fotos nuevas de la mejora 2
 ├── docs/                    ← ficha del dataset, definiciones previas, lógica del juego, riesgo RIA, comparación YOLO-DETR y plantilla de autorización de imagen
 ├── notebooks/
 │   ├── 01_hello_world.ipynb
-│   └── 02_entrenamiento.ipynb
+│   ├── 02_entrenamiento.ipynb
+│   └── 03_mejora2_colab.ipynb  ← mejora 2 en Google Colab (GPU)
 ├── src/aumentar_test.py     ← genera las variantes de nuestras fotos (val propia y test)
 ├── src/cartas.py            ← limpia las detecciones de YOLO con las reglas de la baraja
 ├── src/poker.py             ← Texas Hold'em: evaluar manos, probabilidad de ganar y recomendación
@@ -178,6 +181,7 @@ all-in-vision/
 ├── src/caso_de_uso.py       ← curva "callar o equivocarse" (barrido del umbral de confianza)
 ├── src/exportar_mlflow.py   ← vuelca los runs de MLflow a reports/entrenamiento/mlflow_runs.csv
 ├── examples/                ← entrada y salida de ejemplo (foto pública)
+├── src/preparar_mejora2.py  ← prepara los datos de la mejora 2 (fotos reales nuevas + sintético, sin s01-s04)
 ├── src/medir_formatos.py    ← mide FPS y tamaño de los pesos en PyTorch, ONNX y OpenVINO
 ├── tests/                   ← pruebas unitarias; ejecutar con `python -m unittest discover -s tests -v`
 ├── reports/
