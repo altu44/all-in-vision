@@ -36,4 +36,4 @@ Tiempos aproximados: fotos ~1 h; etiquetado ~1-2 min por foto (repartidlo entre 
 - [ ] Apuntar el número de versión (la 3 tiene s01-s04; la nueva será la 4 o posterior).
 
 ## 7. Después
-- [ ] Abrir `notebooks/03_mejora2_colab.ipynb` en Colab y seguirlo (cambiar `VERSION_PROPIA` a la versión nueva).
+- [ ] Abrir `notebooks/03_mejora2_colab.ipynb` en Colab y seguirlo (coge sola la versión más reciente de Roboflow).
