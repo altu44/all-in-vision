@@ -19,6 +19,17 @@ def valor(mano):
     return total, False
 
 
+def prob_pasarse(mano):
+    """Probabilidad de pasarse de 21 si se pide una carta más."""
+    # shortcut: baraja infinita (cada rango 1/13); con 6 barajas el error es pequeño,
+    # para afinarlo habría que quitar las cartas ya vistas
+    total, blanda = valor(mano)
+    if blanda:
+        return 0.0  # con un As a 11 siempre se puede bajar a 1
+    # Rangos: A=1, 2-9 valen su número, 10/J/Q/K valen 10 (4 de 13)
+    return sum(1 for v in [1, *range(2, 10), 10, 10, 10, 10] if total + v > 21) / 13
+
+
 # Parejas que se separan: valor de la pareja -> cartas del crupier (2-11, As=11) contra las que se separa.
 # Las no listadas (5-5, 10-10) se tratan como duras; si no se separa también se sigue con duras.
 SEPARAR = {

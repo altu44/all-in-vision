@@ -3,6 +3,9 @@ services:
     build: .
     ports:
       - "127.0.0.1:8888:8888"   # solo accesible desde este equipo (seguridad)
+      # App web (src/app.py). Por defecto solo este equipo; para abrirla desde el móvil en la misma wifi:
+      # APP_HOST=0.0.0.0 docker compose up -d  (entonces cualquiera de esa red puede usarla)
+      - "${APP_HOST:-127.0.0.1}:7860:7860"
     volumes:
       - .:/proyecto             # el código y los datos viven en el repo, no en la imagen
     ipc: host                   # memoria compartida, recomendado por Ultralytics

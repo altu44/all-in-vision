@@ -25,3 +25,6 @@ presentacion/assets/foto_s04_001.jpg
 presentacion/assets/ejemplos.png
 presentacion/all-in-vision.pptx
 presentacion/all-in-vision.pdf
+
+# Claves (p. ej. ROBOFLOW_API_KEY): nunca a git
+.env

@@ -27,9 +27,20 @@ def _probabilidad(mano, mesa, rivales, simulaciones, semilla):
     return poker.probabilidad_ganar(list(mano), list(mesa), rivales, simulaciones, semilla)
 
 
-def analizar(detecciones, juego, rivales=1, simulaciones=2000, semilla=None, votacion=None):
-    """Convierte las detecciones de UN fotograma en líneas de texto (sin YOLO).
+# Acción en infinitivo -> imperativo, para la frase que se lee en voz alta
+_IMPERATIVO = {"pedir": "Pide", "plantarse": "Plántate", "doblar": "Dobla", "separar": "Separa",
+               "subir": "Sube", "pasar": "Pasa", "igualar": "Iguala", "retirarse": "Retírate"}
 
+
+def analizar(detecciones, juego, rivales=1, simulaciones=2000, semilla=None, votacion=None):
+    """Convierte las detecciones de UN fotograma en líneas de texto (sin YOLO)."""
+    return analizar_datos(detecciones, juego, rivales, simulaciones, semilla, votacion)["lineas"]
+
+
+def analizar_datos(detecciones, juego, rivales=1, simulaciones=2000, semilla=None, votacion=None):
+    """Como analizar, pero devuelve un dict con lo necesario para el marcador y la voz.
+
+    {"lineas", "estado" (ok|aviso|esperando), "prob" (póker), "riesgo" (blackjack), "accion", "frase"}
     Con `votacion` (cartas.Votacion) solo se usan las cartas y avisos estables entre fotogramas.
     """
     lista, avisos = cartas.limpiar(detecciones)
@@ -40,32 +51,46 @@ def analizar(detecciones, juego, rivales=1, simulaciones=2000, semilla=None, vot
     resto = "mesa" if juego == "poker" else "crupier"
     lineas = [f"jugador: {_nombres(abajo)} | {resto}: {_nombres(arriba)}"]
     lineas += [f"aviso: {a}" for a in avisos]
+    datos = {"lineas": lineas, "estado": "esperando", "prob": None, "riesgo": None,
+             "accion": None, "frase": "Esperando cartas."}
 
     # Si hay avisos no nos fiamos de las cartas: no se calcula nada
     if avisos:
-        return lineas + ["⚠ vuelve a enfocar"]
+        lineas.append("⚠ vuelve a enfocar")
+        return {**datos, "estado": "aviso", "frase": "No lo veo claro. Vuelve a enfocar."}
 
     if juego == "poker":
         if len(mano) != 2:
-            return lineas + ["esperando 2 cartas del jugador"]
+            lineas.append("esperando 2 cartas del jugador")
+            return datos
         if len(otras) not in poker.FASES:
-            return lineas + [f"mesa con {len(otras)} cartas: no es una fase válida"]
+            lineas.append(f"mesa con {len(otras)} cartas: no es una fase válida")
+            return datos
         prob = _probabilidad(tuple(mano), tuple(otras), rivales, simulaciones, semilla)
         accion, motivo = poker.recomendar(prob, rivales)
-        return lineas + [f"fase: {poker.fase(otras)}", f"recomendación: {accion} ({motivo})"]
+        lineas += [f"fase: {poker.fase(otras)}", f"recomendación: {accion} ({motivo})"]
+        frase = f"Tienes un {round(prob * 100)} por ciento de ganar. Recomendación: {_IMPERATIVO[accion].lower()}."
+        return {**datos, "estado": "ok", "prob": prob, "accion": accion, "frase": frase}
 
     # blackjack
     if len(mano) < 2:
-        return lineas + ["esperando al menos 2 cartas del jugador"]
+        lineas.append("esperando al menos 2 cartas del jugador")
+        return datos
     if len(otras) != 1:
-        return lineas + [f"esperando 1 carta del crupier (hay {len(otras)})"]
+        lineas.append(f"esperando 1 carta del crupier (hay {len(otras)})")
+        return datos
     total, blanda = blackjack.valor(mano)
     crupier = blackjack.valor(otras)[0]  # As = 11, figuras = 10
     lineas.append(f"jugador suma {total}{' (blanda)' if blanda else ''}, crupier {crupier}")
     try:
-        return lineas + [f"jugada: {blackjack.estrategia(mano, crupier)}"]
+        accion = blackjack.estrategia(mano, crupier)
     except ValueError:
-        return lineas + ["mano pasada de 21"]
+        lineas.append("mano pasada de 21")
+        return {**datos, "estado": "ok", "riesgo": 1.0, "frase": f"Sumas {total}. Te has pasado."}
+    lineas.append(f"jugada: {accion}")
+    frase = f"Sumas {total} contra un {crupier}. {_IMPERATIVO[accion]}."
+    return {**datos, "estado": "ok", "riesgo": blackjack.prob_pasarse(mano), "accion": accion,
+            "frase": frase}
 
 
 def _ascii(texto):
@@ -92,11 +117,61 @@ def dibujar_texto(imagen, lineas):
                     escala, color, grosor, cv2.LINE_AA)
 
 
+# Colores de marca en BGR (cv2)
+BOSQUE, SALVIA, LILA = (50, 66, 32), (214, 222, 212), (202, 130, 152)
+PETROLEO, VERDE_CLARO, ROJO = (90, 73, 16), (208, 227, 208), (74, 82, 181)
+
+
+def dibujar_marcador(imagen, datos, valor_mostrado):
+    """Banda inferior estilo retransmisión de TV (modifica la imagen).
+
+    valor_mostrado: 0-1 que ocupa la barra (en vídeo se suaviza entre fotogramas).
+    """
+    import cv2
+    alto_img, ancho_img = imagen.shape[:2]
+    escala = ancho_img / 1000
+    alto = round(130 * escala)
+    y0, margen = alto_img - alto, round(20 * escala)
+    fuente, estado = cv2.FONT_HERSHEY_SIMPLEX, datos["estado"]
+
+    # Fondo semitransparente: se mezcla solo la franja de abajo
+    banda = imagen[y0:]
+    fondo = banda.copy()
+    fondo[:] = BOSQUE
+    cv2.addWeighted(fondo, 0.75, banda, 0.25, 0, dst=banda)
+
+    def texto(t, x, y, tam, color, grosor=2, derecha=False):
+        t, g = _ascii(t), max(1, round(grosor * escala))
+        if derecha:
+            x -= cv2.getTextSize(t, fuente, tam * escala, g)[0][0]
+        cv2.putText(imagen, t, (x, y), fuente, tam * escala, color, g, cv2.LINE_AA)
+
+    if estado == "aviso":
+        texto("VUELVE A ENFOCAR", margen, y0 + round(80 * escala), 1.5, ROJO, 3)
+        return
+    if estado == "esperando" or valor_mostrado is None:
+        texto(datos["frase"].rstrip("."), margen, y0 + round(80 * escala), 1.0, SALVIA)
+        return
+
+    poker_ = datos["prob"] is not None
+    texto("PROBABILIDAD DE GANAR" if poker_ else "RIESGO DE PASARSE SI PIDES",
+          margen, y0 + round(35 * escala), 0.7, SALVIA)
+    texto(f"{round(valor_mostrado * 100)}%", margen, y0 + round(105 * escala), 2.0, (255, 255, 255), 4)
+    # Barra: fondo verde claro y relleno lila (póker) o petróleo (blackjack)
+    x1, x2 = round(220 * escala), round(640 * escala)
+    y1, y2 = y0 + round(60 * escala), y0 + round(100 * escala)
+    cv2.rectangle(imagen, (x1, y1), (x2, y2), VERDE_CLARO, -1)
+    cv2.rectangle(imagen, (x1, y1), (x1 + round((x2 - x1) * min(max(valor_mostrado, 0), 1)), y2),
+                  LILA if poker_ else PETROLEO, -1)
+    texto(datos["accion"].upper() if datos["accion"] else "PASADA", ancho_img - margen,
+          y0 + round(90 * escala), 1.5, (255, 255, 255), 3, derecha=True)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--fuente", required=True, help="vídeo, foto o número de webcam (0)")
     ap.add_argument("--juego", required=True, choices=["poker", "blackjack"])
-    ap.add_argument("--pesos", default="/proyecto/models/runs/baseline/weights/best.pt")
+    ap.add_argument("--pesos", default="/proyecto/models/runs/mejora1_escala/weights/best.pt")
     ap.add_argument("--imgsz", type=int, default=960)
     ap.add_argument("--rivales", type=int, default=1)
     ap.add_argument("--max-fotogramas", type=int, default=None)
@@ -105,6 +180,8 @@ def main():
                     help="N/K: una carta cuenta si sale en K de los últimos N fotogramas (1/1 = sin votación)")
     ap.add_argument("--guardar", default=None,
                     help="salida .mp4 anotado, o .jpg/.png con solo el último fotograma")
+    ap.add_argument("--sin-marcador", action="store_true",
+                    help="con --guardar, no dibuja el marcador inferior (probabilidad/riesgo y acción)")
     args = ap.parse_args()
     try:
         votacion = cartas.Votacion(*map(int, args.votos.split("/")))
@@ -121,6 +198,7 @@ def main():
     flujo = YOLO(args.pesos).predict(source=fuente, stream=True, imgsz=args.imgsz,
                                      device="cpu", verbose=False)
 
+    valor_mostrado = None  # valor que enseña la barra: se acerca al real poco a poco
     anterior, n, t_yolo, t_logica = None, 0, 0.0, 0.0
     flujo = iter(flujo)
     while args.max_fotogramas is None or n < args.max_fotogramas:
@@ -131,8 +209,15 @@ def main():
             break
         n += 1
         # Semilla fija: mismas cartas -> misma salida, y así solo se imprime cuando algo cambia
-        lineas = analizar(cartas.desde_yolo(resultado), args.juego, args.rivales,
-                          args.simulaciones, semilla=0, votacion=votacion)
+        datos = analizar_datos(cartas.desde_yolo(resultado), args.juego, args.rivales,
+                               args.simulaciones, semilla=0, votacion=votacion)
+        lineas = datos["lineas"]
+        objetivo = datos["prob"] if datos["prob"] is not None else datos["riesgo"]
+        if objetivo is None:
+            valor_mostrado = None  # sin valor: la barra se reinicia
+        else:
+            previo = 0.0 if valor_mostrado is None else valor_mostrado  # la primera vez sube desde 0
+            valor_mostrado = previo + 0.25 * (objetivo - previo)
         t_yolo += t1 - t0
         t_logica += time.perf_counter() - t1
         if lineas != anterior:
@@ -143,6 +228,8 @@ def main():
             # Las cajas son las de YOLO sin limpiar; el texto ya refleja las reglas R1-R4
             imagen = resultado.plot()
             dibujar_texto(imagen, lineas)
+            if not args.sin_marcador:
+                dibujar_marcador(imagen, datos, valor_mostrado)
             if not es_foto and escritor is None:
                 fps = cv2.VideoCapture(fuente).get(cv2.CAP_PROP_FPS) if isinstance(fuente, str) else 0
                 escritor = cv2.VideoWriter(args.guardar, cv2.VideoWriter_fourcc(*"mp4v"),

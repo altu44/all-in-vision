@@ -138,7 +138,7 @@ docker compose exec jupyter python /proyecto/src/caso_de_uso.py --pesos models/r
 python -m unittest discover -s tests -v
 ```
 
-`--fuente` admite un vídeo, una foto o `0` (webcam), y `--juego` puede ser `poker` o `blackjack`. Si `--guardar` acaba en `.jpg`, se guarda solo el último fotograma.
+`--fuente` admite un vídeo, una foto o `0` (webcam), y `--juego` puede ser `poker` o `blackjack`. Si `--guardar` acaba en `.jpg`, se guarda solo el último fotograma. Con `--guardar` se dibuja además un marcador inferior estilo retransmisión (probabilidad de ganar o riesgo de pasarse, y la acción; la barra se mueve con suavizado en vídeo); `--sin-marcador` lo quita.
 
 Ejemplo de salida real (baseline, fotograma 30 de un vídeo nuestro con un 3♦ sobre la mesa):
 
@@ -159,6 +159,17 @@ El modelo confunde el 3♦ con un 2♦ en las dos esquinas, y en una de ellas ta
 docker compose exec jupyter python /proyecto/src/predecir.py --fuente examples/entrada/carta_publica.jpg --juego blackjack --votos 1/1 --pesos models/runs/baseline/weights/best.pt --guardar examples/salida/carta_publica_resultado.jpg
 ```
 
+## App web (demo en directo)
+
+`src/app.py` es una web (Gradio) donde subes o haces una foto de la mesa, eliges póker o blackjack y te devuelve la imagen con las cajas, el marcador y la recomendación, que además lee en voz alta.
+
+```bash
+docker compose exec jupyter python /proyecto/src/app.py   # y abrir http://127.0.0.1:7860
+```
+
+- **Desde el móvil (misma wifi):** arranca los contenedores con `APP_HOST=0.0.0.0 docker compose up -d` (por defecto el puerto solo se abre en este equipo; con 0.0.0.0 cualquiera de esa red puede usar la app). Busca la IP del PC con `ipconfig` y abre `http://IP-DEL-PC:7860`. En el móvil la webcam del navegador exige HTTPS, así que se usa "subir foto", que en el móvil permite hacerla con la cámara.
+- **Voz:** la genera el propio navegador (SpeechSynthesis); no se envía nada a servicios externos. Se desactiva con la casilla "Leer en voz alta".
+
 ## Estructura
 
 ```
@@ -176,6 +187,7 @@ all-in-vision/
 ├── src/cartas.py            ← limpia las detecciones de YOLO con las reglas de la baraja
 ├── src/poker.py             ← Texas Hold'em: evaluar manos, probabilidad de ganar y recomendación
 ├── src/blackjack.py         ← Blackjack: estrategia básica y contador Hi-Lo
+├── src/app.py               ← app web (Gradio) para la demo en directo: foto → recomendación (con voz)
 ├── src/predecir.py          ← vídeo/foto/webcam → YOLO → reglas → recomendación (se ejecuta en el contenedor)
 ├── src/graficar_barrido.py  ← dibuja la curva "callar o equivocarse" (umbral de confianza) desde *_barrido.csv
 ├── src/caso_de_uso.py       ← curva "callar o equivocarse" (barrido del umbral de confianza)
