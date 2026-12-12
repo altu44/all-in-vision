@@ -168,6 +168,7 @@ docker compose exec jupyter python /proyecto/src/app.py   # y abrir http://127.0
 ```
 
 - **Desde el móvil (misma wifi):** arranca los contenedores con `APP_HOST=0.0.0.0 docker compose up -d` (por defecto el puerto solo se abre en este equipo; con 0.0.0.0 cualquiera de esa red puede usar la app). Busca la IP del PC con `ipconfig` y abre `http://IP-DEL-PC:7860`. En el móvil la webcam del navegador exige HTTPS, así que se usa "subir foto", que en el móvil permite hacerla con la cámara.
+- **Instalarla como app en el móvil:** con la app abierta, en Android (Chrome) menú ⋮ → *Añadir a pantalla de inicio* (o *Instalar app*); en iPhone (Safari) botón Compartir → *Añadir a pantalla de inicio*. Queda el icono de All-In Vision y se abre a pantalla completa. Sin HTTPS, Android puede crear solo un acceso directo que se abre con la barra del navegador; funciona igual. Sin wifi del centro: activa la zona wifi del móvil y conecta el portátil a ella.
 - **Voz:** la genera el propio navegador (SpeechSynthesis); no se envía nada a servicios externos. Se desactiva con la casilla "Leer en voz alta".
 
 ## Estructura

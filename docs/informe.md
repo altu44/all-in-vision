@@ -252,6 +252,7 @@ Para la demo en directo, `src/app.py` monta una app web con **Gradio**: se sube 
 
 - **Marcador estilo retransmisión:** franja inferior con una barra. En póker muestra la **probabilidad de ganar** (Monte Carlo); en blackjack, el **riesgo de pasarse si pides** (`blackjack.prob_pasarse`: cartas que pasan de 21 entre 13 rangos, suponiendo baraja infinita, un error pequeño con 6 barajas). En vídeo (`predecir.py --guardar`) la barra sube poco a poco hacia el valor real (25 % del camino por fotograma). Si una regla salta, la franja dice "VUELVE A ENFOCAR" y no hay barra.
 - **Voz:** la app lee la jugada en voz alta ("Sumas 14 contra un 5. Plántate.") con la síntesis de voz del **navegador**: no se envía nada a servicios externos y funciona sin internet. Se puede desactivar.
+- **Instalable en el móvil (PWA):** se añade a la pantalla de inicio con el icono de All-In Vision y se abre a pantalla completa. Es una arquitectura cliente-servidor: el móvil hace la foto y el portátil ejecuta YOLO y la lógica. Si no hay wifi común, el portátil se conecta a la zona wifi del móvil.
 - **Imagen de marca y sin internet:** colores de All-In Vision, logo y Montserrat servida por la propia app (licencia OFL).
 - **Seguridad:** por defecto solo se abre en el propio equipo (`127.0.0.1`). Para usarla desde el móvil se publica en la red local a propósito (`APP_HOST=0.0.0.0`) solo durante la demo; fotos limitadas a 10 MB y rivales acotados a 1-5. Revisado con un análisis de seguridad sin hallazgos graves.
 

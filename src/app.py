@@ -100,7 +100,18 @@ def main():
     # 0.0.0.0 hace falta dentro del contenedor; quién entra lo decide el puerto publicado en compose
     demo, tema, css = construir(YOLO(args.pesos))
     demo.launch(server_name="0.0.0.0", server_port=args.puerto, theme=tema, css=css, footer_links=[],
-                max_file_size="10mb")  # una foto de móvil ocupa menos; evita que una subida enorme tumbe la demo
+                max_file_size="10mb",  # una foto de móvil ocupa menos; evita que una subida enorme tumbe la demo
+                pwa=True, favicon_path=str(ESTATICO / "icono.png"), head=CABECERA_MOVIL)  # instalable en el móvil
+
+
+# Para que, añadida a la pantalla de inicio, se abra a pantalla completa y con los colores de la marca
+CABECERA_MOVIL = f"""
+<meta name="theme-color" content="#204232">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="All-In Vision">
+<link rel="apple-touch-icon" href="{URL}/icono.png">
+"""
 
 
 if __name__ == "__main__":
