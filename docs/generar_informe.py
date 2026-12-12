@@ -173,6 +173,12 @@ def construir_html(md: str, paginas: dict) -> tuple:
 def generar_pdf(doc: str):
     """Escribe el HTML intermedio y lo imprime a PDF con Chrome headless."""
     HTML.write_text(doc, encoding="utf-8")
+    # Se borra el PDF anterior: si estaba abierto en un visor, Chrome no puede sobrescribirlo
+    # y sin esto daríamos por bueno el PDF viejo.
+    try:
+        PDF.unlink(missing_ok=True)
+    except PermissionError:
+        sys.exit("No se puede sobrescribir docs/informe.pdf: ciérralo en el visor de PDF y vuelve a ejecutar.")
     r = subprocess.run(
         [CHROME, "--headless=new", "--disable-gpu", "--no-pdf-header-footer", "--generate-pdf-document-outline",
          "--virtual-time-budget=5000", f"--print-to-pdf={PDF}", str(HTML)],
