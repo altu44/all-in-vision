@@ -12,7 +12,7 @@ El código está en `src/cartas.py`, `src/poker.py`, `src/blackjack.py` y `src/p
 
 | Regla | Qué hace | Por qué |
 | --- | --- | --- |
-| R1 | Entre dos cajas solapadas de clase distinta se queda la de más confianza | La NMS de YOLO es por clase y deja pasar "AH y AD" en la misma esquina |
+| R1 | Entre dos cajas solapadas de clase distinta se queda la de más confianza | La NMS de YOLO es por clase (`agnostic_nms=False` por defecto en `predict`) y deja pasar "AH y AD" en la misma esquina |
 | R2 | Las cajas de una misma clase son una sola carta | Con una baraja no se repiten cartas |
 | R3 | Avisa si una carta tiene más de 2 esquinas | Una carta enseña como mucho 2 esquinas |
 | R4 | Avisa "6/9 dudoso" si un 6 o un 9 tiene conf < 0,6 | Confundir 6 y 9 es el error de mayor impacto (`docs/definiciones.md`, apartado 5) |

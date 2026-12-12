@@ -26,8 +26,9 @@ YOLO solo hace la visión. Las probabilidades y la estrategia son código aparte
 | Definiciones previas (entrada, objetivo, medida de éxito...) | ✅ Hecho: [definiciones](docs/definiciones.md) |
 | Entrenamiento: baseline con MLflow | ✅ Hecho: `notebooks/02_entrenamiento.ipynb` |
 | Mejora 1: aumento de escala | 🔄 Entrenando |
-| Comparación YOLO frente a DETR | ⏳ Pendiente |
+| Comparación YOLO frente a DETR | ✅ Investigación y medida en CPU: [comparación](docs/comparacion_yolo_detr.md) (sin entrenar DETR) |
 | Lógica de póker y blackjack | ✅ Hecho: [lógica del juego](docs/logica_juego.md) |
+| Análisis de riesgo según el RIA | ✅ Hecho: [riesgo mínimo](docs/riesgo_ria.md) |
 
 ## Cómo ejecutarlo
 
@@ -148,7 +149,7 @@ all-in-vision/
 ├── Dockerfile               ← imagen con Ultralytics + JupyterLab
 ├── docker-compose.yml       ← Jupyter (127.0.0.1:8888) y MLflow (127.0.0.1:5000)
 ├── configs/data.yaml        ← rutas de train, val y test y las 52 clases
-├── docs/                    ← ficha del dataset, definiciones previas, lógica del juego y plantilla de autorización de imagen
+├── docs/                    ← ficha del dataset, definiciones previas, lógica del juego, riesgo RIA, comparación YOLO-DETR y plantilla de autorización de imagen
 ├── notebooks/
 │   ├── 01_hello_world.ipynb
 │   └── 02_entrenamiento.ipynb
