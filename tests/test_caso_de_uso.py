@@ -60,6 +60,24 @@ class TestCasoDeUso(unittest.TestCase):
         r = caso_de_uso.resumir([buena, mala])
         self.assertEqual((r["correctas_sin"], r["errores_con"], r["abstenciones_con"]), (1, 1, 0))
 
+    def test_barrido_umbrales(self):
+        """Errores silenciosos esperados por umbral (aquí suben al faltar cartas) y porcentajes que cuadran."""
+        # foto 1: AH segura + KS dudosa (0,3) -> con umbral bajo es correcta, con alto falta KS
+        # foto 2: solo una detección dudosa de AH (0,2) -> con umbral >0,2 no se ve nada
+        datos = [([real("AH", A), real("KS", B)], [det("AH", 0.9, A), det("KS", 0.3, B)]),
+                 ([real("AH", A)], [det("AH", 0.2, A)])]
+        filas = caso_de_uso.barrido(datos, [0.1, 0.25, 0.5])
+        self.assertEqual([f["pct_errores_silenciosos"] for f in filas], [0.0, 50.0, 100.0])
+        for f in filas:
+            self.assertEqual(f["correctas_con"] + f["abstenciones_con"] + f["errores_con"], f["fotos"])
+            self.assertAlmostEqual(f["pct_responde"] + f["pct_abstenciones"], 100.0)
+
+    def test_barrido_sin_respuestas(self):
+        """Si ninguna foto responde, el acierto si responde queda vacío."""
+        datos = [([real("AH", A)], [det("AH", 0.9, A), det("AD", 0.8, A)])]  # siempre aviso
+        f = caso_de_uso.barrido(datos, [0.5])[0]
+        self.assertEqual((f["pct_responde"], f["pct_acierto_si_responde"]), (0.0, ""))
+
 
 if __name__ == "__main__":
     unittest.main()

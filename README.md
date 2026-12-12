@@ -123,6 +123,9 @@ docker compose exec jupyter python /proyecto/src/predecir.py --fuente /proyecto/
 # Lo mismo, guardando el vídeo con las cajas y el texto de la app (vídeo de demo)
 docker compose exec jupyter python /proyecto/src/predecir.py --fuente /proyecto/data/propias/demo/clip.mp4 --juego poker --guardar /proyecto/data/propias/demo/salida.mp4
 
+# Curva "callar o equivocarse" (barrido del umbral de confianza; luego src/graficar_barrido.py --csv ..._barrido.csv)
+docker compose exec jupyter python /proyecto/src/caso_de_uso.py --pesos models/runs/baseline/weights/best.pt --carpeta data/propias/val_propia --patron "*_orig*" --imgsz 960 --barrido --salida reports/entrenamiento/caso_uso_baseline_val_propia_orig.csv
+
 # Pruebas de la lógica (no necesitan Docker ni YOLO)
 python -m unittest discover -s tests -v
 ```
@@ -158,6 +161,8 @@ all-in-vision/
 ├── src/poker.py             ← Texas Hold'em: evaluar manos, probabilidad de ganar y recomendación
 ├── src/blackjack.py         ← Blackjack: estrategia básica y contador Hi-Lo
 ├── src/predecir.py          ← vídeo/foto/webcam → YOLO → reglas → recomendación (se ejecuta en el contenedor)
+├── src/graficar_barrido.py  ← dibuja la curva "callar o equivocarse" (umbral de confianza) desde *_barrido.csv
+├── src/medir_formatos.py    ← mide FPS y tamaño de los pesos en PyTorch, ONNX y OpenVINO
 ├── tests/                   ← pruebas unitarias; ejecutar con `python -m unittest discover -s tests -v`
 ├── reports/
 │   ├── hello_world/         ← evidencias del Hello World (CSV, JSON, imágenes con cajas)
