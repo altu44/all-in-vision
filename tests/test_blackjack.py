@@ -1,0 +1,54 @@
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+import blackjack as bj
+
+
+class TestBlackjack(unittest.TestCase):
+    def test_valor(self):
+        """El As cuenta 11 si no se pasa; devuelve (total, blanda)."""
+        self.assertEqual(bj.valor(["AH", "6C"]), (17, True))
+        self.assertEqual(bj.valor(["AH", "AC", "9D"]), (21, True))
+        self.assertEqual(bj.valor(["KH", "6C", "AD"]), (17, False))
+
+    def test_mano_pasada(self):
+        """Una mano de más de 21 lanza ValueError."""
+        with self.assertRaises(ValueError):
+            bj.estrategia(["KH", "QC", "5D"], 5)
+
+    def test_duras(self):
+        """Estrategia con manos duras: pedir, plantarse y doblar (solo con 2 cartas)."""
+        self.assertEqual(bj.estrategia(["10H", "6C"], 10), "pedir")
+        self.assertEqual(bj.estrategia(["10H", "2C"], 4), "plantarse")
+        self.assertEqual(bj.estrategia(["7H", "4C"], 6), "doblar")
+        self.assertEqual(bj.estrategia(["7H", "4C"], 11), "pedir")
+        self.assertEqual(bj.estrategia(["3H", "3C", "5D"], 6), "pedir")  # 11 con 3 cartas: no se dobla
+
+    def test_parejas(self):
+        """Estrategia con parejas: separar, plantarse o tratar como dura."""
+        self.assertEqual(bj.estrategia(["8H", "8C"], 10), "separar")
+        self.assertEqual(bj.estrategia(["10H", "KC"], 6), "plantarse")
+        self.assertEqual(bj.estrategia(["9H", "9C"], 7), "plantarse")
+        self.assertEqual(bj.estrategia(["5H", "5C"], 6), "doblar")
+
+    def test_blandas(self):
+        """Estrategia con manos blandas (con As)."""
+        self.assertEqual(bj.estrategia(["AH", "7C"], 9), "pedir")
+        self.assertEqual(bj.estrategia(["AH", "7C"], 2), "plantarse")
+        self.assertEqual(bj.estrategia(["AH", "7C"], 5), "doblar")
+        self.assertEqual(bj.estrategia(["AH", "3C", "4D"], 5), "plantarse")
+
+    def test_hilo(self):
+        """El contador Hi-Lo suma, resta y calcula la cuenta real; nuevo_mazo la reinicia."""
+        c = bj.ContadorHiLo(barajas=6)
+        c.registrar(["2H", "5C", "KD", "AS", "7S", "3D"])
+        self.assertEqual(c.corriente, 1)
+        self.assertAlmostEqual(c.real, 1 / (6 - 6 / 52))
+        c.nuevo_mazo()
+        self.assertEqual(c.corriente, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

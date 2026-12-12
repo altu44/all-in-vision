@@ -1,0 +1,55 @@
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+import predecir
+
+
+def det(clase, y, conf=0.9, x=0.5):
+    """Detección falsa: caja pequeña con centro (x, y)."""
+    return {"clase": clase, "conf": conf, "caja": (x - 0.02, y - 0.02, x + 0.02, y + 0.02)}
+
+
+class TestPredecir(unittest.TestCase):
+    def texto(self, dets, juego, **kw):
+        return "\n".join(predecir.analizar(dets, juego, simulaciones=200, semilla=1, **kw))
+
+    def test_poker_flop(self):
+        """Póker: 2 cartas abajo y 3 arriba dan fase flop y una recomendación."""
+        dets = [det("AH", 0.8, x=0.3), det("AS", 0.8, x=0.6),
+                det("2C", 0.2, x=0.2), det("7D", 0.2, x=0.4), det("KH", 0.2, x=0.6)]
+        t = self.texto(dets, "poker")
+        self.assertIn("fase: flop", t)
+        self.assertIn("recomendación:", t)
+
+    def test_blackjack(self):
+        """Blackjack: 2 cartas abajo y 1 arriba dan una jugada."""
+        t = self.texto([det("10H", 0.8, x=0.3), det("6C", 0.8, x=0.6), det("KD", 0.2)], "blackjack")
+        self.assertIn("jugada: pedir", t)
+
+    def test_blackjack_pasada(self):
+        """Blackjack: una mano de más de 21 se indica en vez de fallar."""
+        dets = [det("10H", 0.8, x=0.2), det("KC", 0.8, x=0.5), det("5S", 0.8, x=0.8), det("4D", 0.2)]
+        self.assertIn("mano pasada", self.texto(dets, "blackjack"))
+
+    def test_aviso_vuelve_a_enfocar(self):
+        """Una carta repetida con 3 cajas da aviso y no se calcula la recomendación."""
+        dets = [det("AH", 0.8, x=i / 10) for i in range(3)]
+        t = self.texto(dets, "poker")
+        self.assertIn("vuelve a enfocar", t)
+        self.assertNotIn("recomendación", t)
+
+    def test_seis_dudoso(self):
+        """Un 6 con confianza baja dispara el aviso 6/9."""
+        t = self.texto([det("6H", 0.8, conf=0.4, x=0.3), det("2C", 0.8, x=0.6)], "poker")
+        self.assertIn("6/9 dudoso", t)
+        self.assertIn("vuelve a enfocar", t)
+
+    def test_falta_algo(self):
+        """Con una sola carta del jugador dice qué falta."""
+        self.assertIn("esperando 2 cartas", self.texto([det("AH", 0.8)], "poker"))
+
+
+if __name__ == "__main__":
+    unittest.main()
