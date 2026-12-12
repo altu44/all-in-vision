@@ -292,8 +292,8 @@ const nueva = (master, seccion, notas) => {
     const b = RESULTADOS.baseline, m = RESULTADOS.mejora1;
     const hayMejora = m.valPropia960 !== null && m.valPublicaAum960 !== null;
     const s = nueva("CONTENIDO", "Resultados",
-      "Julen: Para la mejora 1 cambiamos una sola cosa respecto al baseline: la escala del aumento de datos, de 0,5 a 0,9. Es un zoom aleatorio del 10 al 190 por ciento, para que el modelo vea también cartas pequeñas. Evaluamos a 960 píxeles en la validación propia y en la pública aumentada. " +
-      (hayMejora ? "La mejora 1 gana en los dos conjuntos: de 0,179 a 0,194 en nuestras fotos y de 0,765 a 0,774 en la pública aumentada, así que es el modelo elegido por el criterio que fijamos antes de entrenar. Pero la subida es pequeña, y en la medida del caso de uso no gana ninguna foto correcta: está más segura de sí misma, se calla menos y se equivoca algo más. Por eso medimos también el caso de uso, y por eso la mejora 2 son fotos reales nuevas." : "Los resultados de la mejora todavía están pendientes."));
+      "Julen: Cambiamos una sola cosa: el zoom aleatorio, de 0,5 a 0,9, para que el modelo vea cartas pequeñas. " +
+      (hayMejora ? "Gana en las dos validaciones, de 0,179 a 0,194 en nuestras fotos, así que es el modelo elegido según el criterio que fijamos antes. Pero no gana ninguna foto correcta: está más segura de sí misma, se calla menos y se equivoca algo más. Por eso medimos también el caso de uso, y por eso la mejora 2 son fotos reales." : "Los resultados de la mejora todavía están pendientes."));
     s.addText("Mejora 1: más mAP, no más aciertos", { placeholder: "title" });
     tarjeta(s, 0.6, 1.8, 4.7, 4.8);
     T(s, "0,5 → 0,9", { x: 1.1, y: 2.4, w: 3.9, h: 1.1, fontSize: 54, fontFace: FX, valign: "middle" });
@@ -350,7 +350,7 @@ const nueva = (master, seccion, notas) => {
   // ─── 10. Lógica del juego ───
   {
     const s = nueva("CONTENIDO", "Lógica, demo y riesgo",
-      "Dani: La lógica del juego es código aparte, sin IA. En póker calculamos la probabilidad de ganar por Monte Carlo: AK del mismo palo gana un 67 % contra una mano al azar, como esperábamos, y la recomendación compara con las pot odds. En blackjack usamos estrategia básica, contrastada celda a celda con BlackjackInfo, y la cuenta Hi-Lo. Además votamos entre fotogramas, que baja los avisos de 13 a 8, y tenemos 45 pruebas automáticas.");
+      "Dani: La lógica del juego es código aparte, sin IA. En póker calculamos la probabilidad de ganar por Monte Carlo: AK del mismo palo gana un 67 % contra una mano al azar, como esperábamos, y la recomendación compara con las pot odds. En blackjack usamos estrategia básica, contrastada celda a celda con BlackjackInfo, y la cuenta Hi-Lo. Además votamos entre fotogramas, que baja los avisos de 13 a 8, y tenemos 51 pruebas automáticas.");
     s.addText("La lógica del juego es código contrastado, no IA", { placeholder: "title" });
     // Póker
     tarjeta(s, 0.6, 1.8, 5.915, 3.0);
@@ -371,7 +371,7 @@ const nueva = (master, seccion, notas) => {
     // Franja de cifras
     const franja = [
       ["13 → 8", "avisos «vuelve a enfocar» con votación de 3 de 5 fotogramas", 0.6],
-      ["45", "pruebas automáticas (tests)", 6.815],
+      ["51", "pruebas automáticas (tests)", 6.815],
     ];
     franja.forEach(([n, t, x]) => {
       tarjeta(s, x, 5.15, 5.915, 1.45, CLARO);

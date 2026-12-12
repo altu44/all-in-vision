@@ -241,7 +241,7 @@ Estrategia básica para 6 barajas, el crupier se planta con 17 blando, doblar co
 *Datos: `reports/entrenamiento/fps_formatos.csv`.* Los tres formatos dan la misma precisión. En esta máquina **ningún formato exportado es más rápido que PyTorch**, aunque se esperaba lo contrario. Una explicación probable es que la versión de PyTorch del contenedor ya está muy optimizada para CPU y que OpenVINO se instaló durante la misma ejecución. Por eso nos quedamos con PyTorch. ONNX sigue siendo útil para llevar el modelo a un móvil o a otra plataforma.
 
 ### 8.5 Pruebas
-45 pruebas unitarias y de integración: categorías de póker, as bajo, desempates, probabilidades conocidas, tablas de blackjack, Hi-Lo, reglas R1-R4, votación y el recorrido completo con detecciones simuladas.
+51 pruebas unitarias y de integración: categorías de póker, as bajo, desempates, probabilidades conocidas, tablas de blackjack, Hi-Lo, reglas R1-R4, votación, el recorrido completo con detecciones simuladas, la medida del caso de uso y la preparación de las fotos de la mejora 2 (que nunca entren s01-s04).
 
 ## 9. Demo
 **[pendiente: enlace al vídeo]** con un **acierto** y un **fallo**. Fallo candidato: un 3♦ que el baseline ve como 2♦ en las dos esquinas. R1 descarta la detección buena (3D, 0,65) porque la equivocada tiene más confianza, pero la app no da una recomendación equivocada: dice "vuelve a enfocar".
