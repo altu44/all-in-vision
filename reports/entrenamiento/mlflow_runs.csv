@@ -1,0 +1,5 @@
+run_name,run_id,estado,inicio,épocas,imgsz,scale,mosaic,fliplr,lr0,mAP50-95,mAP50,precision,recall,val_propia_mAP50-95,val_propia_mAP50,val_publica_aug_mAP50-95
+baseline,43c76824,FINISHED,2026-12-10 14:47,30,640,0.5,1.0,0.0,0.000179,0.9589863583465372,0.9999293151927051,0.9971275232980976,0.9972830190109373,,,
+baseline_validacion,3b73a1e4,FINISHED,2026-12-11 08:04,,,,,,,,,,,0.0375,0.1132,0.7835
+baseline_validacion_960,295f3bea,FINISHED,2026-12-11 08:38,,,,,,,,,,,0.1791,0.4809,0.7651
+mejora1_escala,6f8e67d2,RUNNING,2026-12-11 08:39,30,640,0.9,1.0,0.0,0.000179,0.94438,0.99973,0.99276,0.9944,,,

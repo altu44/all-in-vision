@@ -1,0 +1,8 @@
+--- fotograma 1 ---
+jugador: 6D 8S | crupier: 5C
+jugador suma 14, crupier 5
+jugada: plantarse
+
+Guardado en examples/salida/carta_publica_resultado.jpg
+
+1 fotogramas | YOLO 1992 ms/fot | lógica 0 ms/fot | 0.50 FPS medios

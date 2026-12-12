@@ -3,7 +3,7 @@ FROM ultralytics/ultralytics:8.4.230-cpu
 
 # JupyterLab para ejecutar notebooks, pandas (el notebook lo usa) y MLflow (seguimiento de experimentos;
 # Ultralytics lo detecta solo y registra parámetros, métricas y pesos)
-RUN pip install --no-cache-dir jupyterlab pandas mlflow
+RUN pip install --no-cache-dir jupyterlab==4.6.7 pandas==3.1.2 mlflow==3.18.1
 
 # El código del proyecto llega montado como volumen en /proyecto
 WORKDIR /proyecto

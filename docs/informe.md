@@ -128,6 +128,49 @@ Es igual que el baseline, cambiando **solo** `scale` de 0,5 a 0,9 (zoom aleatori
 
 **[pendiente: elección del modelo y por qué]**
 
+### 6.3 Medida del caso de uso
+*Código: `src/caso_de_uso.py`. Datos: `reports/entrenamiento/caso_uso_baseline_val_propia_orig_resumen.csv`.*
+
+El mAP mide cajas, pero lo que le importa al jugador es la **foto entera**. `src/caso_de_uso.py` pasa cada foto por el modelo y clasifica el resultado en tres casos, sin reglas y con las reglas R1-R4:
+- **Foto totalmente correcta:** salen todas las cartas y ninguna con la clase equivocada.
+- **Abstención ("vuelve a enfocar"):** las reglas detectan una contradicción y la app no recomienda nada.
+- **Error silencioso:** la app responde con seguridad pero con cartas mal. Es el error de mayor impacto de las definiciones previas.
+
+Baseline en la val propia, 23 fotos originales (umbral 0,25):
+
+| Métrica | Sin reglas | Con reglas |
+|---|---|---|
+| Fotos totalmente correctas | 0 % (0/23) | 0 % (0/23) |
+| Abstenciones ("vuelve a enfocar") | 0 % | 69,6 % (16/23) |
+| Errores silenciosos | 100 % (23/23) | 30,4 % (7/23) |
+
+Hay además 5 confusiones 6↔9 y 42 cajas con clase equivocada en la misma esquina. Con las 293 imágenes (originales y variantes) el resultado es parecido: correctas 1,4 % sin reglas y 0,3 % con reglas; abstenciones 61,1 % (179/293); errores silenciosos 98,6 % sin reglas y 38,6 % (113/293) con reglas.
+
+**Ejemplo (error silencioso):** en `s04_001` las cartas reales son 4C 4D 7C JC QH y el baseline predice 5C 7D QD. Son clases plausibles, ninguna regla salta y la app respondería con seguridad sobre una mano que no es la real.
+
+**Conclusión:** las reglas bajan los errores silenciosos del 100 % al 30 %, pero **no suben las fotos correctas**: convierten errores en abstenciones. El problema de fondo es el salto de dominio (apartado 6.1), no la lógica.
+
+### 6.4 Curva "callar o equivocarse"
+*Código: `src/graficar_barrido.py`. Datos: `reports/entrenamiento/caso_uso_baseline_val_propia_orig_barrido.csv`.*
+
+Se repite la medida anterior (23 originales, con reglas) variando el umbral de confianza de YOLO.
+
+<figure>
+<img src="../reports/figures/curva_callar_equivocarse.png" alt="Curva callar o equivocarse">
+<figcaption>Baseline en la val propia (23 originales): según el umbral, la app se calla (abstención) o responde mal (error silencioso).</figcaption>
+</figure>
+
+| Umbral | Abstenciones | Errores silenciosos | Fotos correctas |
+|---|---|---|---|
+| 0,05 | 100 % | 0 % | 0 |
+| 0,25 | 69,6 % | 30,4 % | 0 |
+| 0,50 | 17,4 % | 82,6 % | 0 |
+| 0,75 | 0 % | 100 % | 0 |
+
+- **Umbral bajo:** YOLO deja pasar cajas dudosas, las reglas detectan contradicciones y la app se calla.
+- **Umbral alto:** esas cajas se filtran, no hay contradicciones y la app responde con seguridad aunque falle.
+- **Fotos correctas: 0 en todos los umbrales** salvo 1 foto (de 23) entre 0,30 y 0,40 solo sin reglas. Ningún umbral arregla el modelo: el umbral solo cambia *cómo* falla.
+
 ## 7. Evaluación en el test reservado
 **[pendiente: se ejecuta una sola vez con el modelo elegido]**
 
@@ -168,8 +211,10 @@ Estrategia básica para 6 barajas, el crupier se planta con 17 blando, doblar co
 
 **FPS:** ~4 FPS en CPU a 960 px, medidos con un entrenamiento en marcha. **[pendiente: medida con la CPU libre]**
 
+**Formatos de exportación:** `src/medir_formatos.py` compara PyTorch, ONNX y OpenVINO en CPU. El script ya existe; la medida se hará con la CPU libre. **[pendiente]**
+
 ### 8.5 Pruebas
-37 pruebas unitarias y de integración: categorías de póker, as bajo, desempates, probabilidades conocidas, tablas de blackjack, Hi-Lo, reglas R1-R4, votación y el recorrido completo con detecciones simuladas.
+45 pruebas unitarias y de integración: categorías de póker, as bajo, desempates, probabilidades conocidas, tablas de blackjack, Hi-Lo, reglas R1-R4, votación y el recorrido completo con detecciones simuladas.
 
 ## 9. Demo
 **[pendiente: enlace al vídeo]** con un **acierto** y un **fallo**. Fallo candidato: un 3♦ que el baseline ve como 2♦ en las dos esquinas. R1 descarta la detección buena (3D, 0,65) porque la equivocada tiene más confianza, pero la app no da una recomendación equivocada: dice "vuelve a enfocar".
@@ -185,6 +230,7 @@ Estrategia básica para 6 barajas, el crupier se planta con 17 blando, doblar co
 - **Velocidad en CPU:** exportar a TFLite o CoreML para el móvil.
 - **App móvil:** hoy el recorrido completo funciona en el ordenador (`predecir.py`). Trabajo futuro: app con la cámara, lectura en voz alta para accesibilidad y corrección por el usuario (aprendizaje activo).
 - **RT-DETR** entrenado en GPU, para completar la comparación.
+- **Plan de mejora 2:** ajuste fino con **fotos reales de sesiones nuevas** (s05 en adelante, con fondos distintos, nunca s01-s04), en Colab con GPU. **[pendiente]** El test se ejecuta **una sola vez**, con el modelo elegido tras comparar baseline, mejora 1 y mejora 2 en validación.
 
 
 ---
@@ -203,8 +249,11 @@ Estrategia básica para 6 barajas, el crupier se planta con 17 blando, doblar co
 | Particiones por sesión | s04 para validación, s01-s03 para test | apartado 5.3 |
 | Baseline y mejora en validación | Tabla comparativa | apartado 6 **[pendiente]** |
 | Test con precisión, recall, mAP y medida del caso de uso | Tabla y errores ilustrados | apartado 7 **[pendiente]** |
+| Medida del caso de uso (baseline) | Correctas, abstenciones y errores silenciosos, sin y con reglas | `src/caso_de_uso.py` · apartado 6.3 |
+| Curva callar o equivocarse | Barrido de umbrales | `src/graficar_barrido.py`, `reports/figures/curva_callar_equivocarse.png` · apartado 6.4 |
+| Formatos de exportación (ONNX/OpenVINO) | Script de medida | `src/medir_formatos.py` · apartado 8.4 **[pendiente]** |
 | MLflow | Runs `baseline` y `mejora1_escala` | apartado 6 |
 | Repositorio reproducible | README, Dockerfile, `configs/data.yaml`, ejemplo de entrada y salida | `README.md` |
 | Riesgo RIA | Riesgo mínimo | `docs/riesgo_ria.md` · apartado 10 |
 | Vídeo de demo con un acierto y un fallo | Vídeo | apartado 9 **[pendiente]** |
-| Presentación | 10 minutos más 5 de preguntas | **[pendiente]** |
+| Presentación | 10 minutos más 5 de preguntas | `presentacion/generar.js` (genera el pptx) · **[pendiente]** ensayo |

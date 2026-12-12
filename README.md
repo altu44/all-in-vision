@@ -93,6 +93,13 @@ Detalle completo en la [ficha del dataset](docs/ficha_dataset.md).
 
 Las variantes (rotación, luz, desenfoque...) se generan con `src/aumentar_test.py`. Las variantes de una foto nunca se reparten entre conjuntos. La métrica principal del test son las 84 fotos originales; las variantes miden la robustez.
 
+## Datos y pesos
+
+- **Dataset público:** [Playing Cards v3 (`original_raw-images`)](https://universe.roboflow.com/augmented-startups/playing-cards-ow27d/dataset/3), de Roboflow Universe. Se exporta en formato YOLO y va en `data/cartas/` (con su `data.yaml`).
+- **Fotos propias:** la exportación YOLO de nuestro proyecto de Roboflow (v3, sin *Resize*) va en `data/propias/roboflow/`. **No se publican** por privacidad (salen personas y habitaciones), así que `data/propias/` no está en el repositorio.
+- **Orden de pasos:** 1) descargar `data/cartas/` y `data/propias/roboflow/`; 2) `python src/aumentar_test.py --entrada data/propias/roboflow --sesiones s01,s02,s03 --min 14 --max 19` genera `data/propias/test_aumentado`, y con `--sesiones s04 --salida data/propias/val_propia` la val propia (ver la cabecera del script); 3) entrenar con `notebooks/02_entrenamiento.ipynb`; 4) evaluar con el mismo notebook.
+- **Pesos:** los `.pt` entrenados no van a git. Se reproducen ejecutando `notebooks/02_entrenamiento.ipynb`.
+
 ## Entrenamiento
 
 Notebook `notebooks/02_entrenamiento.ipynb`, modelo `yolo26n.pt` ajustado a las 52 cartas en CPU (unos 25 min por época), sin volteos (`fliplr=0`, `flipud=0`) porque una carta reflejada no existe. Los parámetros se cambian con variables de entorno: `EPOCAS`, `NOMBRE_RUN`, `ESCALA` e `IMGSZ_EVAL`.
@@ -145,6 +152,12 @@ aviso: 3D (0.65) descartada: se solapa con 2D (0.80)
 
 El modelo confunde el 3♦ con un 2♦ en las dos esquinas, y en una de ellas también ve el 3♦. Las dos clases compiten por la misma esquina, así que la regla R1 da el aviso y la app no da una recomendación equivocada. Los FPS están medidos en CPU con un entrenamiento en marcha.
 
+**Entrada y salida de ejemplo** (foto del dataset público, no nuestra): `examples/entrada/carta_publica.jpg` produce `examples/salida/carta_publica_resultado.jpg` (cajas) y `.txt` (texto de la app): jugador 6♦ 8♠ (14) contra un 5♣ del crupier → **plantarse**. Con una foto suelta se usa `--votos 1/1`, porque la votación por defecto (3 de 5) necesita varios fotogramas.
+
+```bash
+docker compose exec jupyter python /proyecto/src/predecir.py --fuente examples/entrada/carta_publica.jpg --juego blackjack --votos 1/1 --pesos models/runs/baseline/weights/best.pt --guardar examples/salida/carta_publica_resultado.jpg
+```
+
 ## Estructura
 
 ```
@@ -162,6 +175,9 @@ all-in-vision/
 ├── src/blackjack.py         ← Blackjack: estrategia básica y contador Hi-Lo
 ├── src/predecir.py          ← vídeo/foto/webcam → YOLO → reglas → recomendación (se ejecuta en el contenedor)
 ├── src/graficar_barrido.py  ← dibuja la curva "callar o equivocarse" (umbral de confianza) desde *_barrido.csv
+├── src/caso_de_uso.py       ← curva "callar o equivocarse" (barrido del umbral de confianza)
+├── src/exportar_mlflow.py   ← vuelca los runs de MLflow a reports/entrenamiento/mlflow_runs.csv
+├── examples/                ← entrada y salida de ejemplo (foto pública)
 ├── src/medir_formatos.py    ← mide FPS y tamaño de los pesos en PyTorch, ONNX y OpenVINO
 ├── tests/                   ← pruebas unitarias; ejecutar con `python -m unittest discover -s tests -v`
 ├── reports/

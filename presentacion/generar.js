@@ -7,9 +7,7 @@ const React = require("react");
 const ReactDOMServer = require("react-dom/server");
 const fa = require("react-icons/fa");
 const gi = require("react-icons/gi");
-const { applyTheme } = require(
-  "C:/Users/jaltu/.claude/skills/synced/9ed168fb-d861-4484-8f4f-4c2ff0b0cd8a_78523005-cbc5-4069-8773-14b01bc251dc/pptx/scripts/apply_theme.js"
-);
+const { applyTheme } = require("./apply_theme.js");
 
 // ───────────────────────── DATOS (null = pendiente) ─────────────────────────
 const RESULTADOS = {
@@ -352,7 +350,7 @@ const nueva = (master, seccion, notas) => {
   // ─── 10. Lógica del juego ───
   {
     const s = nueva("CONTENIDO", "Lógica, demo y riesgo",
-      "Dani: La lógica del juego es código aparte, sin IA. En póker calculamos la probabilidad de ganar por Monte Carlo: AK del mismo palo gana un 67 % contra una mano al azar, como esperábamos, y la recomendación compara con las pot odds. En blackjack usamos estrategia básica, contrastada celda a celda con BlackjackInfo, y la cuenta Hi-Lo. Además votamos entre fotogramas, que baja los avisos de 13 a 8, y tenemos 43 pruebas automáticas.");
+      "Dani: La lógica del juego es código aparte, sin IA. En póker calculamos la probabilidad de ganar por Monte Carlo: AK del mismo palo gana un 67 % contra una mano al azar, como esperábamos, y la recomendación compara con las pot odds. En blackjack usamos estrategia básica, contrastada celda a celda con BlackjackInfo, y la cuenta Hi-Lo. Además votamos entre fotogramas, que baja los avisos de 13 a 8, y tenemos 45 pruebas automáticas.");
     s.addText("La lógica del juego es código contrastado, no IA", { placeholder: "title" });
     // Póker
     tarjeta(s, 0.6, 1.8, 5.915, 3.0);
@@ -373,7 +371,7 @@ const nueva = (master, seccion, notas) => {
     // Franja de cifras
     const franja = [
       ["13 → 8", "avisos «vuelve a enfocar» con votación de 3 de 5 fotogramas", 0.6],
-      ["43", "pruebas automáticas (tests)", 6.815],
+      ["45", "pruebas automáticas (tests)", 6.815],
     ];
     franja.forEach(([n, t, x]) => {
       tarjeta(s, x, 5.15, 5.915, 1.45, CLARO);
