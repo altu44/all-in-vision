@@ -65,6 +65,12 @@ class TestPrepararMejora2(unittest.TestCase):
         self.assertIn("nc: 52", txt)
         self.assertEqual(pm.leer_nombres(r["yaml"])[0], "10C")
 
+    def test_names_sin_sangria(self):
+        """Formato real de Roboflow: lista sin sangría y otra clave detrás."""
+        f = self.t / "roboflow.yaml"
+        f.write_text("train: ../train/images\nnames:\n- 10C\n- AH\nnc: 2\nroboflow:\n  version: 4\n", encoding="utf-8")
+        self.assertEqual(pm.leer_nombres(f), {0: "10C", 1: "AH"})
+
     def test_sin_fotos_nuevas(self):
         hacer_export(self.export, ["AH"], {"s03_001.jpg": ""})
         with self.assertRaisesRegex(ValueError, "ninguna foto"):

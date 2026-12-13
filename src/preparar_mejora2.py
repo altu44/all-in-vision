@@ -31,7 +31,8 @@ def leer_nombres(ruta_yaml):
     Sin PyYAML a propósito: así corre igual en el PC y en Colab sin instalar nada.
     """
     texto = Path(ruta_yaml).read_text(encoding="utf-8")
-    m = re.search(r"^names:\s*(.*?)(?=^\S|\Z)", texto, re.S | re.M)
+    # El bloque acaba en la siguiente clave (nc:, train:...); Roboflow escribe la lista sin sangría ("- 10C")
+    m = re.search(r"^names:\s*(.*?)(?=^[A-Za-z_]\w*:|\Z)", texto, re.S | re.M)
     if not m:
         raise ValueError(f"{ruta_yaml}: no tiene `names`")
     bloque = m.group(1)
@@ -82,6 +83,8 @@ def preparar(export, cartas, clases, salida, repetir=5):
         raise ValueError("--repetir debe ser >= 1")
 
     nombres = leer_nombres(clases)                      # id -> nombre (orden definitivo)
+    if not leer_nombres(export / "data.yaml"):
+        raise ValueError(f"{export / 'data.yaml'}: no se ha podido leer ninguna clase en `names`")
     id_por_nombre = {v: k for k, v in nombres.items()}
     mapa = {}
     for i, nombre in leer_nombres(export / "data.yaml").items():
