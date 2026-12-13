@@ -24,6 +24,22 @@ class TestPredecir(unittest.TestCase):
         self.assertIn("fase: flop", t)
         self.assertIn("recomendación:", t)
 
+    def test_porque_poker_flop(self):
+        """Póker con apuesta: la explicación trae pot odds y outs."""
+        dets = [det("AH", 0.8, x=0.3), det("KH", 0.8, x=0.6),
+                det("2H", 0.2, x=0.2), det("7H", 0.2, x=0.4), det("9C", 0.2, x=0.6)]
+        d = predecir.analizar_datos(dets, "poker", simulaciones=200, semilla=1, bote=50, a_pagar=25)
+        t = "\n".join(d["porque"])
+        self.assertIn("Pot odds", t)
+        self.assertIn("Outs", t)
+        self.assertNotIn("Pot odds", "\n".join(d["lineas"]))  # el vídeo no cambia
+
+    def test_porque_blackjack(self):
+        """Blackjack: la explicación habla del riesgo de pasarse."""
+        d = predecir.analizar_datos([det("10H", 0.8, x=0.3), det("6C", 0.8, x=0.6), det("KD", 0.2)],
+                                    "blackjack", simulaciones=200, semilla=1)
+        self.assertIn("te pasas", "\n".join(d["porque"]))
+
     def test_blackjack(self):
         """Blackjack: 2 cartas abajo y 1 arriba dan una jugada."""
         t = self.texto([det("10H", 0.8, x=0.3), det("6C", 0.8, x=0.6), det("KD", 0.2)], "blackjack")

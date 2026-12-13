@@ -16,7 +16,7 @@ AYUDA = ("Abajo de la foto, las cartas del jugador; arriba, la mesa (póker) o e
          "La voz la genera tu navegador: no se envía nada a servicios externos.")
 
 
-def procesar(imagen_rgb, juego, rivales, modelo):
+def procesar(imagen_rgb, juego, rivales, modelo, bote=0, a_pagar=0):
     """Devuelve (imagen_rgb_anotada, markdown, frase). Sin gradio, para poder probarla."""
     if imagen_rgb is None:
         return None, "Sube o haz una foto de la mesa primero.", ""
@@ -24,12 +24,16 @@ def procesar(imagen_rgb, juego, rivales, modelo):
     resultado = modelo.predict(source=bgr, imgsz=960, device="cpu", verbose=False)[0]
     # Una foto suelta: sin votación, semilla fija y 2000 simulaciones
     datos = predecir.analizar_datos(cartas.desde_yolo(resultado), juego, max(1, min(5, int(rivales))), 2000,  # acotado: la API de Gradio acepta cualquier número
-                                    semilla=0, votacion=None)
+                                    semilla=0, votacion=None,
+                                    bote=max(0.0, float(bote or 0)), a_pagar=max(0.0, float(a_pagar or 0)))  # idem: nunca negativos
     anotada = np.ascontiguousarray(resultado.plot())
     objetivo = datos["prob"] if datos["prob"] is not None else datos["riesgo"]
     predecir.dibujar_marcador(anotada, datos, objetivo)
     lineas = [f"**{l}**" if l.startswith(("recomendación", "jugada")) else l for l in datos["lineas"]]
-    return anotada[:, :, ::-1], "\n".join(f"- {l}" for l in lineas), datos["frase"]
+    md = "\n".join(f"- {l}" for l in lineas)
+    if datos["porque"]:
+        md += "\n\n**¿Por qué?**\n" + "\n".join(f"- {l}" for l in datos["porque"])
+    return anotada[:, :, ::-1], md, datos["frase"]
 
 
 # Habla en el navegador (SpeechSynthesis): recibe [frase, casilla]
@@ -80,13 +84,16 @@ def construir(modelo):
                 juego = gr.Radio([("Póker", "poker"), ("Blackjack", "blackjack")],
                                  value="poker", label="Juego")
                 rivales = gr.Slider(1, 5, value=1, step=1, label="Rivales (solo póker)")
+                bote = gr.Number(value=0, minimum=0, label="Bote (solo póker)")
+                a_pagar = gr.Number(value=0, minimum=0, label="A pagar (solo póker)")
                 voz = gr.Checkbox(value=True, label="Leer en voz alta")
                 boton = gr.Button("Analizar", variant="primary")
             with gr.Column():
                 salida = gr.Image(label="Resultado", type="numpy")
                 texto = gr.Markdown()
         frase = gr.Textbox(visible=False)
-        boton.click(lambda i, j, r: procesar(i, j, r, modelo), [foto, juego, rivales],
+        boton.click(lambda i, j, r, b, a: procesar(i, j, r, modelo, b, a),
+                    [foto, juego, rivales, bote, a_pagar],
                     [salida, texto, frase]).then(None, [frase, voz], None, js=JS_VOZ)
     return demo, tema, _css()
 

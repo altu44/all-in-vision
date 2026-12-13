@@ -7,6 +7,7 @@ import argparse
 import os
 import time
 import unicodedata
+from collections import Counter
 from functools import lru_cache
 
 import blackjack
@@ -32,15 +33,19 @@ _IMPERATIVO = {"pedir": "Pide", "plantarse": "Plántate", "doblar": "Dobla", "se
                "subir": "Sube", "pasar": "Pasa", "igualar": "Iguala", "retirarse": "Retírate"}
 
 
-def analizar(detecciones, juego, rivales=1, simulaciones=2000, semilla=None, votacion=None):
+def analizar(detecciones, juego, rivales=1, simulaciones=2000, semilla=None, votacion=None,
+             bote=0, a_pagar=0):
     """Convierte las detecciones de UN fotograma en líneas de texto (sin YOLO)."""
-    return analizar_datos(detecciones, juego, rivales, simulaciones, semilla, votacion)["lineas"]
+    return analizar_datos(detecciones, juego, rivales, simulaciones, semilla, votacion,
+                          bote, a_pagar)["lineas"]
 
 
-def analizar_datos(detecciones, juego, rivales=1, simulaciones=2000, semilla=None, votacion=None):
+def analizar_datos(detecciones, juego, rivales=1, simulaciones=2000, semilla=None, votacion=None,
+                   bote=0, a_pagar=0):
     """Como analizar, pero devuelve un dict con lo necesario para el marcador y la voz.
 
-    {"lineas", "estado" (ok|aviso|esperando), "prob" (póker), "riesgo" (blackjack), "accion", "frase"}
+    {"lineas", "estado" (ok|aviso|esperando), "prob" (póker), "riesgo" (blackjack), "accion", "frase", "porque"}
+    ("porque": explicación en frases para la app; no entra en "lineas", así que el vídeo no cambia)
     Con `votacion` (cartas.Votacion) solo se usan las cartas y avisos estables entre fotogramas.
     """
     lista, avisos = cartas.limpiar(detecciones)
@@ -52,7 +57,7 @@ def analizar_datos(detecciones, juego, rivales=1, simulaciones=2000, semilla=Non
     lineas = [f"jugador: {_nombres(abajo)} | {resto}: {_nombres(arriba)}"]
     lineas += [f"aviso: {a}" for a in avisos]
     datos = {"lineas": lineas, "estado": "esperando", "prob": None, "riesgo": None,
-             "accion": None, "frase": "Esperando cartas."}
+             "accion": None, "frase": "Esperando cartas.", "porque": []}
 
     # Si hay avisos no nos fiamos de las cartas: no se calcula nada
     if avisos:
@@ -67,10 +72,29 @@ def analizar_datos(detecciones, juego, rivales=1, simulaciones=2000, semilla=Non
             lineas.append(f"mesa con {len(otras)} cartas: no es una fase válida")
             return datos
         prob = _probabilidad(tuple(mano), tuple(otras), rivales, simulaciones, semilla)
-        accion, motivo = poker.recomendar(prob, rivales)
+        accion, motivo = poker.recomendar(prob, rivales, bote, a_pagar)
         lineas += [f"fase: {poker.fase(otras)}", f"recomendación: {accion} ({motivo})"]
         frase = f"Tienes un {round(prob * 100)} por ciento de ganar. Recomendación: {_IMPERATIVO[accion].lower()}."
-        return {**datos, "estado": "ok", "prob": prob, "accion": accion, "frase": frase}
+        justo = 1 / (rivales + 1)
+        porque = [f"Ganas el {prob:.0%} de {simulaciones} partidas simuladas contra {rivales} rival(es) (Monte Carlo).",
+                  f"Con {rivales} rival(es) el reparto justo es {justo:.0%}; hay ventaja clara desde {poker.VENTAJA * justo:.0%}."]
+        if a_pagar > 0:
+            porque.append(f"Pot odds: pagas {a_pagar:g} para llevarte un bote de {bote + a_pagar:g}, "
+                          f"así que necesitas ganar al menos el {a_pagar / (bote + a_pagar):.0%}.")
+        else:
+            porque.append("Nadie ha apostado: pasar no cuesta nada.")
+        if len(otras) == 0:
+            porque.append("Outs: aún no hay mesa; se cuentan desde el flop.")
+        elif len(otras) == 5:
+            porque.append("Outs: en el river ya no quedan cartas por salir.")
+        elif o := poker.outs(mano, otras):
+            grupos = Counter(poker.NOMBRES[c] for c in o.values())
+            detalle = ", ".join(f"{n} para {nombre}" for nombre, n in grupos.items())
+            porque.append(f"Outs: {len(o)} cartas te mejoran ({detalle}); "
+                          f"ligas alguna hasta el river el {poker.prob_ligar(len(o), otras):.0%}.")
+        else:
+            porque.append("Outs: ninguna carta mejora tu jugada.")
+        return {**datos, "estado": "ok", "prob": prob, "accion": accion, "frase": frase, "porque": porque}
 
     # blackjack
     if len(mano) < 2:
@@ -89,8 +113,11 @@ def analizar_datos(detecciones, juego, rivales=1, simulaciones=2000, semilla=Non
         return {**datos, "estado": "ok", "riesgo": 1.0, "frase": f"Sumas {total}. Te has pasado."}
     lineas.append(f"jugada: {accion}")
     frase = f"Sumas {total} contra un {crupier}. {_IMPERATIVO[accion]}."
-    return {**datos, "estado": "ok", "riesgo": blackjack.prob_pasarse(mano), "accion": accion,
-            "frase": frase}
+    riesgo = blackjack.prob_pasarse(mano)
+    porque = [f"Si pides, te pasas con el {riesgo:.0%} de las cartas posibles.",
+              f"Estrategia básica: con {total}{' blanda' if blanda else ''} contra un {crupier} del crupier, "
+              f"la tabla dice {accion}."]
+    return {**datos, "estado": "ok", "riesgo": riesgo, "accion": accion, "frase": frase, "porque": porque}
 
 
 def _ascii(texto):

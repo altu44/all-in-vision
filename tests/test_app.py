@@ -50,6 +50,7 @@ class TestApp(unittest.TestCase):
         self.assertEqual(img[100, 100].tolist(), [0, 0, 255])  # BGR azul -> RGB: azul al final
         self.assertIn("**jugada: pedir**", md)
         self.assertIn("Pide", frase)
+        self.assertIn("¿Por qué?", md)
         self.assertEqual(modelo.ultimo["imgsz"], 960)
 
     def test_sin_imagen(self):

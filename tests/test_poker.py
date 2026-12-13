@@ -78,6 +78,28 @@ class TestPoker(unittest.TestCase):
         self.assertEqual(poker.recomendar(0.6, 1, bote=50, a_pagar=50)[0], "igualar")
         self.assertEqual(poker.recomendar(0.8, 1, bote=50, a_pagar=50)[0], "subir")
 
+    def test_outs_proyecto_de_color(self):
+        """Color a una carta + sobrecartas: 9 corazones y 3 A + 3 K dan 15 outs."""
+        self.assertEqual(len(poker.outs(["AH", "KH"], ["2H", "7H", "9C"])), 15)
+
+    def test_outs_excluye_mejora_de_la_mesa(self):
+        """Emparejar la mesa mejora a todos: 7 y 2 no cuentan, pero un As sí (pareja de ases)."""
+        o = poker.outs(["AH", "KD"], ["7C", "7D", "2S"])
+        self.assertNotIn("7H", o)
+        self.assertNotIn("7S", o)
+        self.assertNotIn("2C", o)
+        self.assertIn("AS", o)
+
+    def test_outs_solo_flop_y_turn(self):
+        """Sin mesa o con river no hay outs."""
+        self.assertEqual(poker.outs(["AH", "KH"], []), {})
+        self.assertEqual(poker.outs(["AH", "KH"], ["2H", "7H", "9C", "3D", "4S"]), {})
+
+    def test_prob_ligar(self):
+        """9 outs: ~35 % con dos cartas por salir y 9/46 con una."""
+        self.assertAlmostEqual(poker.prob_ligar(9, ["2H", "7H", "9C"]), 0.35, places=2)
+        self.assertEqual(poker.prob_ligar(9, ["2H", "7H", "9C", "3D"]), 9 / 46)
+
 
 if __name__ == "__main__":
     unittest.main()

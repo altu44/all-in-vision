@@ -1,4 +1,5 @@
 """Texas Hold'em con una baraja: evaluar manos, probabilidad de ganar y recomendación."""
+import math
 import random
 from itertools import combinations
 
@@ -8,6 +9,7 @@ NOMBRES = ["carta alta", "pareja", "doble pareja", "trío", "escalera",
            "color", "full", "póker", "escalera de color"]  # índice = categoría
 FASES = {0: "preflop", 3: "flop", 4: "turn", 5: "river"}
 BARAJA = [r + p for r in RANGOS for p in PALOS]
+VENTAJA = 1.5  # veces el reparto justo a partir de las cuales hay "ventaja clara"
 
 
 def _valor(clase):
@@ -93,13 +95,51 @@ def recomendar(prob, rivales, bote=0, a_pagar=0):
     justo = 1 / (rivales + 1)
     texto = f"probabilidad {prob:.0%}, reparto justo {justo:.0%}"
     if a_pagar == 0:
-        if prob >= 1.5 * justo:
+        if prob >= VENTAJA * justo:
             return "subir", f"{texto}: ventaja clara"
         return "pasar", f"{texto}: sin ventaja clara y no cuesta nada ver la siguiente carta"
     pot_odds = a_pagar / (bote + a_pagar)
     texto += f", pot odds {pot_odds:.0%}"
     if prob < pot_odds:
         return "retirarse", f"{texto}: la probabilidad no compensa lo que hay que pagar"
-    if prob >= 1.5 * justo:
+    if prob >= VENTAJA * justo:
         return "subir", f"{texto}: ventaja clara"
     return "igualar", f"{texto}: compensa pagar pero sin ventaja clara"
+
+
+def _categoria_mesa(cartas):
+    """Categoría de las cartas comunes solas (4 o 5): lo que la mesa da a todos."""
+    if len(cartas) == 5:
+        return _evaluar5(cartas)[0]
+    # Con 4 cartas no hay escalera ni color: basta con contar repeticiones
+    repes = [_valor(c) for c in cartas]
+    veces = sorted((repes.count(v) for v in set(repes)), reverse=True)
+    return {4: 7, 3: 3}.get(veces[0]) or (2 if veces[:2] == [2, 2] else 1 if veces[0] == 2 else 0)
+
+
+def outs(mano, mesa):
+    """Cartas que suben la categoría de TU mano en la siguiente carta (flop o turn).
+
+    Se excluyen las mejoras que la mesa da a todos por igual (p. ej. emparejar la mesa).
+    """
+    # shortcut: cuenta subir de categoría, no si eso te hace ganar; mejorar con Monte Carlo por carta si hiciera falta
+    if len(mesa) not in (3, 4):
+        return {}
+    vistas = list(mano) + list(mesa)
+    actual = evaluar(vistas)[0]
+    res = {}
+    for c in BARAJA:
+        if c in vistas:
+            continue
+        nueva = evaluar(vistas + [c])[0]
+        if nueva > max(actual, _categoria_mesa(list(mesa) + [c])):
+            res[c] = nueva
+    return res
+
+
+def prob_ligar(n_outs, mesa):
+    """Probabilidad exacta de sacar al menos un out hasta el river (flop: 2 cartas; turn: 1)."""
+    u = 52 - 2 - len(mesa)
+    if len(mesa) == 3:
+        return 1 - math.comb(u - n_outs, 2) / math.comb(u, 2)
+    return n_outs / u
