@@ -10,6 +10,7 @@ Reparto usado (cada sesión entera en un solo conjunto, sin fugas):
                          --salida data/cartas/valid_aumentado --min 1 --max 1
 Autocomprobación:
   ... python /proyecto/src/aumentar_test.py --autocomprobar
+Sin rotación ni perspectiva (mejora 5): añadir --sin-giros
 
 Decisiones:
 - Nunca se voltea en espejo: las cartas reflejadas no existen.
@@ -189,10 +190,11 @@ def aplicar_fotometrica(nombre, img, rng):
     raise ValueError(nombre)
 
 
-def generar_variante(img, cajas, rng):
-    """Combina 2-4 transformaciones al azar. Devuelve (imagen, cajas, texto)."""
+def generar_variante(img, cajas, rng, sin_giros=False):
+    """Combina 2-4 transformaciones al azar. Devuelve (imagen, cajas, texto).
+    sin_giros=True quita rotación y perspectiva (dejan las cajas más grandes que la carta)."""
     h, w = img.shape[:2]
-    todas = GEOMETRICAS + FOTOMETRICAS
+    todas = [g for g in GEOMETRICAS if not (sin_giros and g in ("rotación", "perspectiva"))] + FOTOMETRICAS
     elegidas = [todas[i] for i in rng.choice(len(todas), int(rng.integers(2, 5)), replace=False)]
     textos = []
     geo = [e for e in elegidas if e in GEOMETRICAS]
@@ -297,7 +299,7 @@ def main(args):
         objetivo, n = int(rng.integers(args.min, args.max + 1)), 0
         for _ in range(objetivo):
             for _intento in range(10):  # si se pierden todas las cajas, se regenera
-                v_img, v_cajas, texto = generar_variante(img, cajas, rng)
+                v_img, v_cajas, texto = generar_variante(img, cajas, rng, args.sin_giros)
                 if v_cajas:
                     break
             else:
@@ -369,6 +371,11 @@ def _autocomprobacion():
         v, c, _ = generar_variante(img, caja, rng)
         assert v.shape == img.shape
         assert all(0 <= x1 < x2 <= w and 0 <= y1 < y2 <= h for _, x1, y1, x2, y2 in c)
+    # con sin_giros nunca se elige rotación ni perspectiva (el texto de cada variante lo delata)
+    rng = np.random.default_rng(1)
+    for _ in range(300):
+        _, _, texto = generar_variante(img, caja, rng, sin_giros=True)
+        assert "rot=" not in texto and "persp=" not in texto, texto
     print("Autocomprobación OK")
 
 
@@ -384,6 +391,8 @@ def parsear():
                     help="reduce las imágenes cuyo lado mayor supere este valor (0 = no reducir)")
     ap.add_argument("--sesiones", help="sesiones a usar, separadas por comas (p. ej. s01,s02,s03); def.: todas")
     ap.add_argument("--semilla", type=int, default=42)
+    ap.add_argument("--sin-giros", action="store_true",
+                    help="sin rotación ni perspectiva (solo escala, traslación y fotométricas)")
     ap.add_argument("--sobrescribir", action="store_true")
     ap.add_argument("--autocomprobar", action="store_true")
     return ap.parse_args()
