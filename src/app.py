@@ -168,15 +168,55 @@ def construir(modelo):
     return demo, tema, _css()
 
 
+def crear_certificado(carpeta, ips=()):
+    """Genera (en cada arranque) clave RSA y certificado autofirmado de 30 días; devuelve (cert, clave).
+    El SAN lleva 127.0.0.1, localhost y las IPs dadas. La carpeta debe estar FUERA del repo."""
+    import datetime
+    import ipaddress
+    import os
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from cryptography.x509.oid import NameOID
+
+    carpeta = Path(carpeta)
+    carpeta.mkdir(parents=True, exist_ok=True)
+    clave = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    nombre = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "All-In Vision")])
+    san = [x509.DNSName("localhost")] + [x509.IPAddress(ipaddress.ip_address(i)) for i in dict.fromkeys(["127.0.0.1", *ips])]
+    ahora = datetime.datetime.now(datetime.timezone.utc)
+    cert = (x509.CertificateBuilder().subject_name(nombre).issuer_name(nombre).public_key(clave.public_key())
+            .serial_number(x509.random_serial_number()).not_valid_before(ahora - datetime.timedelta(minutes=5))
+            .not_valid_after(ahora + datetime.timedelta(days=30))
+            .add_extension(x509.SubjectAlternativeName(san), critical=False)
+            .sign(clave, hashes.SHA256()))
+    f_cert, f_clave = carpeta / "cert.pem", carpeta / "clave.pem"
+    f_cert.write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+    # la clave se crea ya con permisos 600 (sin ventana en la que otros usuarios puedan leerla)
+    fd = os.open(f_clave, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "wb") as f:
+        f.write(clave.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.TraditionalOpenSSL,
+                                    serialization.NoEncryption()))
+    os.chmod(f_clave, 0o600)  # por si el archivo ya existía con otros permisos
+    return str(f_cert), str(f_clave)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--pesos", default=PESOS)
     ap.add_argument("--puerto", type=int, default=7860)
+    ap.add_argument("--https", action="store_true", help="sirve por HTTPS con certificado autofirmado (la cámara del móvil lo exige)")
+    ap.add_argument("--ips", default="", help="IPs del PC para el certificado, separadas por comas")
     args = ap.parse_args()
     from ultralytics import YOLO  # el modelo se carga una sola vez, al arrancar
+    ssl = {}
+    if args.https:
+        cert, clave = crear_certificado("/tmp/allinvision_tls", [i.strip() for i in args.ips.split(",") if i.strip()])
+        # ssl_verify=False: Gradio se autocomprueba por HTTPS en local y no se fía de un certificado autofirmado
+        ssl = dict(ssl_certfile=cert, ssl_keyfile=clave, ssl_verify=False)
     # 0.0.0.0 hace falta dentro del contenedor; quién entra lo decide el puerto publicado en compose
     demo, tema, css = construir(YOLO(args.pesos))
-    demo.launch(server_name="0.0.0.0", server_port=args.puerto, theme=tema, css=css, footer_links=[],
+    demo.launch(server_name="0.0.0.0", server_port=args.puerto, theme=tema, css=css, footer_links=[], **ssl,
                 max_file_size="10mb",  # una foto de móvil ocupa menos; evita que una subida enorme tumbe la demo
                 pwa=True, favicon_path=str(ESTATICO / "icono.png"), head=CABECERA_MOVIL)  # instalable en el móvil
 

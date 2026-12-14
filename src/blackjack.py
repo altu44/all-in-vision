@@ -19,6 +19,11 @@ def valor(mano):
     return total, False
 
 
+def es_blackjack(mano):
+    """Blackjack natural: exactamente 2 cartas que suman 21 (As + 10/J/Q/K)."""
+    return len(mano) == 2 and valor(mano)[0] == 21
+
+
 def prob_pasarse(mano):
     """Probabilidad de pasarse de 21 si se pide una carta más."""
     # shortcut: baraja infinita (cada rango 1/13); con 6 barajas el error es pequeño,

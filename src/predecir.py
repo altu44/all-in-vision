@@ -67,6 +67,7 @@ def _blackjack_varias_manos(datos, manos, crupier, doblado):
             lineas.append(f"mano {i}: {nombres} → {total}, has doblado: espera al crupier")
             frases.append(f"Mano {i}: {total}, has doblado.")
         else:
+            # Regla estándar: A + 10 tras separar cuenta como 21 normal, no como blackjack (no se usa es_blackjack)
             a = blackjack.estrategia(m, crupier)
             lineas.append(f"mano {i}: {nombres} → {total}{dura}, {a}")
             frases.append(f"Mano {i}: {total}, {_IMPERATIVO[a].lower()}.")
@@ -163,6 +164,15 @@ def analizar_datos(detecciones, juego, rivales=1, simulaciones=2000, semilla=Non
         lineas.append("has doblado: espera al crupier")
         return {**datos, "estado": "ok", "frase": f"Sumas {total}. Has doblado: espera al crupier.",
                 "porque": ["Al doblar recibes una sola carta y no puedes pedir más."]}
+    if blackjack.es_blackjack(mano):
+        # Sin acción ni riesgo (como al doblar): no hay nada que decidir y el marcador muestra la frase.
+        # La línea empieza por "jugada" para que app.py la ponga en negrita
+        lineas.append("jugada: ¡blackjack! (paga 3 a 2)")
+        porque = ["As (11) + carta de 10 con solo dos cartas suman 21 natural."]
+        if crupier >= 10:  # el crupier enseña As o carta de 10
+            porque.append("El crupier también podría tener blackjack (empate).")
+        return {**datos, "estado": "ok", "porque": porque,
+                "frase": "¡Blackjack! Ganas 3 a 2, salvo que el crupier también tenga blackjack."}
     accion = blackjack.estrategia(mano, crupier)
     lineas.append(f"jugada: {accion}")
     frase = f"Sumas {total} contra un {crupier}. {_IMPERATIVO[accion]}."

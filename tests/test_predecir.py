@@ -44,6 +44,24 @@ class TestPredecir(unittest.TestCase):
         self.assertIn("mano 1: 5H 6C KD → 21, has doblado", t)
         self.assertIn("mano 2: 2D 9H → 11, doblar", t)
 
+    def test_blackjack_natural(self):
+        """AD + KC contra 6C: blackjack, sin acción ni riesgo; contra un 10 avisa del posible empate."""
+        d = predecir.analizar_datos([det("AD", 0.8, x=0.4), det("KC", 0.8, x=0.6), det("6C", 0.2)], "blackjack")
+        self.assertIn("jugada: ¡blackjack! (paga 3 a 2)", d["lineas"])
+        self.assertIn("¡Blackjack! Ganas 3 a 2", d["frase"])
+        self.assertEqual((d["estado"], d["accion"], d["riesgo"]), ("ok", None, None))
+        self.assertNotIn("empate", "\n".join(d["porque"]))
+        d = predecir.analizar_datos([det("AD", 0.8, x=0.4), det("KC", 0.8, x=0.6), det("QH", 0.2)], "blackjack")
+        self.assertIn("empate", "\n".join(d["porque"]))
+
+    def test_blackjack_separado_no_es_natural(self):
+        """A + K en una mano tras separar cuenta como 21, no como blackjack."""
+        dets = [det("AD", 0.8, x=0.15), det("KC", 0.8, x=0.25), det("QS", 0.8, x=0.65),
+                det("5C", 0.8, x=0.75), det("6C", 0.2)]
+        t = "\n".join(predecir.analizar_datos(dets, "blackjack")["lineas"])
+        self.assertIn("mano 1: AD KC → 21", t)
+        self.assertNotIn("blackjack", t.lower())
+
     def test_agrupar_manos_umbral(self):
         c = lambda x: {"clase": "2C", "centro": (x, 0.8)}
         self.assertEqual([len(m) for m in cartas.agrupar_manos([c(.1), c(.2), c(.6), c(.7)])], [2, 2])

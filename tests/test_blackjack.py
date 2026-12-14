@@ -50,6 +50,13 @@ class TestBlackjack(unittest.TestCase):
         self.assertEqual(c.corriente, 0)
 
 
+class TestEsBlackjack(unittest.TestCase):
+    def test_valores(self):
+        self.assertTrue(bj.es_blackjack(["AD", "KC"]))
+        self.assertFalse(bj.es_blackjack(["AD", "5C", "5H"]))  # 21 con 3 cartas
+        self.assertFalse(bj.es_blackjack(["10H", "JC"]))       # 20
+
+
 class TestProbPasarse(unittest.TestCase):
     def test_valores(self):
         self.assertEqual(bj.prob_pasarse(["10H", "2C"]), 4 / 13)   # duro 12: 10, J, Q, K

@@ -101,6 +101,20 @@ class TestApp(unittest.TestCase):
         self.assertIn("Sube", md)
         self.assertEqual(frase, "")
 
+    def test_certificado_con_ips(self):
+        import os
+        import tempfile
+        from cryptography import x509
+        with tempfile.TemporaryDirectory() as d:
+            cert, clave = app.crear_certificado(d, ["10.1.2.3"])
+            c = x509.load_pem_x509_certificate(Path(cert).read_bytes())
+            san = c.extensions.get_extension_for_class(x509.SubjectAlternativeName).value
+            ips = [str(i) for i in san.get_values_for_type(x509.IPAddress)]
+            self.assertEqual(ips, ["127.0.0.1", "10.1.2.3"])
+            self.assertEqual(san.get_values_for_type(x509.DNSName), ["localhost"])
+            if os.name == "posix":
+                self.assertEqual(os.stat(clave).st_mode & 0o777, 0o600)
+
 
 if __name__ == "__main__":
     unittest.main()
