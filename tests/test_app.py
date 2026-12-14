@@ -53,6 +53,12 @@ class TestApp(unittest.TestCase):
         self.assertIn("¿Por qué?", md)
         self.assertEqual(modelo.ultimo["imgsz"], 960)
 
+    def test_procesar_blackjack_doblado(self):
+        """Con "He doblado" no hay jugada recomendada y se avisa de esperar al crupier."""
+        _, md, frase = app.procesar(np.zeros((480, 640, 3), np.uint8), "blackjack", 1, ModeloFalso(), doblado=True)
+        self.assertNotIn("jugada:", md)
+        self.assertIn("espera al crupier", frase)
+
     def test_procesar_poker_tabla_de_jugadas(self):
         """Póker en el flop: el markdown trae la tabla de probabilidades de jugadas."""
         class Flop(ResultadoFalso):

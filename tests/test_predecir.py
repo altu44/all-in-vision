@@ -16,6 +16,41 @@ class TestPredecir(unittest.TestCase):
     def texto(self, dets, juego, **kw):
         return "\n".join(predecir.analizar(dets, juego, simulaciones=200, semilla=1, **kw))
 
+    def test_blackjack_dos_manos_separadas(self):
+        """Captura real: QC+9C a la izquierda y QS+5C a la derecha, crupier 6C: dos manos por separado."""
+        dets = [det("QC", 0.8, x=0.15), det("9C", 0.8, x=0.25), det("QS", 0.8, x=0.65),
+                det("5C", 0.8, x=0.75), det("6C", 0.2)]
+        d = predecir.analizar_datos(dets, "blackjack")
+        self.assertIn("mano 1: QC 9C → 19, plantarse", d["lineas"])
+        self.assertIn("mano 2: QS 5C → 15, plantarse", d["lineas"])  # 15 dura contra 6: plantarse
+        self.assertEqual((d["estado"], d["accion"]), ("ok", "plantarse"))
+        self.assertEqual(len(d["porque"]), 2)
+
+    def test_blackjack_una_mano_sin_cambios(self):
+        """Una sola mano (aunque abierta, con un hueco > 0,25 y 1 carta por grupo): salida de siempre."""
+        d = predecir.analizar_datos([det("10H", 0.8, x=0.3), det("6C", 0.8, x=0.7), det("KD", 0.2)], "blackjack")
+        self.assertEqual(d["lineas"][1:], ["jugador suma 16, crupier 10", "jugada: pedir"])
+
+    def test_blackjack_doblado(self):
+        """Doblado: sin acción ni riesgo; con 3 cartas en varias manos solo esa queda sin recomendación."""
+        una = [det("5H", 0.8, x=0.4), det("6C", 0.8, x=0.5), det("KD", 0.8, x=0.6), det("6S", 0.2)]
+        d = predecir.analizar_datos(una, "blackjack", doblado=True)
+        self.assertEqual((d["estado"], d["accion"], d["riesgo"]), ("ok", None, None))
+        self.assertIn("has doblado: espera al crupier", d["lineas"])
+        dos = una[:3] + [det("2D", 0.8, x=0.9), det("9H", 0.8, x=0.95), det("6S", 0.2)]
+        dos[0], dos[1], dos[2] = det("5H", 0.8, x=0.05), det("6C", 0.8, x=0.1), det("KD", 0.8, x=0.15)
+        d = predecir.analizar_datos(dos, "blackjack", doblado=True)
+        t = "\n".join(d["lineas"])
+        self.assertIn("mano 1: 5H 6C KD → 21, has doblado", t)
+        self.assertIn("mano 2: 2D 9H → 11, doblar", t)
+
+    def test_agrupar_manos_umbral(self):
+        c = lambda x: {"clase": "2C", "centro": (x, 0.8)}
+        self.assertEqual([len(m) for m in cartas.agrupar_manos([c(.1), c(.2), c(.6), c(.7)])], [2, 2])
+        self.assertEqual(len(cartas.agrupar_manos([c(.1), c(.2), c(.6), c(.7)], hueco=0.5)), 1)
+        self.assertEqual(len(cartas.agrupar_manos([c(.1), c(.6), c(.7)])), 1)  # grupo de 1: no se separa
+        self.assertEqual(cartas.agrupar_manos([]), [])
+
     def test_poker_flop(self):
         """Póker: 2 cartas abajo y 3 arriba dan fase flop y una recomendación."""
         dets = [det("AH", 0.8, x=0.3), det("AS", 0.8, x=0.6),

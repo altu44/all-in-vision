@@ -11,19 +11,20 @@ import numpy as np
 import cartas
 import predecir
 
-PESOS = "/proyecto/models/runs/mejora2_fotos_reales/weights/best.pt"
+PESOS = "/proyecto/models/runs/mejora3_960/weights/best.pt"
 AYUDA = ("Abajo de la foto, las cartas del jugador; arriba, la mesa (póker) o el crupier (blackjack). "
          "La voz la genera tu navegador: no se envía nada a servicios externos.")
 
 
-def _analizar(imagen_rgb, juego, rivales, modelo, bote, a_pagar, votacion=None, valor_previo=None):
+def _analizar(imagen_rgb, juego, rivales, modelo, bote, a_pagar, votacion=None, valor_previo=None, doblado=False):
     """Parte común de Foto y Tiempo real. Devuelve (imagen_rgb_anotada, markdown, datos, valor_mostrado)."""
     bgr = np.ascontiguousarray(imagen_rgb[:, :, ::-1])  # Gradio da RGB; YOLO y cv2 usan BGR
     resultado = modelo.predict(source=bgr, imgsz=960, device="cpu", verbose=False)[0]
     # Semilla fija y 2000 simulaciones; con votación (tiempo real) solo cuentan las cartas estables
     datos = predecir.analizar_datos(cartas.desde_yolo(resultado), juego, max(1, min(5, int(rivales))), 2000,  # acotado: la API de Gradio acepta cualquier número
                                     semilla=0, votacion=votacion,
-                                    bote=max(0.0, float(bote or 0)), a_pagar=max(0.0, float(a_pagar or 0)))  # idem: nunca negativos
+                                    bote=max(0.0, float(bote or 0)), a_pagar=max(0.0, float(a_pagar or 0)),  # idem: nunca negativos
+                                    doblado=bool(doblado))
     anotada = np.ascontiguousarray(resultado.plot())
     objetivo = datos["prob"] if datos["prob"] is not None else datos["riesgo"]
     # Barra suave como en el vídeo (sube un 25 % hacia el valor real); sin estado previo, salta directa
@@ -42,15 +43,15 @@ def _analizar(imagen_rgb, juego, rivales, modelo, bote, a_pagar, votacion=None, 
     return anotada[:, :, ::-1], md, datos, valor
 
 
-def procesar(imagen_rgb, juego, rivales, modelo, bote=0, a_pagar=0):
+def procesar(imagen_rgb, juego, rivales, modelo, bote=0, a_pagar=0, doblado=False):
     """Devuelve (imagen_rgb_anotada, markdown, frase). Sin gradio, para poder probarla."""
     if imagen_rgb is None:
         return None, "Sube o haz una foto de la mesa primero.", ""
-    img, md, datos, _ = _analizar(imagen_rgb, juego, rivales, modelo, bote, a_pagar)
+    img, md, datos, _ = _analizar(imagen_rgb, juego, rivales, modelo, bote, a_pagar, doblado=doblado)
     return img, md, datos["frase"]
 
 
-def transmitir(imagen_rgb, juego, rivales, modelo, bote, a_pagar, estado):
+def transmitir(imagen_rgb, juego, rivales, modelo, bote, a_pagar, estado, doblado=False):
     """Un fotograma de la cámara en directo. Devuelve (imagen, markdown, estado).
 
     El estado (por usuario) guarda la votación 3 de 5 y el valor de la barra; el Monte Carlo
@@ -61,7 +62,7 @@ def transmitir(imagen_rgb, juego, rivales, modelo, bote, a_pagar, estado):
     if estado is None:
         estado = {"votacion": cartas.Votacion(5, 3), "valor": None}
     img, md, datos, estado["valor"] = _analizar(imagen_rgb, juego, rivales, modelo, bote, a_pagar,
-                                                estado["votacion"], estado["valor"])
+                                                estado["votacion"], estado["valor"], doblado)
     return img, md, estado
 
 
@@ -132,14 +133,15 @@ def construir(modelo):
                     rivales = gr.Slider(1, 5, value=1, step=1, label="Rivales (solo póker)")
                     bote = gr.Number(value=0, minimum=0, label="Bote (solo póker)")
                     a_pagar = gr.Number(value=0, minimum=0, label="A pagar (solo póker)")
+                    doblado = gr.Checkbox(value=False, label="He doblado (solo blackjack)")
                     voz = gr.Checkbox(value=True, label="Leer en voz alta")
                     boton = gr.Button("Analizar", variant="primary")
                 with gr.Column():
                     salida = gr.Image(label="Resultado", type="numpy")
                     texto = gr.Markdown(elem_id="explicacion")
             frase = gr.Textbox(visible=False)
-            boton.click(lambda i, j, r, b, a: procesar(i, j, r, modelo, b, a),
-                        [foto, juego, rivales, bote, a_pagar],
+            boton.click(lambda i, j, r, b, a, d: procesar(i, j, r, modelo, b, a, d),
+                        [foto, juego, rivales, bote, a_pagar, doblado],
                         [salida, texto, frase]).then(None, [frase, voz], None, js=JS_VOZ)
           with gr.Tab("Tiempo real"):
             # La cámara del navegador manda ~3 fotogramas/s; sin voz (se repetiría en cada fotograma)
@@ -153,13 +155,14 @@ def construir(modelo):
                     rivales_t = gr.Slider(1, 5, value=1, step=1, label="Rivales (solo póker)")
                     bote_t = gr.Number(value=0, minimum=0, label="Bote (solo póker)")
                     a_pagar_t = gr.Number(value=0, minimum=0, label="A pagar (solo póker)")
+                    doblado_t = gr.Checkbox(value=False, label="He doblado (solo blackjack)")
                     reiniciar_t = gr.Button("Reiniciar (nueva mano)")
                 with gr.Column():
                     salida_t = gr.Image(label="Resultado", type="numpy")
                     texto_t = gr.Markdown(elem_id="explicacion")
             estado = gr.State(None)  # votación y barra de ESTE usuario
-            cam.stream(lambda i, j, r, b, a, s: transmitir(i, j, r, modelo, b, a, s),
-                       [cam, juego_t, rivales_t, bote_t, a_pagar_t, estado], [salida_t, texto_t, estado],
+            cam.stream(lambda i, j, r, b, a, s, d: transmitir(i, j, r, modelo, b, a, s, d),
+                       [cam, juego_t, rivales_t, bote_t, a_pagar_t, estado, doblado_t], [salida_t, texto_t, estado],
                        stream_every=0.33, time_limit=120, concurrency_limit=1, show_progress="hidden")
             reiniciar_t.click(reiniciar, None, [salida_t, texto_t, estado])
     return demo, tema, _css()

@@ -46,13 +46,47 @@ def analizar(detecciones, juego, rivales=1, simulaciones=2000, semilla=None, vot
                           bote, a_pagar)["lineas"]
 
 
+def _blackjack_varias_manos(datos, manos, crupier, doblado):
+    """Blackjack con el jugador separado en varias manos: cada una se evalúa por separado.
+
+    El marcador (acción y riesgo) es el de la primera mano en juego, es decir, ni pasada ni doblada.
+    """
+    lineas, frases, porque = datos["lineas"], [], []
+    lineas.append(f"crupier {crupier}")
+    if doblado:
+        # shortcut: no se sabe qué mano se dobló; se aplica a todas las de 3 cartas o más. Mejorar con una casilla por mano
+        lineas.append("doblado: se aplica a las manos de 3 cartas o más")
+    accion = riesgo = None
+    for i, m in enumerate(manos, 1):
+        total, blanda = blackjack.valor(m)
+        nombres, dura = " ".join(m), " blanda" if blanda else ""
+        if total > 21:
+            lineas.append(f"mano {i}: {nombres} → {total}, pasada")
+            frases.append(f"Mano {i}: {total}, pasada.")
+        elif doblado and len(m) >= 3:
+            lineas.append(f"mano {i}: {nombres} → {total}, has doblado: espera al crupier")
+            frases.append(f"Mano {i}: {total}, has doblado.")
+        else:
+            a = blackjack.estrategia(m, crupier)
+            lineas.append(f"mano {i}: {nombres} → {total}{dura}, {a}")
+            frases.append(f"Mano {i}: {total}, {_IMPERATIVO[a].lower()}.")
+            r = blackjack.prob_pasarse(m)
+            porque.append(f"Mano {i}: con {total}{dura} contra un {crupier} la tabla dice {a}; "
+                          f"si pides, te pasas con el {r:.0%} de las cartas.")
+            if accion is None:
+                accion, riesgo = a, r
+    return {**datos, "estado": "ok", "riesgo": riesgo, "accion": accion,
+            "frase": f"Tienes {len(manos)} manos contra un {crupier}. " + " ".join(frases), "porque": porque}
+
+
 def analizar_datos(detecciones, juego, rivales=1, simulaciones=2000, semilla=None, votacion=None,
-                   bote=0, a_pagar=0):
+                   bote=0, a_pagar=0, doblado=False):
     """Como analizar, pero devuelve un dict con lo necesario para el marcador y la voz.
 
     {"lineas", "estado" (ok|aviso|esperando), "prob" (póker), "riesgo" (blackjack), "accion", "frase", "porque", "jugadas"}
     ("porque": explicación en frases para la app; no entra en "lineas", así que el vídeo no cambia)
     ("jugadas": [(nombre, probabilidad)] de la mano final al river en póker, de mayor a menor categoría; solo > 0)
+    `doblado` (solo blackjack): el jugador ya dobló, no se recomienda acción.
     Con `votacion` (cartas.Votacion) solo se usan las cartas y avisos estables entre fotogramas.
     """
     lista, avisos = cartas.limpiar(detecciones)
@@ -115,14 +149,21 @@ def analizar_datos(detecciones, juego, rivales=1, simulaciones=2000, semilla=Non
     if len(otras) != 1:
         lineas.append(f"esperando 1 carta del crupier (hay {len(otras)})")
         return datos
-    total, blanda = blackjack.valor(mano)
     crupier = blackjack.valor(otras)[0]  # As = 11, figuras = 10
+    manos = cartas.agrupar_manos(abajo)
+    if len(manos) > 1:
+        return _blackjack_varias_manos(datos, [[c["clase"] for c in m] for m in manos], crupier, doblado)
+    total, blanda = blackjack.valor(mano)
     lineas.append(f"jugador suma {total}{' (blanda)' if blanda else ''}, crupier {crupier}")
-    try:
-        accion = blackjack.estrategia(mano, crupier)
-    except ValueError:
+    if total > 21:
         lineas.append("mano pasada de 21")
         return {**datos, "estado": "ok", "riesgo": 1.0, "frase": f"Sumas {total}. Te has pasado."}
+    if doblado:
+        # Tras doblar solo llega una carta y se espera al crupier: ni acción ni riesgo (el marcador muestra la frase)
+        lineas.append("has doblado: espera al crupier")
+        return {**datos, "estado": "ok", "frase": f"Sumas {total}. Has doblado: espera al crupier.",
+                "porque": ["Al doblar recibes una sola carta y no puedes pedir más."]}
+    accion = blackjack.estrategia(mano, crupier)
     lineas.append(f"jugada: {accion}")
     frase = f"Sumas {total} contra un {crupier}. {_IMPERATIVO[accion]}."
     riesgo = blackjack.prob_pasarse(mano)
@@ -210,7 +251,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--fuente", required=True, help="vídeo, foto o número de webcam (0)")
     ap.add_argument("--juego", required=True, choices=["poker", "blackjack"])
-    ap.add_argument("--pesos", default="/proyecto/models/runs/mejora2_fotos_reales/weights/best.pt")
+    ap.add_argument("--pesos", default="/proyecto/models/runs/mejora3_960/weights/best.pt")
     ap.add_argument("--imgsz", type=int, default=960)
     ap.add_argument("--rivales", type=int, default=1)
     ap.add_argument("--max-fotogramas", type=int, default=None)

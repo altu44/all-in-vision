@@ -171,6 +171,31 @@ def separar_por_zona(cartas, corte_y=0.5):
     return abajo, arriba
 
 
+# Hueco máximo (fracción del ancho de la imagen) entre centros consecutivos de una misma mano.
+# Las cartas de una mano van solapadas o pegadas (centros a ~0,05-0,15 del ancho); dos montones
+# separados por el jugador dejan un hueco claramente mayor. 0,25 deja margen a una mano abierta en abanico.
+HUECO_MANOS = 0.25
+
+
+def agrupar_manos(cartas, hueco=HUECO_MANOS):
+    """Agrupa las cartas del jugador en manos por posición horizontal (lista de listas, de izquierda a derecha).
+
+    Ordena por x del centro y abre una mano nueva cuando el hueco con la carta anterior supera `hueco`.
+    shortcut: si algún grupo se queda con 1 sola carta (p. ej. YOLO no vio la pareja de un montón)
+    no se separa nada y todo es una mano; mejor eso que inventar una mano de 1 carta. Afinar si hace falta.
+    """
+    orden = sorted(cartas, key=lambda c: c["centro"][0])
+    manos = []
+    for c in orden:
+        if manos and c["centro"][0] - manos[-1][-1]["centro"][0] <= hueco:
+            manos[-1].append(c)
+        else:
+            manos.append([c])
+    if len(manos) > 1 and any(len(m) < 2 for m in manos):
+        return [orden]
+    return manos if manos else []
+
+
 def quitar_ya_vistas(cartas, vistas):
     """Con una sola baraja una clase ya vista no puede salir otra vez: se quita y se avisa."""
     nuevas, avisos = [], []
