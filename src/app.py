@@ -21,8 +21,8 @@ AYUDA = ("Abajo de la foto, las cartas del jugador; arriba, la mesa (póker) o e
 def _analizar(imagen_rgb, juego, rivales, modelo, bote, a_pagar, votacion=None, valor_previo=None, doblado=False):
     """Parte común de Foto y Tiempo real. Devuelve (imagen_rgb_anotada, markdown, datos, valor_mostrado)."""
     # La imagen llega de la red: se rechazan formas raras y tamaños enormes antes de copiarla y dibujarla
-    if imagen_rgb.ndim != 3 or imagen_rgb.shape[2] != 3 or max(imagen_rgb.shape[:2]) > 4000:
-        raise ValueError("Imagen no válida o demasiado grande (máx. 4000 px por lado)")
+    if imagen_rgb.ndim != 3 or imagen_rgb.shape[2] != 3 or max(imagen_rgb.shape[:2]) > 10000:  # 10000: caben las fotos de móvil (4032 px en 12 MP, ~8160 en 50 MP)
+        raise ValueError("Imagen no válida o demasiado grande (máx. 10000 px por lado)")
     bote, a_pagar = (min(max(0.0, v), 1e9) if math.isfinite(v) else 0.0 for v in (float(bote or 0), float(a_pagar or 0)))  # nunca negativos, inf ni nan
     bgr = np.ascontiguousarray(imagen_rgb[:, :, ::-1])  # Gradio da RGB; YOLO y cv2 usan BGR
     resultado = modelo.predict(source=bgr, imgsz=960, device="cpu", verbose=False)[0]
@@ -219,7 +219,9 @@ def _css():
     .image-container .wrap,.image-container .wrap *,.upload-container .wrap,.upload-container .wrap *{color:#D4DED6 !important}
 
     /* --- 1. Barra superior fija a todo el ancho; las pestañas se colocan encima, centradas --- */
-    #barra-sup{position:sticky;top:0;z-index:40;width:100vw;margin-left:calc(50% - 50vw);padding:0 !important;
+    /* fixed y no sticky: Gradio la mete en un bloque de su misma altura y sticky se iba con el scroll, dejando las pestañas sueltas */
+    .gradio-container{padding-top:64px !important}  /* hueco de la barra; en body no vale: Gradio lo pisa */
+    #barra-sup{position:fixed;top:0;left:0;z-index:40;width:100vw;margin:0 !important;padding:0 !important;
       background:rgba(34,60,49,.85) !important;backdrop-filter:blur(8px);border-bottom:1px solid rgba(212,222,214,.18) !important;border-radius:0 !important}
     .barra-sup{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px;padding:0 28px}
     .marca{display:flex;align-items:center;gap:12px}
@@ -352,9 +354,10 @@ def _css():
       .gradio-container{padding-left:12px !important;padding-right:12px !important;min-width:0 !important}
       .gradio-container .row,.gradio-container .column{min-width:0 !important;max-width:100% !important}
       .barra-sup{padding:0 14px;height:56px}
+      .gradio-container{padding-top:92px !important}  /* barra + cápsula de pestañas */
       .marca small{display:none}
       /* Pestañas debajo del marcador, fijas bajo la barra, centradas */
-      .tab-wrapper{position:sticky !important;top:62px;left:auto;transform:none;margin:8px auto;width:fit-content !important}
+      .tab-wrapper{top:62px;margin:0;width:fit-content !important;background:rgba(16,73,90,.95) !important}  /* sigue fixed y centrada; opaca para leerse sobre el contenido */
       .hero{flex-direction:column;padding:28px 0 12px;gap:8px}
       .hero-arte{display:none}
       h1.titular{font-size:clamp(2.2rem,11vw,3rem)}

@@ -116,9 +116,10 @@ class TestApp(unittest.TestCase):
         self.assertEqual(frase, "")
 
     def test_rechaza_imagen_enorme_o_sin_color(self):
-        # La imagen llega de la red: más de 4000 px por lado o sin 3 canales se rechaza antes de procesarla
+        # La imagen llega de la red: más de 10000 px por lado o sin 3 canales se rechaza antes de procesarla
         with self.assertRaises(ValueError):
-            app.procesar(np.zeros((4001, 10, 3), np.uint8), "poker", 1, ModeloFalso())
+            app.procesar(np.zeros((10001, 10, 3), np.uint8), "poker", 1, ModeloFalso())
+        app.procesar(np.zeros((4032, 10, 3), np.uint8), "poker", 1, ModeloFalso())  # foto de móvil de 12 MP: se acepta
         with self.assertRaises(ValueError):
             app.procesar(np.zeros((100, 100), np.uint8), "poker", 1, ModeloFalso())
 
