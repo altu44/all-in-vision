@@ -205,7 +205,7 @@ def _css():
     return caras + """
     /* --- Base: degradado vertical verde, texto salvia --- */
     html{background:linear-gradient(180deg,#275A43 0%,#204232 50%,#223C31 100%) no-repeat #204232 !important;min-height:100%}  /* en html: cubre todo el ancho */
-    body,.gradio-container{background:transparent !important;color:#D4DED6;font-family:Montserrat,sans-serif}
+    body,gradio-app,.gradio-container{background:transparent !important;color:#D4DED6;font-family:Montserrat,sans-serif}
     body{overflow-x:hidden}
     .gradio-container{max-width:1240px !important;margin-left:auto !important;margin-right:auto !important}
     .gradio-container p,.gradio-container li,.gradio-container span,.gradio-container td,h1,h2,h3,label,label span,.block-title,span[data-testid=block-info]{color:#D4DED6}
