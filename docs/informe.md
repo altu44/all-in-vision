@@ -3,7 +3,7 @@
 **Detección de cartas con YOLO para póker y blackjack**
 Julen Altuna Torres y Daniel Magariño Baranda · Especialización en IA y Big Data · SAA, Unidad 5 · CEBANC · Diciembre de 2026
 
-> **Borrador.** Este archivo es el contenido del informe. La versión final se maqueta en PDF con la imagen de All-In Vision (portada, índice y paginación). Los huecos **[pendiente]** dependen de la mejora 2, del test final y del vídeo de demo.
+> **Borrador.** Este archivo es el contenido del informe. La versión final se maqueta en PDF con la imagen de All-In Vision (portada, índice y paginación). Los huecos **[pendiente]** dependen de la mejora 3, del test final y del vídeo de demo.
 
 ---
 
@@ -190,6 +190,52 @@ Se repite la medida anterior (23 originales, con reglas) variando el umbral de c
 - **Fotos correctas: 0 en todos los umbrales** salvo 1 foto (de 23) entre 0,30 y 0,40 solo sin reglas. Ningún umbral arregla el modelo: el umbral solo cambia *cómo* falla.
 - **Mejora 1:** su curva de errores está por encima de la del baseline en los umbrales bajos (hasta 0,35) y por debajo en los altos. Tampoco consigue ninguna foto correcta con reglas.
 
+### 6.5 Mejora 2: fotos reales nuevas
+*Código: `notebooks/03_mejora2_colab.ipynb` (Colab, GPU T4) y `src/preparar_mejora2.py`. Datos: `reports/entrenamiento/mejora2_fotos_reales_val*.csv`, `caso_uso_mejora2_val_propia_orig_resumen.csv` y `fps_formatos_mejora2.csv`.*
+
+Ataca el salto de dominio directamente. Parte de los pesos de la mejora 1 y se ajusta 20 épocas a 640 px con el dataset sintético **más 126 fotos reales nuevas** (sesiones s05-s10, otros fondos y luces; Roboflow `all-in-vision-propia` v4). Cada foto real se repite 5 veces para que pese frente a las ~7070 sintéticas. Las sesiones s01-s04 (val propia y test) **nunca** entran en el entrenamiento: `preparar_mejora2.py` las descarta y tiene una prueba que lo comprueba.
+
+| Conjunto (a 960) | Mejora 1 mAP50-95 | Mejora 2 mAP50-95 |
+|---|---|---|
+| Val propia (293 imágenes) | 0,194 | **0,350** |
+| Val propia, solo originales (23) | 0,283 | **0,436** |
+| Val pública aumentada | 0,774 | **0,788** |
+| Val pública | 0,949 | **0,958** |
+
+**Caso de uso (23 originales, umbral 0,25, con reglas):**
+
+| Métrica | Baseline | Mejora 1 | Mejora 2 |
+|---|---|---|---|
+| Fotos totalmente correctas | 0 | 0 | **2 (8,7 %)** |
+| Abstenciones | 69,6 % | 60,9 % | 78,3 % |
+| Errores silenciosos | 30,4 % | 39,1 % | **13,0 %** |
+| Confusiones 6↔9 (cajas) | 5 | 4 | **0** |
+
+**FPS (CPU, 960 px):** PyTorch 64,7 ms (15,5 FPS), ONNX 14,1 FPS y OpenVINO 10,5 FPS, con el mismo mAP. Sigue ganando PyTorch.
+
+**Elección: mejora 2.** Gana en los dos primeros criterios (val propia +0,156, casi el doble; val pública aumentada +0,014) y no pierde velocidad. Además es la primera que acierta fotos enteras y **reduce los errores silenciosos a menos de la mitad**. Las abstenciones suben: el modelo se equivoca menos sin avisar y, cuando duda, la app lo dice. Es lo que queríamos según las definiciones previas.
+
+### 6.6 Experimentos descartados
+Dos ideas para bajar las abstenciones, medidas sobre la mejora 2 en las 23 originales de la val propia (umbral 0,25). Ninguna se queda.
+
+| Variante | Correctas | Errores silenciosos | Abstenciones | mAP50-95 (23 orig.) | FPS (PyTorch) |
+|---|---|---|---|---|---|
+| **Mejora 2** | **2/23** | **13,0 %** | **78,3 %** | **0,436** | **16,1** |
+| + regla R5 (esquinas) | 2/23 | 13,0 % | 78,3 % | 0,436 | 16,1 |
+| + TTA | 0/23 | 0 % | 100 % | 0,422 | 7,3 |
+
+*Datos: `reports/entrenamiento/caso_uso_mejora2_{esquinas,sin_esquinas,tta_esquinas,tta_sin_esquinas}_resumen.csv` y `fps_tta_mejora2.csv` (16 medidas por variante).*
+
+- **R5, "esquina contradictoria"** (`cartas.limpiar(esquinas=True)`). En las pruebas vimos que a veces una esquina de una carta se lee bien (AC, confianza alta) y la opuesta mal (4C, confianza baja), y salen dos cartas. R5 junta esas dos esquinas y se queda con la clara. Solo lo hace si se cumplen tres condiciones: una esquina tiene confianza ≥ 0,70, la otra < 0,50, y las dos están a la distancia de esquinas opuestas, medida en la propia foto con las cartas que sí tienen sus dos esquinas iguales (±25 %). Se activó en 3 fotos: en 2 quitó una lectura falsa (KH y 2D), pero en `s04_001` **quitó la QH, que es una carta real**. Las cifras no cambian porque esas fotos ya tenían otros avisos, pero en otra foto ese fallo sería un error silencioso. Por eso se deja **desactivada** por defecto. El código y sus 5 pruebas se conservan, y se puede medir con `caso_de_uso.py --esquinas`.
+- **TTA** (test-time augmentation, `augment=True`: el modelo mira la foto a varias escalas y combina las cajas). Salen más cajas duplicadas y contradictorias, la app se abstiene en todas las fotos, el mAP baja (0,436 → 0,422) y la velocidad cae a menos de la mitad (16,1 → 7,3 FPS). Se descarta.
+
+**Conclusión:** las abstenciones vienen de cajas contradictorias del modelo (R1, R3 y 6/9 dudoso), no de las reglas. Para bajarlas hay que mejorar el modelo.
+
+### 6.7 Mejora 3: entrenar a 960 px
+*Código: `notebooks/04_mejora3_colab.ipynb`.*
+
+La app y la evaluación predicen a 960 px, pero los modelos se entrenan a 640, y las esquinas de las cartas son pequeñas. La mejora 3 parte de la mejora 2 y la ajusta 10 épocas **a 960 px**, con los mismos datos (v4). Solo cambia la resolución y el tamaño del lote, que se ajusta solo a la memoria de la GPU. **[pendiente: resultados y elección entre mejora 2 y mejora 3]**
+
 ## 7. Evaluación en el test reservado
 **[pendiente: se ejecuta una sola vez con el modelo elegido]**
 
@@ -214,6 +260,8 @@ Se repite la medida anterior (23 originales, con reglas) variando el umbral de c
 | R2 | Agrupa las cajas de la misma clase en una carta | Una carta tiene hasta 2 esquinas visibles |
 | R3 | Avisa si una carta tiene más de 2 esquinas | Es físicamente imposible: hay una confusión |
 | R4 | Avisa si sale un 6 o un 9 con confianza < 0,6 | Es el error de mayor impacto |
+
+Hay una quinta regla, R5 ("esquina contradictoria"), que está desactivada porque en la validación quitó una carta real (apartado 6.6).
 
 Si hay algún aviso, la app **no recomienda nada** y pide volver a enfocar. Prefiere no decir nada antes que decir algo mal.
 
@@ -251,13 +299,15 @@ Para la demo en directo, `src/app.py` monta una app web con **Gradio**: se sube 
 </figure>
 
 - **Marcador estilo retransmisión:** franja inferior con una barra. En póker muestra la **probabilidad de ganar** (Monte Carlo); en blackjack, el **riesgo de pasarse si pides** (`blackjack.prob_pasarse`: cartas que pasan de 21 entre 13 rangos, suponiendo baraja infinita, un error pequeño con 6 barajas). En vídeo (`predecir.py --guardar`) la barra sube poco a poco hacia el valor real (25 % del camino por fotograma). Si una regla salta, la franja dice "VUELVE A ENFOCAR" y no hay barra.
+- **Explicación "¿Por qué?":** debajo de la recomendación, la app explica el cálculo: probabilidad de ganar con Monte Carlo, reparto justo, *pot odds* y outs. Añade también una tabla con la **probabilidad de terminar con cada jugada al river** (pareja, trío, escalera, color, full…), con `poker.prob_jugadas`. En el flop y el turn es exacta, porque se recorren todas las cartas que pueden salir (1081 y 46 combinaciones). En el preflop se estima con 2000 repartos. Esta tabla es la probabilidad de *tener* esa jugada, no la de ganar con ella.
+- **Legible en cualquier móvil:** en las pruebas, con el móvil en modo oscuro las letras de la explicación casi no se veían, porque salían en un color claro sobre las tarjetas blancas. Ahora la app fuerza el tema claro, usa texto oscuro de alto contraste y pone la explicación en un recuadro propio.
 - **Voz:** la app lee la jugada en voz alta ("Sumas 14 contra un 5. Plántate.") con la síntesis de voz del **navegador**: no se envía nada a servicios externos y funciona sin internet. Se puede desactivar.
 - **Instalable en el móvil (PWA):** se añade a la pantalla de inicio con el icono de All-In Vision y se abre a pantalla completa. Es una arquitectura cliente-servidor: el móvil hace la foto y el portátil ejecuta YOLO y la lógica. Si no hay wifi común, el portátil se conecta a la zona wifi del móvil.
 - **Imagen de marca y sin internet:** colores de All-In Vision, logo y Montserrat servida por la propia app (licencia OFL).
 - **Seguridad:** por defecto solo se abre en el propio equipo (`127.0.0.1`). Para usarla desde el móvil se publica en la red local a propósito (`APP_HOST=0.0.0.0`) solo durante la demo; fotos limitadas a 10 MB y rivales acotados a 1-5. Revisado con un análisis de seguridad sin hallazgos graves.
 
 ### 8.6 Pruebas
-58 pruebas unitarias y de integración: categorías de póker, as bajo, desempates, probabilidades conocidas, tablas de blackjack, riesgo de pasarse, Hi-Lo, reglas R1-R4, votación, el recorrido completo con detecciones simuladas, el marcador, la app con un modelo simulado, la medida del caso de uso y la preparación de las fotos de la mejora 2 (que nunca entren s01-s04).
+77 pruebas unitarias y de integración: categorías de póker, as bajo, desempates, probabilidades conocidas, probabilidad de cada jugada (suma 1 y casos exactos), regla R5, tablas de blackjack, riesgo de pasarse, Hi-Lo, reglas R1-R4, votación, el recorrido completo con detecciones simuladas, el marcador, la app con un modelo simulado, la medida del caso de uso y la preparación de las fotos de la mejora 2 (que nunca entren s01-s04).
 
 ## 9. Demo
 **[pendiente: enlace al vídeo]** con un **acierto** y un **fallo**. Fallo candidato: un 3♦ que el baseline ve como 2♦ en las dos esquinas. R1 descarta la detección buena (3D, 0,65) porque la equivocada tiene más confianza, pero la app no da una recomendación equivocada: dice "vuelve a enfocar".
@@ -273,7 +323,8 @@ Para la demo en directo, `src/app.py` monta una app web con **Gradio**: se sube 
 - **Velocidad en CPU:** exportar a TFLite o CoreML para el móvil.
 - **App móvil nativa:** hoy la app web (apartado 8.5) se usa desde el navegador del móvil, pero el modelo corre en el portátil. Trabajo futuro: modelo dentro del móvil (TFLite o CoreML), vídeo continuo con la cámara y corrección por el usuario (aprendizaje activo).
 - **RT-DETR** entrenado en GPU, para completar la comparación.
-- **Plan de mejora 2:** ajuste fino con **fotos reales de sesiones nuevas** (s05 en adelante, con fondos distintos, nunca s01-s04), en Colab con GPU. **[pendiente]** El test se ejecuta **una sola vez**, con el modelo elegido tras comparar baseline, mejora 1 y mejora 2 en validación.
+- **Más fotos reales:** la mejora 2 casi dobló el mAP en nuestras fotos con solo 126 fotos nuevas (apartado 6.5). Es la vía con más margen. El test se ejecuta **una sola vez**, con el modelo elegido en validación.
+- **Abstenciones altas (78 %):** vienen de cajas contradictorias del modelo. Emparejar las esquinas de una carta (R5) necesitaría el contorno de la carta para ser fiable; un modelo de segmentación o de detección de la carta entera lo permitiría.
 
 
 ---
