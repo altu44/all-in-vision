@@ -3,7 +3,7 @@
 **Detección de cartas con YOLO para póker y blackjack**
 Julen Altuna Torres y Daniel Magariño Baranda · Especialización en IA y Big Data · SAA, Unidad 5 · CEBANC · Diciembre de 2026
 
-> **Borrador.** Este archivo es el contenido del informe. La versión final se maqueta en PDF con la imagen de All-In Vision (portada, índice y paginación). Los huecos **[pendiente]** dependen del vídeo de demo y del porcentaje exacto de fotos propias en la mejora 5.
+> **Borrador.** Este archivo es el contenido del informe. La versión final se maqueta en PDF con la imagen de All-In Vision (portada, índice y paginación). Los huecos **[pendiente]** dependen del vídeo de demo.
 
 ---
 
@@ -169,13 +169,13 @@ Hay además 5 confusiones 6↔9 y 42 cajas con clase equivocada en la misma esqu
 En las 293 imágenes, la mejora 1 acierta 5 fotos sin reglas (1,7 %) frente a 4 del baseline, pero también sube los errores silenciosos con reglas (43,0 % frente a 38,6 %). **El mAP sube y el caso de uso empeora:** la mejora 1 está más segura de sí misma, así que salta menos veces una regla y la app responde más, pero no acierta más. Es la razón de medir el caso de uso además del mAP. Se mantiene la mejora 1 como modelo de partida, porque así lo fijaba el criterio, y la mejora 2 se compara también con esta tabla.
 
 ### 6.4 Curva "callar o equivocarse"
-*Código: `src/graficar_barrido.py`. Datos: `reports/entrenamiento/caso_uso_{baseline,mejora1}_val_propia_orig_barrido.csv`.*
+*Código: `src/graficar_barrido.py`. Datos: `reports/entrenamiento/caso_uso_{baseline,mejora1,mejora2,mejora5}_val_propia_orig_barrido.csv`.*
 
 Se repite la medida anterior (23 originales, con reglas) variando el umbral de confianza de YOLO.
 
 <figure>
 <img src="../reports/figures/curva_callar_equivocarse.png" alt="Curva callar o equivocarse">
-<figcaption>Baseline (línea continua) y mejora 1 (discontinua) en la val propia (23 originales): según el umbral, la app se calla (abstención) o responde mal (error silencioso).</figcaption>
+<figcaption>Baseline (continua), mejora 2 (discontinua) y mejora 5, la elegida (punteada), en la val propia (23 originales): según el umbral, la app se calla (abstención) o responde mal (error silencioso).</figcaption>
 </figure>
 
 | Umbral | Abstenciones | Errores silenciosos | Fotos correctas |
@@ -189,6 +189,7 @@ Se repite la medida anterior (23 originales, con reglas) variando el umbral de c
 - **Umbral alto:** esas cajas se filtran, no hay contradicciones y la app responde con seguridad aunque falle.
 - **Fotos correctas: 0 en todos los umbrales** salvo 1 foto (de 23) entre 0,30 y 0,40 solo sin reglas. Ningún umbral arregla el modelo: el umbral solo cambia *cómo* falla.
 - **Mejora 1:** su curva de errores está por encima de la del baseline en los umbrales bajos (hasta 0,35) y por debajo en los altos. Tampoco consigue ninguna foto correcta con reglas.
+- **Mejora 5:** las fotos correctas casi no dependen del umbral (6-9 de 23 entre 0,20 y 0,70), pero los errores silenciosos suben con él. Con 0,20 habrían bajado del 21,7 % al 13,0 % a cambio de una foto correcta menos; el umbral 0,25 se fijó antes del test y no se cambia después de verlo.
 
 ### 6.5 Mejora 2: fotos reales nuevas
 *Código: `notebooks/03_mejora2_colab.ipynb` (Colab, GPU T4) y `src/preparar_mejora2.py`. Datos: `reports/entrenamiento/mejora2_fotos_reales_val*.csv`, `caso_uso_mejora2_val_propia_orig_resumen.csv` y `fps_formatos_mejora2.csv`.*
@@ -263,7 +264,7 @@ La app y la evaluación predicen a 960 px, pero los modelos se entrenan a 640, y
 ### 6.8 Mejora 5 (elegida): aumento de las fotos propias
 *Código: `notebooks/06_mejora5_colab.ipynb` y `src/aumentar_test.py --sin-giros`. Datos: `reports/entrenamiento/mejora5_aumento_val_elegir_960.csv`, `caso_uso_mejora5_val_propia_orig_resumen.csv` y `fps_formatos_mejora5.csv`; evaluación en `models/02_evaluar_mejora5.ipynb`.*
 
-En la mejora 2 cada foto propia se repetía 5 veces **idéntica**, así que el modelo veía las mismas fotos una y otra vez. La mejora 5 parte de la mejora 3 y se ajusta 10 épocas a 960 px, pero cambia esas 5 copias por **la original más 20 variantes generadas antes de entrenar** (desenfoque, ruido, compresión JPEG, sombras, gamma, brillo y contraste, tono, escala y traslación). Se generan con `src/aumentar_test.py --sin-giros`, **sin rotación ni perspectiva**, por la lección de la mejora 4 (apartado 6.6). Con esto las fotos propias pasan de ~8 % a ~25-30 % del entrenamiento (porcentaje exacto **[pendiente]**). Las sesiones s01-s04 siguen fuera, con una comprobación (`assert`) en el notebook. Se entrena en Colab con otra cuenta, porque se agotó la cuota de GPU de la primera.
+En la mejora 2 cada foto propia se repetía 5 veces **idéntica**, así que el modelo veía las mismas fotos una y otra vez. La mejora 5 parte de la mejora 3 y se ajusta 10 épocas a 960 px, pero cambia esas 5 copias por **la original más 20 variantes generadas antes de entrenar** (desenfoque, ruido, compresión JPEG, sombras, gamma, brillo y contraste, tono, escala y traslación). Se generan con `src/aumentar_test.py --sin-giros`, **sin rotación ni perspectiva**, por la lección de la mejora 4 (apartado 6.6). Con esto las fotos propias pasan del **8,2 %** del entrenamiento (126 × 5 = 630 frente a 7070 públicas) al **27,2 %** (126 × 21 = 2646). Las sesiones s01-s04 siguen fuera, con una comprobación (`assert`) en el notebook. Se entrena en Colab con otra cuenta, porque se agotó la cuota de GPU de la primera.
 
 | Conjunto (a 960) | Mejora 3 | Mejora 5 |
 |---|---|---|

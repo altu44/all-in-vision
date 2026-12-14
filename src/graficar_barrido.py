@@ -60,7 +60,12 @@ def main():
     ax.tick_params(colors=VERDE)
     for s in ax.spines.values():
         s.set_color(VERDE)
-    ax.legend(loc="center right", fontsize=8, facecolor="#FFFFFF", edgecolor=GRID, labelcolor=VERDE)
+    # Con varios modelos la leyenda va debajo, en columnas por modelo, para no tapar las curvas
+    if len(args.csv) > 1:
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=len(args.csv), fontsize=8,
+                  facecolor="#FFFFFF", edgecolor=GRID, labelcolor=VERDE)
+    else:
+        ax.legend(loc="center right", fontsize=8, facecolor="#FFFFFF", edgecolor=GRID, labelcolor=VERDE)
     fig.tight_layout()
     Path(args.salida).parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(args.salida, dpi=200, facecolor=FONDO)
