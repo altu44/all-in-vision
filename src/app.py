@@ -104,13 +104,32 @@ def _abanico():
             f'<g transform="translate(150 20)">{cartas_svg}</g></svg>')
 
 
+def _fichas():
+    """Tres fichas de casino en SVG (círculo con borde discontinuo) que quedan detrás del abanico."""
+    def ficha(cx, cy, r, color):
+        return (f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{color}"/>'
+                f'<circle cx="{cx}" cy="{cy}" r="{r - 7}" fill="none" stroke="#D4DED6" stroke-width="3" stroke-dasharray="9 7"/>'
+                f'<circle cx="{cx}" cy="{cy}" r="{r - 20}" fill="none" stroke="#D4DED6" stroke-opacity=".6" stroke-width="2"/>')
+    return ('<svg class="fichas-deco" viewBox="0 0 320 240" aria-hidden="true">'
+            + ficha(70, 170, 52, "#665493") + ficha(255, 80, 44, "#10495A") + ficha(250, 190, 36, "#88B0A7") + '</svg>')
+
+
 # El logo ya lleva el nombre y el subtítulo "YOLO · Visión Artificial · CEBANC"
 def _cabecera_html():
+    estadisticas = "".join(f'<div class="dato"><b>{n}</b><span>{t}</span></div>'
+                           for n, t in (("52", "cartas"), ("15,8", "FPS"), ("2.000", "partidas simuladas por jugada"), ("90", "pruebas")))
     return (f'<div class="lobby"><div class="lobby-txt"><div class="logo-tarjeta"><img src="{URL}/logo-horizontal.png" alt="All-In Vision"></div>'
-            '<h1 class="titular">Tu mesa, leída por YOLO</h1>'
+            '<h1 class="titular">Tu mesa, leída por <em>YOLO</em></h1>'
             '<p class="subtitulo">Póker y blackjack: probabilidades y jugada al instante</p>'
             '<div class="chips"><span class="chip">+18</span><span class="chip">Sin dinero real</span>'
-            f'<span class="chip">Funciona sin internet</span></div></div>{_abanico()}</div>')
+            '<span class="chip">Funciona sin internet</span><span class="chip">Todo en tu portátil</span></div></div>'
+            f'<div class="arte">{_fichas()}{_abanico()}</div></div>'
+            f'<div class="marcador-stats">{estadisticas}</div>')
+
+
+def visibilidad(juego):
+    """Qué controles se ven según el juego: (opciones de póker, opciones de blackjack)."""
+    return juego == "poker", juego == "blackjack"
 
 
 PIE = (f'<p>{AYUDA}</p><p>All-In Vision · YOLO · Visión Artificial · CEBANC · '
@@ -121,85 +140,130 @@ URL = "/gradio_api/file=" + ESTATICO.as_posix()  # así sirve Gradio 6 los fiche
 
 
 def _css():
-    """Marca All-In Vision: fuentes locales, fondo salvia, tarjetas blancas redondeadas y sin pie de Gradio."""
+    """Marca All-In Vision en modo lobby oscuro: fuentes locales, tapete verde, paneles translúcidos y explicación en blanco."""
     caras = "".join(f"@font-face{{font-family:Montserrat;font-weight:{w};src:url({URL}/fuentes/Montserrat-{n}.ttf)}}"
                     for n, w in (("Light", 300), ("Regular", 400), ("Medium", 500), ("Bold", 700)))
     return caras + """
-    .gradio-container{background:#D4DED6 !important;color:#1B2B22;font-family:Montserrat,sans-serif}
-    .gradio-container .block,.gradio-container .form,.gradio-container p,.gradio-container li,
-    .gradio-container span,.gradio-container td{color:#1B2B22}
-    h1,h2,h3,label,label span,.block-title,button{font-weight:700;color:#204232}
-    input,textarea,select{color:#1B2B22 !important;background:#fff !important}
-    #explicacion{font-size:1.05rem;line-height:1.6;padding:14px 18px;border-left:6px solid #9882CA}
-    #explicacion .prose,#explicacion .prose *{color:#1B2B22 !important}
+    /* --- Lobby oscuro: tapete verde con viñeta y patrón de palos; texto salvia --- */
+    body,.gradio-container{background-color:#204232 !important;color:#D4DED6;font-family:Montserrat,sans-serif;
+      background-image:radial-gradient(ellipse at 50% 30%,rgba(32,66,50,0) 0%,rgba(34,60,49,.95) 100%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23D4DED6' fill-opacity='.05' font-size='34' font-family='sans-serif'%3E%3Ctext x='10' y='40'%3E%E2%99%A0%3C/text%3E%3Ctext x='70' y='60'%3E%E2%99%A5%3C/text%3E%3Ctext x='15' y='105'%3E%E2%99%A6%3C/text%3E%3Ctext x='75' y='112'%3E%E2%99%A3%3C/text%3E%3C/g%3E%3C/svg%3E") !important;
+      background-attachment:fixed}
+    .gradio-container p,.gradio-container li,.gradio-container span,.gradio-container td,h1,h2,h3,label,label span,.block-title,span[data-testid=block-info]{color:#D4DED6}
+    label,label span,.block-title{font-weight:700}
+    /* Paneles: verde translúcido con borde fino */
+    .gradio-container .block,.gradio-container .form{background:rgba(212,222,214,.06) !important;border:1px solid rgba(212,222,214,.14) !important;
+      border-radius:20px !important;box-shadow:none}
+    /* Inputs claros con texto verde bosque (contraste 8:1) */
+    input,textarea,select{color:#204232 !important;background:#fff !important}
+    input[type=radio]:checked,input[type=checkbox]:checked{background-color:#9882CA !important;border-color:#9882CA !important}
+    input[type=range]{accent-color:#9882CA}
+
+    /* Etiquetas flotantes y textos de subida de las imágenes, legibles sobre el verde */
+    [data-testid=block-label],label.float{background:#10495A !important;color:#D4DED6 !important;border:1px solid rgba(152,130,202,.5) !important}
+    [data-testid=block-label] *{color:#D4DED6 !important}
+    .image-container .wrap,.image-container .wrap *,.upload-container .wrap,.upload-container .wrap *{color:#D4DED6 !important}
+    #explicacion:has(.prose:empty){display:none}
+
+    /* --- Panel de explicación: blanco con texto verde bosque para leer cómodo --- */
+    #explicacion{background:#fff !important;border-radius:0 0 20px 20px !important;margin-top:12px;font-size:1.05rem;line-height:1.6;
+      padding:14px 18px;border-left:6px solid #9882CA !important}
+    #explicacion,#explicacion .prose,#explicacion .prose *,#explicacion li,#explicacion p,#explicacion td{color:#204232 !important}
     #explicacion strong,#explicacion .prose strong{color:#204232 !important;font-weight:700}
+    #explicacion li:first-child strong,#explicacion strong{font-size:1.25rem}
+    #explicacion table strong{font-size:inherit}
     #explicacion table{border-collapse:collapse;width:100%;margin-top:8px}
     #explicacion th,#explicacion td{padding:8px 12px;border:1px solid #d9d2e6}
     #explicacion .prose th{background:#204232 !important;color:#fff !important}
     #explicacion .prose tr:nth-child(even) td{background:#F1EBF8}
-    .gradio-container .block,.gradio-container .form{background:#fff;border:0;border-radius:18px;box-shadow:none}
-    button.primary{background:#204232 !important;color:#D4DED6 !important;border-radius:12px}
-    input[type=radio]:checked,input[type=checkbox]:checked{background-color:#9882CA !important;border-color:#9882CA !important}
-    input[type=range]{accent-color:#9882CA}
 
-    /* --- Cabecera "lobby": tapete verde con logo, titular, abanico de cartas y chips --- */
-    #cabecera{background:#204232 !important;border-radius:22px;padding:0 !important;overflow:hidden;
-      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23D4DED6' fill-opacity='.06' font-size='34' font-family='sans-serif'%3E%3Ctext x='10' y='40'%3E%E2%99%A0%3C/text%3E%3Ctext x='70' y='60'%3E%E2%99%A5%3C/text%3E%3Ctext x='15' y='105'%3E%E2%99%A6%3C/text%3E%3Ctext x='75' y='112'%3E%E2%99%A3%3C/text%3E%3C/g%3E%3C/svg%3E") !important}
-    #cabecera .lobby{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:28px 32px}
+    /* --- Hero --- */
+    #cabecera{background:transparent !important;border:0 !important;padding:0 !important;overflow:visible}
+    #cabecera .lobby{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:28px 32px;border-radius:24px;
+      background:linear-gradient(135deg,rgba(212,222,214,.09),rgba(152,130,202,.12));border:1px solid rgba(212,222,214,.16)}
     #cabecera .lobby-txt{flex:1 1 380px;min-width:0}
-    #cabecera .logo-tarjeta{display:inline-block;background:#D4DED6;border-radius:16px;padding:10px 16px;margin-bottom:18px}
-    #cabecera .logo-tarjeta img{height:72px;display:block}
-    #cabecera h1.titular{font-size:2.6rem;line-height:1.1;font-weight:700;color:#D4DED6 !important;margin:0 0 10px}
+    #cabecera .logo-tarjeta{display:inline-block;background:#D4DED6;border-radius:16px;padding:8px 14px;margin-bottom:18px}
+    #cabecera .logo-tarjeta img{height:56px;display:block}
+    #cabecera h1.titular{font-size:3rem;line-height:1.1;font-weight:700;color:#D4DED6 !important;margin:0 0 10px}
+    /* YOLO en lila con brillo suave (texto grande: contraste 3,4:1 sobre el verde) */
+    #cabecera h1.titular em{font-style:normal;color:#9882CA !important;text-shadow:0 0 18px rgba(152,130,202,.65)}
     #cabecera p.subtitulo{font-size:1.1rem;font-weight:300;color:#D4DED6 !important;margin:0 0 18px}
     #cabecera .chips{display:flex;flex-wrap:wrap;gap:8px}
-    #cabecera .chip{border:1.5px solid #88B0A7;border-radius:999px;padding:5px 14px;font-size:.85rem;font-weight:500;color:#D4DED6 !important}
-    #cabecera .abanico{flex:0 1 330px;width:330px;max-width:100%;height:auto}
+    #cabecera .chip{border:1.5px solid #88B0A7;border-radius:999px;padding:5px 14px;font-size:.85rem;font-weight:500;color:#D4DED6 !important;
+      transition:background .2s,border-color .2s}
+    #cabecera .chip:hover{background:rgba(152,130,202,.2);border-color:#9882CA}
+    #cabecera .arte{position:relative;flex:0 1 340px;width:340px;max-width:100%}
+    #cabecera .fichas-deco{position:absolute;inset:0;width:100%;height:100%}
+    #cabecera .abanico{position:relative;width:100%;height:auto;animation:flotar 6s ease-in-out infinite}
     #cabecera .abanico text{font-family:Montserrat,'Segoe UI Symbol',sans-serif}
+    @keyframes flotar{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    /* Franja de estadísticas tipo marcador */
+    #cabecera .marcador-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+    #cabecera .dato{background:rgba(16,73,90,.55);border:1px solid rgba(152,130,202,.5);border-radius:16px;padding:12px 10px;text-align:center}
+    #cabecera .dato b{display:block;font-size:1.6rem;color:#D4DED6;letter-spacing:.04em}
+    #cabecera .dato span{font-size:.78rem;color:#D0E3D0;font-weight:500}
 
-    /* --- Pestañas como pastillas --- */
+    /* --- Pestañas: barra fija con pastillas --- */
+    .tab-wrapper{position:sticky;top:0;z-index:50;background:rgba(34,60,49,.92);backdrop-filter:blur(8px);padding:8px 4px;
+      border:0 !important;border-radius:0 0 16px 16px}
     .tab-container,.tab-wrapper{border:0 !important}
-    .tab-container::after{display:none !important}
-    button[role=tab]{border-radius:999px !important;padding:10px 26px !important;font-size:1.05rem;font-weight:700;
-      color:#204232 !important;background:#fff !important;border:2px solid #204232 !important;margin-right:10px}
-    button[role=tab].selected,button[role=tab][aria-selected=true]{background:#204232 !important;color:#D4DED6 !important}
+    .tab-container::after,button[role=tab]::after{display:none !important}
+    button[role=tab]{border-radius:999px !important;padding:8px 24px !important;font-size:1rem;font-weight:700;
+      color:#D4DED6 !important;background:transparent !important;border:2px solid #D4DED6 !important;margin-right:10px;
+      transition:background .2s,color .2s,box-shadow .2s}
+    button[role=tab]:hover{box-shadow:0 0 14px rgba(152,130,202,.5)}
+    button[role=tab].selected,button[role=tab][aria-selected=true]{background:#D4DED6 !important;color:#204232 !important}
 
-    /* --- Selector de juego como dos fichas grandes --- */
-    .fichas .wrap{display:grid !important;grid-template-columns:1fr 1fr;gap:12px}
-    .fichas label{display:flex;justify-content:center;align-items:center;min-height:64px;border:3px solid #D0E3D0 !important;
-      border-radius:18px !important;background:#fff !important;font-size:1.2rem;cursor:pointer;color:#204232}
-    .fichas label span{font-size:1.2rem;font-weight:700;color:#204232 !important}
+    /* --- Selector de juego: dos tarjetas de lobby con palo grande y subtítulo --- */
+    .fichas .wrap{display:grid !important;grid-template-columns:1fr 1fr;gap:14px}
+    .fichas label{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-height:120px;
+      border:2px solid rgba(212,222,214,.3) !important;border-radius:20px !important;cursor:pointer;
+      background:linear-gradient(160deg,rgba(212,222,214,.10),rgba(212,222,214,.03)) !important;
+      transition:transform .2s,box-shadow .2s,border-color .2s}
+    .fichas label span{font-size:1.5rem;font-weight:700;color:#D4DED6 !important}
+    .fichas label span::after{display:block;font-size:.85rem;font-weight:500;letter-spacing:.08em;text-align:center;color:#D0E3D0}
+    .fichas label:has(input[value=poker]) span::after{content:"Texas Hold'em"}
+    .fichas label:has(input[value=blackjack]) span::after{content:"21"}
+    .fichas label:has(input[value=blackjack]) span:first-line{color:#9882CA}
     .fichas label input{position:absolute;opacity:0;pointer-events:none}
-    .fichas label:has(input:checked){border-color:#9882CA !important;background:#F1EBF8 !important}
-    .fichas label:focus-within{outline:3px solid #10495A;outline-offset:2px}
+    .fichas label:hover{transform:translateY(-3px);border-color:#9882CA !important;box-shadow:0 8px 22px rgba(152,130,202,.35)}
+    .fichas label:has(input:checked){border-color:#9882CA !important;background:linear-gradient(160deg,rgba(152,130,202,.30),rgba(16,73,90,.45)) !important;
+      box-shadow:0 0 0 3px rgba(152,130,202,.45),0 0 26px rgba(152,130,202,.5)}
+    .fichas label:focus-within{outline:3px solid #A5A2BF;outline-offset:3px}
 
-    /* --- Botones: Analizar como ficha de casino; secundarios con borde verde --- */
+    /* --- Botones: Analizar como ficha de casino; secundarios con borde salvia --- */
+    button.primary{background:#10495A !important;color:#D4DED6 !important;border:2px solid #9882CA !important;border-radius:14px}
     button.primary.ficha{font-size:1.25rem;letter-spacing:.18em;text-transform:uppercase;padding:18px 24px;border-radius:999px !important;
-      outline:2px dashed #D4DED6;outline-offset:-8px;transition:transform .15s,box-shadow .15s}
-    button.primary.ficha:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(32,66,50,.25)}
-    button.secondary{background:#fff !important;color:#204232 !important;border:2px solid #204232 !important;border-radius:999px !important}
+      outline:2px dashed #D4DED6;outline-offset:-8px;transition:transform .2s,box-shadow .2s}
+    button.primary.ficha:hover{transform:translateY(-2px);box-shadow:0 0 24px rgba(152,130,202,.6)}
+    button.secondary{background:transparent !important;color:#D4DED6 !important;border:2px solid #D4DED6 !important;border-radius:999px !important;
+      transition:background .2s,box-shadow .2s}
+    button.secondary:hover{background:rgba(212,222,214,.12) !important;box-shadow:0 0 16px rgba(152,130,202,.4)}
 
-    /* --- Resultado: marcador y panel del crupier --- */
+    /* --- Resultado: cabecera tipo jackpot --- */
     .tarjeta-resultado{gap:0 !important}
-    .marcador-caja,.marcador-caja .html-container{padding:0 !important;background:transparent !important}
-    .tarjeta-resultado .image-container,.tarjeta-resultado .block:has(.image-container){border-radius:0 0 18px 18px}
-    span[data-testid=block-info]{font-weight:700;color:#204232}
-    button[role=tab]::after{display:none !important}
-    .marcador{background:#204232;color:#D4DED6 !important;letter-spacing:.25em;font-weight:700;text-align:center;
-      padding:10px;border-radius:18px 18px 0 0}
-    #explicacion{background:#fff;border-radius:0 0 18px 18px;margin-top:12px}
-    #explicacion li:first-child strong,#explicacion strong{font-size:1.25rem}
-    #explicacion table strong{font-size:inherit}
+    .marcador-caja,.marcador-caja .html-container{padding:0 !important;background:transparent !important;border:0 !important}
+    .tarjeta-resultado .image-container,.tarjeta-resultado .block:has(.image-container){border-radius:0}
+    .marcador{background:#10495A;color:#D4DED6 !important;letter-spacing:.35em;font-weight:700;text-align:center;
+      padding:12px;border:1px solid #9882CA;border-radius:20px 20px 0 0;box-shadow:0 0 18px rgba(152,130,202,.25)}
 
     /* --- Pie --- */
-    #pie{background:transparent !important;text-align:center;font-size:.8rem;color:#223C31 !important;padding:6px 0 18px}
+    #pie{background:transparent !important;border:0 !important;text-align:center;font-size:.8rem;padding:6px 0 18px}
+    #pie,#pie p{color:#D0E3D0 !important}
 
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation:none !important;transition:none !important}
+      .fichas label:hover,button.primary.ficha:hover{transform:none}
+    }
     @media (max-width:640px){
+      .fichas label span{font-size:1.2rem;white-space:nowrap}  /* "♥ Blackjack" en una sola línea */
       .gradio-container{padding-left:12px !important;padding-right:12px !important;min-width:0 !important}
       .gradio-container .row,.gradio-container .column{min-width:0 !important;max-width:100% !important}
       #cabecera .lobby{padding:18px 16px}
-      #cabecera .abanico{display:none}
-      #cabecera h1.titular{font-size:1.6rem}
-      #cabecera .logo-tarjeta img{height:52px}
+      #cabecera .arte{display:none}
+      #cabecera h1.titular{font-size:1.8rem}
+      #cabecera .logo-tarjeta img{height:44px}
+      #cabecera .marcador-stats{grid-template-columns:1fr 1fr}
       button[role=tab]{padding:8px 16px !important;font-size:.95rem;margin-right:6px}
       button.primary,button.secondary{width:100%}
       button.primary.ficha{letter-spacing:.1em}
@@ -223,10 +287,12 @@ def construir(modelo):
                     foto = gr.Image(sources=["upload", "webcam"], type="numpy", label="Foto de la mesa", height="60vh")
                     juego = gr.Radio([("♠ Póker", "poker"), ("♥ Blackjack", "blackjack")],
                                      value="poker", label="Juego", elem_classes=["fichas"])
-                    rivales = gr.Slider(1, 5, value=1, step=1, label="Rivales (solo póker)")
-                    bote = gr.Number(value=0, minimum=0, label="Bote (solo póker)")
-                    a_pagar = gr.Number(value=0, minimum=0, label="A pagar (solo póker)")
-                    doblado = gr.Checkbox(value=False, label="He doblado (solo blackjack)")
+                    with gr.Column(visible=True) as g_poker:  # solo con Póker
+                        rivales = gr.Slider(1, 5, value=1, step=1, label="Rivales")
+                        bote = gr.Number(value=0, minimum=0, label="Bote")
+                        a_pagar = gr.Number(value=0, minimum=0, label="A pagar")
+                    with gr.Column(visible=False) as g_bj:  # solo con Blackjack
+                        doblado = gr.Checkbox(value=False, label="He doblado")
                     voz = gr.Checkbox(value=True, label="Leer en voz alta")
                     boton = gr.Button("Analizar", variant="primary", elem_classes=["ficha"])
                 with gr.Column(elem_classes=["tarjeta-resultado"]):
@@ -234,6 +300,7 @@ def construir(modelo):
                     salida = gr.Image(show_label=False, type="numpy", height="60vh")
                     texto = gr.Markdown(elem_id="explicacion")
             frase = gr.Textbox(visible=False)
+            juego.change(lambda j: [gr.update(visible=v) for v in visibilidad(j)], juego, [g_poker, g_bj], show_progress="hidden")
             boton.click(lambda i, j, r, b, a, d: procesar(i, j, r, modelo, b, a, d),
                         [foto, juego, rivales, bote, a_pagar, doblado],
                         [salida, texto, frase]).then(None, [frase, voz], None, js=JS_VOZ)
@@ -246,15 +313,18 @@ def construir(modelo):
                                    webcam_options=gr.WebcamOptions(mirror=False, constraints={"video": {"facingMode": "environment"}}))
                     juego_t = gr.Radio([("♠ Póker", "poker"), ("♥ Blackjack", "blackjack")],
                                        value="poker", label="Juego", elem_classes=["fichas"])
-                    rivales_t = gr.Slider(1, 5, value=1, step=1, label="Rivales (solo póker)")
-                    bote_t = gr.Number(value=0, minimum=0, label="Bote (solo póker)")
-                    a_pagar_t = gr.Number(value=0, minimum=0, label="A pagar (solo póker)")
-                    doblado_t = gr.Checkbox(value=False, label="He doblado (solo blackjack)")
+                    with gr.Column(visible=True) as g_poker_t:  # solo con Póker
+                        rivales_t = gr.Slider(1, 5, value=1, step=1, label="Rivales")
+                        bote_t = gr.Number(value=0, minimum=0, label="Bote")
+                        a_pagar_t = gr.Number(value=0, minimum=0, label="A pagar")
+                    with gr.Column(visible=False) as g_bj_t:  # solo con Blackjack
+                        doblado_t = gr.Checkbox(value=False, label="He doblado")
                     reiniciar_t = gr.Button("Reiniciar (nueva mano)")
                 with gr.Column(elem_classes=["tarjeta-resultado"]):
                     gr.HTML('<div class="marcador">RESULTADO</div>', elem_classes=["marcador-caja"])
                     salida_t = gr.Image(show_label=False, type="numpy", height="60vh")
                     texto_t = gr.Markdown(elem_id="explicacion")
+            juego_t.change(lambda j: [gr.update(visible=v) for v in visibilidad(j)], juego_t, [g_poker_t, g_bj_t], show_progress="hidden")
             estado = gr.State(None)  # votación y barra de ESTE usuario
             cam.stream(lambda i, j, r, b, a, s, d: transmitir(i, j, r, modelo, b, a, s, d),
                        [cam, juego_t, rivales_t, bote_t, a_pagar_t, estado, doblado_t], [salida_t, texto_t, estado],

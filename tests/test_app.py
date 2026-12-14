@@ -42,6 +42,11 @@ class ModeloFalso:
 
 @unittest.skipUnless(cv2, "falta cv2")
 class TestApp(unittest.TestCase):
+    def test_visibilidad(self):
+        """Póker enseña sus opciones y oculta las de blackjack, y al revés."""
+        self.assertEqual(app.visibilidad("poker"), (True, False))
+        self.assertEqual(app.visibilidad("blackjack"), (False, True))
+
     def test_procesar_blackjack(self):
         modelo = ModeloFalso()
         entrada = np.zeros((480, 640, 3), np.uint8)
