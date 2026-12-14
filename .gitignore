@@ -28,3 +28,6 @@ presentacion/all-in-vision.pdf
 
 # Claves (p. ej. ROBOFLOW_API_KEY): nunca a git
 .env
+
+# Copias comprimidas de modelos o datos (pesan mucho)
+*.zip

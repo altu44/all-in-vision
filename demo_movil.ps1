@@ -28,12 +28,12 @@ $ips = @(Get-NetIPAddress -AddressFamily IPv4 | Where-Object {
 } | Select-Object -ExpandProperty IPAddress)
 
 # 4. Lanzar la app (HTTPS, certificado autofirmado) en segundo plano dentro del contenedor; si ya estaba en marcha, no se lanza otra
-# PowerShell 5.1 no tiene -SkipCertificateCheck: se acepta cualquier certificado y se fuerza TLS 1.2 (solo para la comprobación local)
+# PowerShell 5.1 no tiene -SkipCertificateCheck: se acepta el certificado propio SOLO en 127.0.0.1 y se fuerza TLS 1.2
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 # (un scriptblock como callback falla en PS 5.1 porque se ejecuta en otro hilo: se usa una clase C#)
 Add-Type @"
 using System.Net; using System.Security.Cryptography.X509Certificates;
-public class AceptaTodo : ICertificatePolicy { public bool CheckValidationResult(ServicePoint s, X509Certificate c, WebRequest r, int p) { return true; } }
+public class AceptaTodo : ICertificatePolicy { public bool CheckValidationResult(ServicePoint s, X509Certificate c, WebRequest r, int p) { return p == 0 || (r != null && r.RequestUri.IsLoopback); } }
 "@
 [System.Net.ServicePointManager]::CertificatePolicy = New-Object AceptaTodo
 $enMarcha = $false
@@ -57,3 +57,7 @@ Write-Host ""
 Write-Host "La primera vez, Chrome dirá 'La conexión no es privada' (el certificado es propio): pulsa 'Configuración avanzada' y 'Acceder a <IP> (sitio no seguro)'."
 Write-Host "Ya no hace falta chrome://flags: con HTTPS la cámara de la pestaña Tiempo real funciona. Si la IP cambia, se vuelve a lanzar este script."
 Write-Host "Al acabar: powershell -ExecutionPolicy Bypass -File demo_fin.ps1"
+
+# Si el script se ejecutó dentro de una consola abierta, no dejar nada cambiado en ella
+[System.Net.ServicePointManager]::CertificatePolicy = $null
+$env:APP_HOST = $null

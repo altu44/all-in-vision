@@ -4,6 +4,7 @@ Uso (dentro del contenedor):
     python src/app.py            # y abrir http://127.0.0.1:7860
 """
 import argparse
+import math
 from pathlib import Path
 
 import numpy as np
@@ -18,12 +19,16 @@ AYUDA = ("Abajo de la foto, las cartas del jugador; arriba, la mesa (póker) o e
 
 def _analizar(imagen_rgb, juego, rivales, modelo, bote, a_pagar, votacion=None, valor_previo=None, doblado=False):
     """Parte común de Foto y Tiempo real. Devuelve (imagen_rgb_anotada, markdown, datos, valor_mostrado)."""
+    # La imagen llega de la red: se rechazan formas raras y tamaños enormes antes de copiarla y dibujarla
+    if imagen_rgb.ndim != 3 or imagen_rgb.shape[2] != 3 or max(imagen_rgb.shape[:2]) > 4000:
+        raise ValueError("Imagen no válida o demasiado grande (máx. 4000 px por lado)")
+    bote, a_pagar = (min(max(0.0, v), 1e9) if math.isfinite(v) else 0.0 for v in (float(bote or 0), float(a_pagar or 0)))  # nunca negativos, inf ni nan
     bgr = np.ascontiguousarray(imagen_rgb[:, :, ::-1])  # Gradio da RGB; YOLO y cv2 usan BGR
     resultado = modelo.predict(source=bgr, imgsz=960, device="cpu", verbose=False)[0]
     # Semilla fija y 2000 simulaciones; con votación (tiempo real) solo cuentan las cartas estables
     datos = predecir.analizar_datos(cartas.desde_yolo(resultado), juego, max(1, min(5, int(rivales))), 2000,  # acotado: la API de Gradio acepta cualquier número
                                     semilla=0, votacion=votacion,
-                                    bote=max(0.0, float(bote or 0)), a_pagar=max(0.0, float(a_pagar or 0)),  # idem: nunca negativos
+                                    bote=bote, a_pagar=a_pagar,  # ya acotados arriba
                                     doblado=bool(doblado))
     anotada = np.ascontiguousarray(resultado.plot())
     objetivo = datos["prob"] if datos["prob"] is not None else datos["riesgo"]
@@ -120,7 +125,7 @@ def construir(modelo):
     lila = gr.themes.Color(c50="#f1ebf8", c100="#e3d9f1", c200="#d0c2e8", c300="#bba8dc", c400="#a995d3",
                            c500="#9882ca", c600="#7f69b0", c700="#665493", c800="#4d4070", c900="#352c4d", c950="#201a2f")
     tema = gr.themes.Base(primary_hue=lila, font=["Montserrat", "sans-serif"])
-    with gr.Blocks(title="All-In Vision") as demo:
+    with gr.Blocks(title="All-In Vision", delete_cache=(600, 600)) as demo:  # las fotos subidas se borran a los 10 min
         # El logo ya lleva el nombre y el subtítulo "YOLO · Visión Artificial · CEBANC"
         gr.HTML(f'<img src="{URL}/logo-horizontal.png" alt="All-In Vision"><p>{AYUDA}</p>', elem_id="cabecera")
         with gr.Tabs():
@@ -165,6 +170,7 @@ def construir(modelo):
                        [cam, juego_t, rivales_t, bote_t, a_pagar_t, estado, doblado_t], [salida_t, texto_t, estado],
                        stream_every=0.33, time_limit=120, concurrency_limit=1, show_progress="hidden")
             reiniciar_t.click(reiniciar, None, [salida_t, texto_t, estado])
+    demo.queue(max_size=10)  # cola acotada: nadie puede acumular peticiones sin fin
     return demo, tema, _css()
 
 
