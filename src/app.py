@@ -13,7 +13,7 @@ import numpy as np
 import cartas
 import predecir
 
-PESOS = "/proyecto/models/runs/mejora3_960/weights/best.pt"
+PESOS = "/proyecto/models/runs/mejora5_aumento/weights/best.pt"
 AYUDA = ("Abajo de la foto, las cartas del jugador; arriba, la mesa (póker) o el crupier (blackjack). "
          "La voz la genera tu navegador: no se envía nada a servicios externos.")
 

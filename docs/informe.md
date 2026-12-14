@@ -3,7 +3,7 @@
 **Detección de cartas con YOLO para póker y blackjack**
 Julen Altuna Torres y Daniel Magariño Baranda · Especialización en IA y Big Data · SAA, Unidad 5 · CEBANC · Diciembre de 2026
 
-> **Borrador.** Este archivo es el contenido del informe. La versión final se maqueta en PDF con la imagen de All-In Vision (portada, índice y paginación). Los huecos **[pendiente]** dependen de la mejora 5 (en curso), del test final y del vídeo de demo.
+> **Borrador.** Este archivo es el contenido del informe. La versión final se maqueta en PDF con la imagen de All-In Vision (portada, índice y paginación). Los huecos **[pendiente]** dependen del test final, del vídeo de demo y del porcentaje exacto de fotos propias en la mejora 5.
 
 ---
 
@@ -244,7 +244,7 @@ Cuatro ideas que no se quedan. Las dos primeras (R5 y TTA) se midieron sobre la 
 - **Mejora 4: giros y perspectiva.** Ajuste fino desde la mejora 3 añadiendo giros de ±10° y perspectiva 0,0005 en el aumento, para que el modelo viera cartas inclinadas. Empeora en todo: val propia 0,362 → 0,340, 23 originales 0,433 → 0,389 y val pública aumentada 0,793 → 0,755. En la val pública sin aumentar baja de 0,950 a 0,793 **con el mismo mAP50 (0,9998)**: encuentra las cartas igual, pero con **cajas más holgadas**. Explicación probable: al girar una imagen, Ultralytics gira también la caja y la vuelve a enderezar, y queda más grande que la esquina real; el modelo aprende entonces cajas grandes, y el mAP50-95 (que exige cajas ajustadas) cae. En el caso de uso acierta 2 fotos de 23 (frente a 5) y los errores silenciosos suben al 26,1 %. **Lección:** un aumento geométrico no es gratis cuando el objeto que se detecta es pequeño y la caja es ajustada. Se descarta y la mejora 5 evita giros y perspectiva.
 - **1280 px sin reentrenar.** Se predice con la mejora 3 a 1280 px por si ver las esquinas más grandes ayudaba. El mAP queda en empate (val propia 0,365 frente a 0,362; 23 originales 0,446 frente a 0,433; val pública aumentada 0,791 frente a 0,793) y la velocidad cae de 15,8 a 10,6 FPS. En el caso de uso la app se calla menos (abstenciones del 65,2 % al 39,1 %) y acierta una foto más (6/23), pero **se equivoca sin avisar casi el triple** (errores silenciosos del 13,0 % al 34,8 %). Como el error de mayor impacto es el silencioso (apartado 3), no compensa. **Lección:** más resolución al predecir no es lo mismo que entrenar con ella; se descarta y se queda 960 px.
 
-### 6.7 Mejora 3 (elegida): entrenar a 960 px
+### 6.7 Mejora 3: entrenar a 960 px
 *Código: `notebooks/04_mejora3_colab.ipynb`. Datos: `reports/entrenamiento/mejora3_960_val_elegir_960.csv`, `caso_uso_mejora3_val_propia_orig_resumen.csv` y `fps_formatos_mejora3.csv`.*
 
 La app y la evaluación predicen a 960 px, pero los modelos se entrenan a 640, y las esquinas de las cartas son pequeñas. La mejora 3 parte de la mejora 2 y la ajusta 10 épocas **a 960 px**, con los mismos datos (v4). Solo cambia la resolución y el tamaño del lote, que se ajusta solo a la memoria de la GPU.
@@ -258,25 +258,30 @@ La app y la evaluación predicen a 960 px, pero los modelos se entrenan a 640, y
 
 **Caso de uso (23 originales, umbral 0,25, con reglas):** 5 fotos totalmente correctas (frente a 2 de la mejora 2), 65,2 % de abstenciones (15/23) y **13,0 % de errores silenciosos** (3/23). **Velocidad:** 15,8 FPS en PyTorch (CPU, 960 px).
 
-**Elección: mejora 3, de momento.** Con el criterio fijado antes de entrenar gana en los dos primeros puntos (val propia 0,350 → 0,362 y val pública aumentada 0,788 → 0,793) y mantiene la velocidad. La subida es pequeña, pero en el caso de uso pasa de 2 a 5 fotos correctas sin subir los errores silenciosos. Sigue lejos del objetivo del 80 % de fotos correctas. Es la elegida **hasta que se mida la mejora 5**; el ganador entre las dos es el que se evalúa en el test.
+**Elección: mejora 3** (después superada por la mejora 5, apartado 6.8). Con el criterio fijado antes de entrenar gana en los dos primeros puntos (val propia 0,350 → 0,362 y val pública aumentada 0,788 → 0,793) y mantiene la velocidad. La subida es pequeña, pero en el caso de uso pasa de 2 a 5 fotos correctas sin subir los errores silenciosos. Sigue lejos del objetivo del 80 % de fotos correctas. La mejora 5 parte de ella.
 
-### 6.8 Mejora 5: aumento de las fotos propias
-*Código: `notebooks/06_mejora5_colab.ipynb` y `src/aumentar_test.py --sin-giros`. Estado: **en curso**.*
+### 6.8 Mejora 5 (elegida): aumento de las fotos propias
+*Código: `notebooks/06_mejora5_colab.ipynb` y `src/aumentar_test.py --sin-giros`. Datos: `reports/entrenamiento/mejora5_aumento_val_elegir_960.csv`, `caso_uso_mejora5_val_propia_orig_resumen.csv` y `fps_formatos_mejora5.csv`; evaluación en `models/02_evaluar_mejora5.ipynb`.*
 
 En la mejora 2 cada foto propia se repetía 5 veces **idéntica**, así que el modelo veía las mismas fotos una y otra vez. La mejora 5 parte de la mejora 3 y se ajusta 10 épocas a 960 px, pero cambia esas 5 copias por **la original más 20 variantes generadas antes de entrenar** (desenfoque, ruido, compresión JPEG, sombras, gamma, brillo y contraste, tono, escala y traslación). Se generan con `src/aumentar_test.py --sin-giros`, **sin rotación ni perspectiva**, por la lección de la mejora 4 (apartado 6.6). Con esto las fotos propias pasan de ~8 % a ~25-30 % del entrenamiento (porcentaje exacto **[pendiente]**). Las sesiones s01-s04 siguen fuera, con una comprobación (`assert`) en el notebook. Se entrena en Colab con otra cuenta, porque se agotó la cuota de GPU de la primera.
 
 | Conjunto (a 960) | Mejora 3 | Mejora 5 |
 |---|---|---|
-| Val propia (293 imágenes) mAP50-95 | 0,362 | **[pendiente]** |
-| Val propia, 23 originales, mAP50-95 | 0,433 | **[pendiente]** |
-| Val pública aumentada mAP50-95 | 0,793 | **[pendiente]** |
-| Caso de uso: fotos correctas / abstenciones / errores silenciosos | 5/23 · 65,2 % · 13,0 % | **[pendiente]** |
-| FPS (PyTorch) | 15,8 | **[pendiente]** |
+| Val propia (293 imágenes) mAP50-95 | 0,362 | **0,370** |
+| Val propia, 23 originales, mAP50-95 | 0,433 | **0,434** |
+| Val pública aumentada mAP50-95 | 0,793 | **0,795** |
+| Val pública mAP50-95 | **0,950** | 0,947 |
+| Caso de uso: fotos correctas / abstenciones / errores silenciosos | 5/23 · 65,2 % · **13,0 %** | **7/23 · 47,8 %** · 21,7 % |
+| FPS (PyTorch, medidas una detrás de otra) | 10,0 | 9,9 |
 
-**[pendiente: elección entre mejora 3 y mejora 5 con el criterio de siempre; el ganador pasa al test]**
+Los FPS de esta tabla son más bajos que los 15,8 del apartado 8 porque el portátil iba más lento ese día. Por eso se midieron los dos modelos seguidos, en las mismas condiciones. Tienen la misma arquitectura y van igual de rápidos.
+
+**Elección: mejora 5.** Con el criterio fijado antes de entrenar, gana en los dos primeros puntos (val propia 0,362 → 0,370 y val pública aumentada 0,793 → 0,795) y empata en velocidad. La subida es pequeña, pero es mayor que el empate de la prueba a 1280 px (+0,003). En el caso de uso se arriesga más: acierta 2 fotos más (7/23) y se calla menos (abstenciones del 65,2 % al 47,8 %), pero **se equivoca sin avisar en 2 fotos más** (errores silenciosos del 13,0 % al 21,7 %). Con 23 fotos, 2 fotos son poca muestra, y cambiar de criterio después de ver los resultados sería ajustarlo a lo que queremos. Nos quedamos con la mejora 5, que es la que pasa al test, y dejamos anotado este coste.
+
+**¿Es bueno un mAP50-95 de 0,37?** No hay una cifra universal: depende del problema y del tamaño de los objetos. Como referencia, en COCO (80 clases de fotos reales) el YOLO26n que usamos da 0,409 y el modelo más grande de la familia, YOLO26x, 0,575 ([documentación de Ultralytics](https://docs.ultralytics.com/models/yolo26)). En un dataset propio de un solo dominio suele tomarse más de 0,5 como bueno y más de 0,7 como muy bueno, aunque es una costumbre y no un estándar. Nuestro modelo da 0,947 en la val pública y 0,795 en la pública aumentada, pero 0,370 en nuestras fotos. Ahí su **mAP50 es 0,809**: encuentra las cartas y acierta la clase, pero las cajas no encajan al milímetro. Detectamos **esquinas de carta**, que en una foto de móvil miden pocos píxeles, así que un desvío pequeño baja mucho el solape (IoU) y el mAP50-95 lo castiga en los umbrales altos (hasta 0,95). Para jugar importa la clase, no la caja exacta. Por eso usamos el mAP50-95 para **comparar modelos entre sí** y medimos lo que importa al usuario con el caso de uso (fotos correctas y errores silenciosos).
 
 ## 7. Evaluación en el test reservado
-**[pendiente: se ejecuta una sola vez con el ganador entre la mejora 3 y la mejora 5]**
+**[pendiente: se ejecuta una sola vez con la mejora 5]**
 
 | Medida | Test, 84 originales | Test, variantes |
 |---|---|---|
@@ -317,7 +322,7 @@ Estrategia básica para 6 barajas, el crupier se planta con 17 blando, doblar co
 ### 8.4 Vídeo en tiempo real
 `src/predecir.py` recibe un vídeo, una foto o la webcam y hace YOLO → reglas → juego en cada fotograma. Guarda en caché el Monte Carlo (las mismas cartas se repiten muchos fotogramas) y aplica una **votación entre fotogramas**: una carta o un aviso solo cuenta si aparece en 3 de los últimos 5 fotogramas. En 40 fotogramas de un vídeo nuestro (baseline), la votación reduce los cambios de salida de 23 a 15 y los "vuelve a enfocar" de 13 a 8. A cambio, una carta nueva tarda 3 fotogramas en aparecer (~0,7 s a 4 FPS). Con `--guardar` genera el vídeo anotado de la demo.
 
-**FPS:** con la CPU libre, la inferencia del modelo actual (mejora 3) a 960 px tarda **63 ms por imagen (15,8 FPS)** en PyTorch (`fps_formatos_mejora3.csv`); la tabla de formatos de abajo es de la mejora 1 (69 ms, 14,5 FPS). Con la app completa (`predecir.py`, YOLO + reglas + juego + dibujar) medimos ~4 FPS, pero con un entrenamiento en marcha. Las dos cifras superan el objetivo de 3 FPS.
+**FPS:** con la CPU libre, la inferencia de la mejora 3 a 960 px tarda **63 ms por imagen (15,8 FPS)** en PyTorch (`fps_formatos_mejora3.csv`). El modelo elegido, la mejora 5, tiene la misma arquitectura y va igual de rápido: medidos seguidos el mismo día, 10,0 FPS la mejora 3 y 9,9 la mejora 5, con el portátil más lento (`fps_formatos_mejora5.csv`). la tabla de formatos de abajo es de la mejora 1 (69 ms, 14,5 FPS). Con la app completa (`predecir.py`, YOLO + reglas + juego + dibujar) medimos ~4 FPS, pero con un entrenamiento en marcha. Las dos cifras superan el objetivo de 3 FPS.
 
 **Formatos de exportación:** `src/medir_formatos.py` exporta la mejora 1 y mide cada formato en CPU (Intel i7-13620H, dentro de Docker, 960 px, mediana de 69 medidas sobre la val pública) y comprueba con la validación que no pierde precisión.
 
@@ -366,9 +371,9 @@ Para la demo en directo, `src/app.py` monta una app web con **Gradio**: se sube 
 - **Velocidad en CPU:** exportar a TFLite o CoreML para el móvil.
 - **App móvil nativa:** hoy la app web (apartado 8.5) se usa desde el navegador del móvil, pero el modelo corre en el portátil. Trabajo futuro: modelo dentro del móvil (TFLite o CoreML), vídeo continuo con la cámara y corrección por el usuario (aprendizaje activo).
 - **RT-DETR** entrenado en GPU, para completar la comparación.
-- **Más fotos reales:** la mejora 2 casi dobló el mAP en nuestras fotos con solo 126 fotos nuevas (apartado 6.5). Es la vía con más margen, y la mejora 5 prueba una variante barata: multiplicar con variantes las fotos que ya tenemos (apartado 6.8). El test se ejecuta **una sola vez**, con el modelo elegido en validación.
+- **Más fotos reales:** la mejora 2 casi dobló el mAP en nuestras fotos con solo 126 fotos nuevas (apartado 6.5). Es la vía con más margen, y la mejora 5 probó una variante barata, multiplicar con variantes las fotos que ya tenemos: mejora poco (0,362 → 0,370, apartado 6.8). Hacen falta fotos nuevas, no copias de las que hay. El test se ejecuta **una sola vez**, con el modelo elegido en validación.
 - **Aumentos geométricos:** los giros y la perspectiva empeoraron el modelo (mejora 4, apartado 6.6) porque agrandan las cajas. Habría que corregir las cajas tras girar, o girar solo las fotos antes de etiquetarlas.
-- **Abstenciones altas (65 % con la mejora 3):** vienen de cajas contradictorias del modelo. Emparejar las esquinas de una carta (R5) necesitaría el contorno de la carta para ser fiable; un modelo de segmentación o de detección de la carta entera lo permitiría.
+- **Abstenciones altas (48 % con la mejora 5; 65 % con la mejora 3):** vienen de cajas contradictorias del modelo. Emparejar las esquinas de una carta (R5) necesitaría el contorno de la carta para ser fiable; un modelo de segmentación o de detección de la carta entera lo permitiría.
 
 
 ---

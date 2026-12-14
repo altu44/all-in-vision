@@ -18,13 +18,13 @@ const RESULTADOS = {
   mejora1: { valPropia960: 0.194, valPublicaAum960: 0.774 },
   // Mejora 2 (126 fotos reales s05-s10): valPropia960 y valPublicaAum960 de las tablas de la mejora 2
   mejora2: { valPropia960: 0.350, valPublicaAum960: 0.788 },
-  // Mejora 3 (960 px en Colab), ELEGIDA hasta ahora: mejora3_960_val_elegir_960.csv y caso_uso_mejora3_val_propia_orig_resumen.csv
+  // Mejora 3 (960 px en Colab), superada por la mejora 5: mejora3_960_val_elegir_960.csv y caso_uso_mejora3_val_propia_orig_resumen.csv
   mejora3: { valPropia960: 0.362, valPublicaAum960: 0.793, correctas: "5/23", abstencion: 65.2, silenciosos: 13.0, fps: "15,8" },
   // Mejora 4 (giros y perspectiva, descartada) y mejora 3 predicha a 1280 px (descartada)
   mejora4: { valPropia960: 0.340, valPublicaAum960: 0.755, correctas: "2/23", silenciosos: 26.1 },
   m3_1280: { valPropia960: 0.365, valPublicaAum960: 0.791, correctas: "6/23", silenciosos: 34.8, fps: "10,6" },
-  // Mejora 5 (aumento offline de las fotos propias, Colab): en curso, se muestra en lila con valor()
-  mejora5: { valPropia960: null },
+  // Mejora 5 (aumento offline de las fotos propias, Colab), ELEGIDA: mejora5_aumento_val_elegir_960.csv y caso_uso_mejora5_val_propia_orig_resumen.csv
+  mejora5: { valPropia960: 0.370, valPublicaAum960: 0.795, correctas: "7/23", abstencion: 47.8, silenciosos: 21.7 },
   // Caso de uso en val propia, 23 originales (caso_uso_baseline_val_propia_orig_resumen.csv), en %
   casoUso: {
     etiqueta: "Baseline",
@@ -434,7 +434,7 @@ const nueva = (master, seccion) => {
     // Val pública y elección
     tarjeta(s, 5.9, 5.55, 6.83, 1.05, CLARO);
     T(s, [{ text: "Val pública aumentada: ", options: { bold: true } }, { text: `${num(b.valPublicaAum960)} → ${num(m1.valPublicaAum960)} → ${num(m2.valPublicaAum960)}`, options: { breakLine: true } },
-      { text: "Mejora 3 (960 px): ", options: { bold: true } }, { text: `${num(RESULTADOS.mejora3.valPropia960)} en val propia, la elegida hasta ahora` }],
+      { text: "Mejora 5 (elegida): ", options: { bold: true } }, { text: `${num(RESULTADOS.mejora5.valPropia960)} en val propia` }],
       { x: 6.15, y: 5.55, w: 6.4, h: 1.05, fontSize: 13, valign: "middle", paraSpaceAfter: 4 });
   }
 
@@ -474,15 +474,15 @@ const nueva = (master, seccion) => {
       marcoDeteccion(s, x + 0.15, 2.8, 2.6, 0.8, et);
       T(s, txt, { x: x + 0.25, y: 3.8, w: 2.45, h: 1.45, fontSize: 12, color: NEGRO_V });
     }
-    // Mejora 3 elegida y mejora 5 en curso
+    // Mejora 3 superada y mejora 5 elegida
     tarjeta(s, 0.6, 5.55, 6.0, 1.05, CLARO);
-    T(s, [{ text: "Elegida hasta ahora: mejora 3 (960 px)", options: { bold: true, breakLine: true } },
+    T(s, [{ text: "Superada: mejora 3 (960 px)", options: { bold: true, breakLine: true } },
       { text: `val propia ${num(m3.valPropia960, 3)} · ${m3.correctas} fotos correctas · ${m3.fps} FPS` }],
       { x: 0.85, y: 5.55, w: 5.5, h: 1.05, fontSize: 14, valign: "middle", paraSpaceAfter: 4 });
     tarjeta(s, 6.73, 5.55, 6.0, 1.05, CLARO);
-    await circuloIcono(s, fa.FaHourglassHalf, 6.95, 5.77, 0.6);
-    T(s, [{ text: "En curso: mejora 5", options: { bold: true, breakLine: true } },
-      { text: "20 variantes por foto propia, sin giros" }], { x: 7.75, y: 5.55, w: 2.9, h: 1.05, fontSize: 13, valign: "middle", paraSpaceAfter: 4 });
+    await circuloIcono(s, fa.FaCheck, 6.95, 5.77, 0.6);
+    T(s, [{ text: "Elegida: mejora 5", options: { bold: true, breakLine: true } },
+      { text: `20 variantes por foto, sin giros · ${m5.correctas} correctas, más errores silenciosos (${num(m5.silenciosos, 1)} %)` }], { x: 7.75, y: 5.55, w: 2.9, h: 1.05, fontSize: 13, valign: "middle", paraSpaceAfter: 4 });
     valor(s, m5.valPropia960, (v) => num(v, 3), 10.7, 5.6, 1.9, 0.95, 24);
   }
 
@@ -648,7 +648,7 @@ const nueva = (master, seccion) => {
     const s = nueva("CIERRE", "Cierre");
     s.addText("Lo que hemos aprendido", { placeholder: "title" });
     const ideas = ["El salto de dominio manda y se cura con datos reales: 0,179 → 0,350 con 126 fotos",
-      "Mejor callar que mentir: errores silenciosos del 100 % sin reglas al 13 % con la mejora 3 y reglas",
+      "Mejor callar que mentir: errores silenciosos del 100 % sin reglas al 22 % con la mejora 5 y reglas",
       "Medir con fotos propias por sesiones, y el test una sola vez"];
     ideas.forEach((t, i) => {
       const y = 1.9 + i * 1.1;

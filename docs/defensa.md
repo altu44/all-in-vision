@@ -1,6 +1,6 @@
 # Defensa: guion y preguntas probables
 
-> **Borrador (14-dic).** Lo marcado **[pendiente]** depende de la mejora 5 (en curso) y del test. Material para ensayar, no para entregar.
+> **Borrador (14-dic).** Lo marcado **[pendiente]** depende del test y del reparto del trabajo. Material para ensayar, no para entregar.
 
 Presentación: 15-20 min (objetivo ~18:30) + preguntas. Ritmo: ~130 palabras por minuto. Las notas completas de cada diapositiva están en el pptx (notas del orador) y en `presentacion/notas.js`.
 
@@ -23,12 +23,12 @@ Hilo: "de un modelo casi perfecto en el laboratorio a uno que funciona en una me
 | 11 | Mejor callar que mentir | Julen | 0:50 | Con reglas, errores silenciosos 100 % → 30 % |
 | 12 | Mejora 2: fotos reales | Julen | 1:10 | mAP 0,350; errores silenciosos 13 %; 2/23 correctas; 6↔9 en 0 |
 | 13 | Curva callar o equivocarse | Julen | 0:40 | El umbral solo cambia cómo falla; nos quedamos en 0,25 |
-| 14 | Lo que no funcionó | Dani | 1:10 | R5, TTA, giros (mejora 4) y 1280, cada uno con su lección; mejora 3 elegida hasta ahora; mejora 5 en curso **[pendiente]** |
+| 14 | Lo que no funcionó | Dani | 1:10 | R5, TTA, giros (mejora 4) y 1280, cada uno con su lección; mejora 5 elegida (val propia 0,370; 7/23 correctas, pero 5 errores silenciosos frente a 3) |
 | 15 | Lógica del juego | Dani | 0:40 | Monte Carlo, estrategia básica contrastada, Hi-Lo, 91 tests |
 | 16 | La app | Dani | 0:50 | Webcam del Pixel por USB (o móvil por wifi) + portátil sin internet; lobby de casino, blackjack que resuelve la mano (S17), "¿Por qué?", voz |
 | 17 | Demo en directo | Julen y Dani | 2:30 | Póker con la webcam del Pixel por USB, explicación y tabla, blackjack con resolución; plan B: móvil por wifi con https y, si falla todo, vídeo y capturas |
 | 18 | Vídeo: acierto y fallo | Dani | 0:50 | El fallo acaba en "vuelve a enfocar" |
-| 19 | Test final y FPS | Julen | 1:10 | Una sola vez **[pendiente]**, con el ganador entre mejora 3 y mejora 5; FPS mejora 3: 15,8 (mejora 2: ONNX 14,1, OpenVINO 10,5) |
+| 19 | Test final y FPS | Julen | 1:10 | Una sola vez **[pendiente]**, con la mejora 5; FPS 15,8 (misma arquitectura que la mejora 3, medidas seguidas: 10,0 frente a 9,9) |
 | 20 | Riesgo mínimo según el RIA | Dani | 0:40 | Riesgo mínimo; 3 medidas |
 | 21 | Lo que hemos aprendido | Julen | 0:50 | Datos reales · callar antes que mentir · test una vez |
 | | **Total** | | **~18:20** | Deja ~1:40 de margen sobre 20 min |
@@ -67,7 +67,7 @@ Lo medimos: 0,038 a 640, 0,179 a 960 y 0,176 a 1280, y a 1280 cae la val públic
 **Si la mejora 1 sube el mAP, ¿por qué decís que no mejora?**
 Sube el mAP (0,179 → 0,194), pero las fotos totalmente correctas siguen en 0 y los errores silenciosos con reglas suben del 30 % al 39 %. Está más segura de sí misma: salta menos veces una regla y responde más, sin acertar más. El mAP mide cajas; al jugador le importa la foto entera. Por eso fijamos la medida del caso de uso antes de entrenar.
 
-**¿Por qué se eligió la mejora 1 en su momento?** (después la superaron la mejora 2 y la mejora 3, elegida hasta ahora)
+**¿Por qué se eligió la mejora 1 en su momento?** (después la superaron las mejoras 2, 3 y 5; la 5 es la elegida)
 Porque el criterio lo fijamos **antes** de ver los resultados (mAP50-95 en val propia, luego val pública aumentada, luego FPS). Cambiarlo después sería ajustar el criterio al resultado. Lo contamos con honestidad y la mejora 2 se compara también con el caso de uso.
 
 **¿Qué es la mejora 2?**
@@ -79,11 +79,17 @@ Al girar, Ultralytics gira la caja y la vuelve a enderezar, y queda más grande 
 **¿Y predecir a 1280 px sin reentrenar?**
 Empata en mAP (0,365 frente a 0,362) y va a 10,6 FPS. En el caso de uso se calla menos pero los errores silenciosos pasan del 13 % al 35 %, y ese es el error que más nos importa. Descartado.
 
+**¿Qué es la mejora 5 y por qué la elegís si tiene más errores silenciosos?**
+Parte de la mejora 3 y cambia las 5 copias idénticas de cada foto propia por la original más 20 variantes (desenfoque, ruido, luz, escala…), sin giros. Gana en el criterio que fijamos antes de entrenar (val propia 0,362 → 0,370; pública aumentada 0,793 → 0,795) y va igual de rápida. En el caso de uso acierta 7/23 en vez de 5/23, pero se equivoca sin avisar en 5 fotos en vez de 3. Con 23 fotos, 2 fotos son poca muestra, y cambiar el criterio después de ver el resultado sería hacer trampa. Lo contamos como coste.
+
+**¿Un mAP50-95 de 0,37 es bueno?**
+No hay una cifra universal. Como referencia, el YOLO26n que usamos da 0,409 en COCO y el más grande de la familia, 0,575 (documentación de Ultralytics). En un dataset propio se suele tomar más de 0,5 como bueno, pero es una costumbre, no un estándar. En nuestras fotos el **mAP50 es 0,81**: encontramos las cartas y acertamos la clase. El mAP50-95 baja a 0,37 porque detectamos **esquinas**, que son objetos de pocos píxeles: un desvío pequeño baja mucho el solape y el mAP50-95 lo castiga en los umbrales altos (hasta 0,95). Para jugar importa la clase, no la caja exacta, y eso lo medimos con el caso de uso. En la val pública damos 0,947.
+
 **¿Por qué el test solo una vez?**
 Si miras el test para decidir, dejas de medir cómo funciona con fotos nuevas: el test se convierte en otra validación y el resultado sale optimista. Elegimos con la validación (s04) y el test se mira una vez al final.
 
 **¿Cuánto tarda en CPU? ¿Llega a tiempo real?**
-La inferencia del modelo actual (mejora 3) a 960 px son 63 ms (15,8 FPS) en PyTorch con la CPU libre; el objetivo era ≥ 3 FPS. Con la mejora 1 probamos ONNX y OpenVINO: misma precisión, pero en nuestra máquina no son más rápidos que PyTorch (13,1 y 9,8 FPS frente a 14,5).
+La inferencia a 960 px son 63 ms (15,8 FPS) en PyTorch con la CPU libre, medida con la mejora 3. La mejora 5 tiene la misma arquitectura: medidas seguidas el mismo día dan 10,0 y 9,9 FPS, con el portátil más lento; el objetivo era ≥ 3 FPS. Con la mejora 1 probamos ONNX y OpenVINO: misma precisión, pero en nuestra máquina no son más rápidos que PyTorch (13,1 y 9,8 FPS frente a 14,5).
 
 ### Lógica y producto
 **¿Qué hacen las reglas R1-R4?**

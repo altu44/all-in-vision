@@ -27,11 +27,11 @@ YOLO solo hace la visión. Las probabilidades y la estrategia son código aparte
 | Baseline con MLflow | ✅ Hecho: `notebooks/02_entrenamiento.ipynb` (val propia 0,179) |
 | Mejora 1: aumento de escala | ✅ Medida: val propia 0,179 → 0,194, pero 0 fotos correctas |
 | Mejora 2: 126 fotos reales nuevas (Colab) | ✅ Medida: val propia 0,350, 2/23 fotos correctas |
-| **Mejora 3: ajuste a 960 px (Colab)** | ✅ **Elegida hasta ahora**: val propia 0,362, 5/23 correctas, 13,0 % de errores silenciosos, **15,8 FPS** (PyTorch, CPU) |
+| Mejora 3: ajuste a 960 px (Colab) | ✅ Medida, superada por la mejora 5: val propia 0,362, 5/23 correctas, 13,0 % de errores silenciosos, **15,8 FPS** (PyTorch, CPU) |
 | Mejora 4: giros y perspectiva | ❌ Descartada: las cajas se agrandan al girar y todo empeora (0,362 → 0,340) |
 | Predecir la mejora 3 a 1280 px | ❌ Descartado: mAP en empate, 10,6 FPS y los errores silenciosos suben del 13 % al 35 % |
-| Mejora 5: 20 variantes por foto propia, sin giros (Colab) | ⏳ En curso: `notebooks/06_mejora5_colab.ipynb` |
-| Test final (s01-s03, 84 fotos) | ⏳ Pendiente, **se ejecuta una sola vez** con el ganador entre la mejora 3 y la 5 (`models/03_test_final.ipynb`) |
+| **Mejora 5: 20 variantes por foto propia, sin giros (Colab)** | ✅ **Elegida**: val propia **0,370**, pública aumentada 0,795, 7/23 correctas, 21,7 % de errores silenciosos (3 → 5 fotos), misma velocidad que la mejora 3 (`notebooks/06_mejora5_colab.ipynb`) |
+| Test final (s01-s03, 84 fotos) | ⏳ Pendiente, **se ejecuta una sola vez** con la mejora 5 (`models/03_test_final.ipynb`) |
 | Comparación YOLO frente a DETR | ✅ Medida en CPU: [comparación](docs/comparacion_yolo_detr.md) (sin entrenar DETR) |
 | Lógica de póker y blackjack | ✅ Hecho: [lógica del juego](docs/logica_juego.md) · 91 pruebas |
 | Análisis de riesgo según el RIA | ✅ Hecho: [riesgo mínimo](docs/riesgo_ria.md) |
@@ -118,7 +118,7 @@ Los `.pt` entrenados **no están en git** (pesan y `*.pt` está en `.gitignore`)
 1. **Reproducirlos en Colab:** `notebooks/03_mejora2_colab.ipynb` → `notebooks/04_mejora3_colab.ipynb` (la mejora 3 parte de la 2). Necesitan una **clave de Roboflow** (`ROBOFLOW_API_KEY`, nunca en git) y acceso a nuestro dataset propio v4, que es privado. Sin esa clave solo se puede reproducir el baseline con `notebooks/02_entrenamiento.ipynb`.
 2. **Descargarlos** de un enlace que se añadirá al publicar la versión final: **[enlace de descarga: pendiente]**.
 
-Los ejemplos de abajo usan los pesos de la mejora 3 en `models/runs/mejora3_960/weights/best.pt` (el baseline queda como referencia, no como modelo de uso).
+Los ejemplos de abajo usan los pesos de la mejora 5 en `models/runs/mejora5_aumento/weights/best.pt` (el baseline queda como referencia, no como modelo de uso).
 
 ## Entrenamiento
 
@@ -151,7 +151,7 @@ docker compose exec jupyter python /proyecto/src/predecir.py --fuente /proyecto/
 docker compose exec jupyter python /proyecto/src/predecir.py --fuente /proyecto/data/propias/demo/clip.mp4 --juego poker --guardar /proyecto/data/propias/demo/salida.mp4
 
 # Curva "callar o equivocarse" (barrido del umbral de confianza; luego src/graficar_barrido.py --csv ..._barrido.csv)
-docker compose exec jupyter python /proyecto/src/caso_de_uso.py --pesos models/runs/mejora3_960/weights/best.pt --carpeta data/propias/val_propia --patron "*_orig*" --imgsz 960 --barrido --salida reports/entrenamiento/caso_uso_mejora3_val_propia_orig.csv
+docker compose exec jupyter python /proyecto/src/caso_de_uso.py --pesos models/runs/mejora5_aumento/weights/best.pt --carpeta data/propias/val_propia --patron "*_orig*" --imgsz 960 --barrido --salida reports/entrenamiento/caso_uso_mejora5_val_propia_orig.csv
 
 # Pruebas (91; la lógica no necesita Docker ni YOLO)
 python -m unittest discover -s tests -v
@@ -170,12 +170,12 @@ aviso: 3D (0.65) descartada: se solapa con 2D (0.80)
 30 fotogramas | YOLO 230 ms/fot | lógica 0 ms/fot | 4.35 FPS medios
 ```
 
-El modelo confunde el 3♦ con un 2♦ en las dos esquinas, y en una de ellas también ve el 3♦. Las dos clases compiten por la misma esquina, así que la regla R1 da el aviso y la app no da una recomendación equivocada. Los FPS de este ejemplo están medidos en CPU con un entrenamiento en marcha; con la CPU libre, la mejora 3 va a 15,8 FPS (solo YOLO, PyTorch).
+El modelo confunde el 3♦ con un 2♦ en las dos esquinas, y en una de ellas también ve el 3♦. Las dos clases compiten por la misma esquina, así que la regla R1 da el aviso y la app no da una recomendación equivocada. Los FPS de este ejemplo están medidos en CPU con un entrenamiento en marcha; con la CPU libre, el modelo va a 15,8 FPS (solo YOLO, PyTorch; medido con la mejora 3, que tiene la misma arquitectura que la 5).
 
 **Entrada y salida de ejemplo** (foto del dataset público, no nuestra): `examples/entrada/carta_publica.jpg` produce `examples/salida/carta_publica_resultado.jpg` (cajas) y `.txt` (texto de la app): jugador 6♦ 8♠ (14) contra un 5♣ del crupier → **plantarse**. Con una foto suelta se usa `--votos 1/1`, porque la votación por defecto (3 de 5) necesita varios fotogramas.
 
 ```bash
-docker compose exec jupyter python /proyecto/src/predecir.py --fuente examples/entrada/carta_publica.jpg --juego blackjack --votos 1/1 --pesos models/runs/mejora3_960/weights/best.pt --guardar examples/salida/carta_publica_resultado.jpg
+docker compose exec jupyter python /proyecto/src/predecir.py --fuente examples/entrada/carta_publica.jpg --juego blackjack --votos 1/1 --pesos models/runs/mejora5_aumento/weights/best.pt --guardar examples/salida/carta_publica_resultado.jpg
 ```
 
 ## App web (demo en directo)
@@ -209,7 +209,7 @@ all-in-vision/
 │   ├── 03_mejora2_colab.ipynb  ← mejora 2 en Google Colab (GPU)
 │   ├── 04_mejora3_colab.ipynb  ← mejora 3 (960 px)
 │   ├── 05_mejora4_colab.ipynb  ← mejora 4 (giros; descartada)
-│   └── 06_mejora5_colab.ipynb  ← mejora 5 (20 variantes por foto, sin giros; en curso)
+│   └── 06_mejora5_colab.ipynb  ← mejora 5 (20 variantes por foto, sin giros; elegida)
 ├── src/aumentar_test.py     ← genera las variantes de nuestras fotos (val propia y test)
 ├── src/cartas.py            ← limpia las detecciones de YOLO con las reglas de la baraja
 ├── src/poker.py             ← Texas Hold'em: evaluar manos, probabilidad de ganar y recomendación
