@@ -198,7 +198,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--fuente", required=True, help="vídeo, foto o número de webcam (0)")
     ap.add_argument("--juego", required=True, choices=["poker", "blackjack"])
-    ap.add_argument("--pesos", default="/proyecto/models/runs/mejora1_escala/weights/best.pt")
+    ap.add_argument("--pesos", default="/proyecto/models/runs/mejora2_fotos_reales/weights/best.pt")
     ap.add_argument("--imgsz", type=int, default=960)
     ap.add_argument("--rivales", type=int, default=1)
     ap.add_argument("--max-fotogramas", type=int, default=None)

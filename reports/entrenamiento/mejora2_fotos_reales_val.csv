@@ -1,0 +1,2 @@
+,precisión,recall,mAP50,mAP50-95
+val (público),0.9968,0.9974,0.9999,0.9577

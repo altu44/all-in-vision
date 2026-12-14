@@ -1,0 +1,4 @@
+formato,ms_mediana,fps,tamano_MB,n_medidas,nota,map50_95
+pytorch,64.7,15.45,5.5,69,"mejora 2, CPU libre",0.9578
+onnx,70.9,14.1,10.1,69,"mejora 2, CPU libre",0.959
+openvino,94.9,10.54,10.2,69,"mejora 2, CPU libre",0.959

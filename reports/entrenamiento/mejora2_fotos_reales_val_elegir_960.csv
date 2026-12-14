@@ -1,0 +1,4 @@
+,precisión,recall,mAP50,mAP50-95
+val_propia (293 imgs),0.7305,0.7262,0.7665,0.3502
+val_propia_original (23 imgs),0.7725,0.8386,0.8575,0.436
+val_publica_aumentada (2020 imgs),0.99,0.9879,0.9949,0.7875
