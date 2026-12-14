@@ -318,10 +318,11 @@ const nueva = (master, seccion) => {
       T(s, herr[i][1], { x: x + 0.25, y: 2.85, w: w - 0.4, h: 0.4, fontSize: 18, bold: true });
       T(s, herr[i][2], { x: x + 0.25, y: 3.35, w: w - 0.45, h: 1.3, fontSize: 14, color: NEGRO_V });
     }
-    // Recuadro para que lo rellenen ellos
+    // Recuadro oscuro con el reparto del trabajo
     tarjeta(s, 0.6, 5.05, 12.13, 1.55, NEGRO_V);
     T(s, "REPARTO DEL TRABAJO", { x: 0.9, y: 5.25, w: 11.5, h: 0.3, fontSize: 12, bold: true, color: GRIS_V });
-    T(s, "[pendiente: quién hizo qué]", { x: 0.9, y: 5.75, w: 11.5, h: 0.6, fontSize: 24, bold: true, color: LILA, valign: "middle" });
+    T(s, "Todo en pareja: decisiones, código, entrenamientos e informe. Los dos hicimos y etiquetamos fotos (con dos barajas); las mejoras 2 a 4 se entrenaron con la cuenta de Colab de Julen y la 5 con la de Dani.",
+      { x: 0.9, y: 5.6, w: 11.5, h: 0.9, fontSize: 15, color: BLANCO, valign: "middle" });
   }
 
   // ─── 9. Baseline: salto de dominio ───

@@ -1,6 +1,6 @@
 # Defensa: guion y preguntas probables
 
-> **Borrador (14-dic).** Lo marcado **[pendiente]** depende del reparto del trabajo. Material para ensayar, no para entregar.
+> Material para ensayar, no para entregar.
 
 Presentación: 15-20 min (objetivo ~18:30) + preguntas. Ritmo: ~130 palabras por minuto. Las notas completas de cada diapositiva están en el pptx (notas del orador) y en `presentacion/notas.js`.
 
@@ -17,7 +17,7 @@ Hilo: "de un modelo casi perfecto en el laboratorio a uno que funciona en una me
 | 5 | Antes de entrenar, fijamos qué es acertar | Dani | 0:50 | Éxito = >= 80 % de fotos correctas y >= 3 FPS; peor error 6↔9 |
 | 6 | Datos: sintéticas y nuestras | Dani | 1:00 | Particiones por sesión; la mejora 2 metió 126 fotos reales s05-s10, nunca s01-s04 |
 | 7 | YOLO frente a DETR | Dani | 0:40 | 71 ms frente a 654 ms en CPU: tiempo real, YOLO |
-| 8 | Cómo trabajamos | Dani | 0:40 | Docker, MLflow, Colab (mejoras 2 a 5), Git/GitHub; reparto del trabajo **[pendiente]** |
+| 8 | Cómo trabajamos | Dani | 0:40 | Docker, MLflow, Colab (mejoras 2 a 5), Git/GitHub; todo en pareja (Colab: m2-m4 Julen, m5 Dani) |
 | 9 | Baseline | Julen | 0:50 | Salto de dominio: 0,959 → 0,038; a 960 px, 0,179 |
 | 10 | Mejora 1 | Julen | 0:40 | Solo `scale`; 0,179 → 0,194 pero 0 fotos correctas |
 | 11 | Mejor callar que mentir | Julen | 0:50 | Con reglas, errores silenciosos 100 % → 30 % |
@@ -131,7 +131,7 @@ Quitamos el GPS, no salen personas identificables y las fotos propias no se publ
 Más fotos reales etiquetadas (es lo que más mueve el resultado), un modelo más grande o RT-DETR con GPU, y la app móvil con lectura en voz alta.
 
 **¿Cómo os habéis repartido el trabajo?**
-**[pendiente: lo decidís Julen y Dani]**. Que cada uno sepa explicar todo el flujo.
+Lo hemos hecho todo en pareja: decisiones, código, entrenamientos e informe. Los dos hicimos y etiquetamos fotos, cada uno con su baraja. Las mejoras 2 a 4 se entrenaron con la cuenta de Colab de Julen y la 5 con la de Dani, porque se agotó la cuota de GPU. Por eso los dos sabemos explicar todo el flujo.
 
 **¿Qué ha sido lo más difícil?**
 Aceptar que un mAP de 0,96 no significaba nada en nuestras fotos, y medir lo que importa al usuario (fotos correctas, abstenciones y errores silenciosos) en lugar de quedarnos con el mAP.
