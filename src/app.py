@@ -35,7 +35,7 @@ def _analizar(imagen_rgb, juego, rivales, modelo, bote, a_pagar, votacion=None, 
     # Barra suave como en el vídeo (sube un 25 % hacia el valor real); sin estado previo, salta directa
     valor = objetivo if valor_previo is None or objetivo is None else valor_previo + 0.25 * (objetivo - valor_previo)
     predecir.dibujar_marcador(anotada, datos, valor)
-    lineas = [f"**{l}**" if l.startswith(("recomendación", "jugada")) else l for l in datos["lineas"]]
+    lineas = [f"**{l}**" if l.startswith(("recomendación", "jugada", "resultado")) else l for l in datos["lineas"]]
     md = "\n".join(f"- {l}" for l in lineas)
     if datos["porque"]:
         md += "\n\n**¿Por qué?**\n" + "\n".join(f"- {l}" for l in datos["porque"])
@@ -87,6 +87,35 @@ JS_VOZ = """(frase, voz) => {
 }"""
 
 
+def _abanico():
+    """Abanico de 4 cartas planas en SVG (J, Q, K, A) con una caja de detección lila sobre el As, como en el logo."""
+    cartas_svg = ""
+    for ang, ind, palo, color in ((-24, "J", "♣", "#204232"), (-8, "Q", "♦", "#665493"),
+                                  (8, "K", "♥", "#665493"), (24, "A", "♠", "#204232")):
+        cartas_svg += (f'<g transform="rotate({ang})"><rect x="-42" y="-140" width="84" height="118" rx="10" fill="#fff" stroke="#88B0A7"/>'
+                       f'<text x="-33" y="-118" font-size="18" font-weight="700" fill="{color}">{ind}</text>'
+                       f'<text x="-33" y="-100" font-size="16" fill="{color}">{palo}</text>'
+                       f'<text x="0" y="-62" font-size="40" text-anchor="middle" fill="{color}">{palo}</text></g>')
+    # Caja de detección sobre el As (última carta, la de delante) con su etiqueta
+    cartas_svg += ('<g transform="rotate(24)"><rect x="-46" y="-144" width="92" height="126" rx="6" fill="none" stroke="#9882CA" stroke-width="3"/>'
+                   '<rect x="-46" y="-166" width="78" height="22" rx="4" fill="#fff" stroke="#9882CA" stroke-width="2"/>'
+                   '<text x="-40" y="-150" font-size="12" font-weight="700" fill="#204232">A♠ 0.97</text></g>')
+    return ('<svg class="abanico" viewBox="-10 -200 320 230" role="img" aria-label="Abanico de cartas con una detección">'
+            f'<g transform="translate(150 20)">{cartas_svg}</g></svg>')
+
+
+# El logo ya lleva el nombre y el subtítulo "YOLO · Visión Artificial · CEBANC"
+def _cabecera_html():
+    return (f'<div class="lobby"><div class="lobby-txt"><div class="logo-tarjeta"><img src="{URL}/logo-horizontal.png" alt="All-In Vision"></div>'
+            '<h1 class="titular">Tu mesa, leída por YOLO</h1>'
+            '<p class="subtitulo">Póker y blackjack: probabilidades y jugada al instante</p>'
+            '<div class="chips"><span class="chip">+18</span><span class="chip">Sin dinero real</span>'
+            f'<span class="chip">Funciona sin internet</span></div></div>{_abanico()}</div>')
+
+
+PIE = (f'<p>{AYUDA}</p><p>All-In Vision · YOLO · Visión Artificial · CEBANC · '
+       'Herramienta de aprendizaje: no usar en partidas con dinero real</p>')
+
 ESTATICO = Path(__file__).resolve().parent / "estatico"  # logo y fuentes Montserrat locales (la demo funciona sin internet)
 URL = "/gradio_api/file=" + ESTATICO.as_posix()  # así sirve Gradio 6 los ficheros permitidos con set_static_paths
 
@@ -109,12 +138,72 @@ def _css():
     #explicacion .prose th{background:#204232 !important;color:#fff !important}
     #explicacion .prose tr:nth-child(even) td{background:#F1EBF8}
     .gradio-container .block,.gradio-container .form{background:#fff;border:0;border-radius:18px;box-shadow:none}
-    #cabecera{background:transparent !important;display:flex;align-items:center;gap:24px;padding:8px 0}
-    #cabecera img{height:120px}
-    #cabecera p{color:#223C31;font-weight:400;margin:0}
     button.primary{background:#204232 !important;color:#D4DED6 !important;border-radius:12px}
     input[type=radio]:checked,input[type=checkbox]:checked{background-color:#9882CA !important;border-color:#9882CA !important}
     input[type=range]{accent-color:#9882CA}
+
+    /* --- Cabecera "lobby": tapete verde con logo, titular, abanico de cartas y chips --- */
+    #cabecera{background:#204232 !important;border-radius:22px;padding:0 !important;overflow:hidden;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23D4DED6' fill-opacity='.06' font-size='34' font-family='sans-serif'%3E%3Ctext x='10' y='40'%3E%E2%99%A0%3C/text%3E%3Ctext x='70' y='60'%3E%E2%99%A5%3C/text%3E%3Ctext x='15' y='105'%3E%E2%99%A6%3C/text%3E%3Ctext x='75' y='112'%3E%E2%99%A3%3C/text%3E%3C/g%3E%3C/svg%3E") !important}
+    #cabecera .lobby{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:28px 32px}
+    #cabecera .lobby-txt{flex:1 1 380px;min-width:0}
+    #cabecera .logo-tarjeta{display:inline-block;background:#D4DED6;border-radius:16px;padding:10px 16px;margin-bottom:18px}
+    #cabecera .logo-tarjeta img{height:72px;display:block}
+    #cabecera h1.titular{font-size:2.6rem;line-height:1.1;font-weight:700;color:#D4DED6 !important;margin:0 0 10px}
+    #cabecera p.subtitulo{font-size:1.1rem;font-weight:300;color:#D4DED6 !important;margin:0 0 18px}
+    #cabecera .chips{display:flex;flex-wrap:wrap;gap:8px}
+    #cabecera .chip{border:1.5px solid #88B0A7;border-radius:999px;padding:5px 14px;font-size:.85rem;font-weight:500;color:#D4DED6 !important}
+    #cabecera .abanico{flex:0 1 330px;width:330px;max-width:100%;height:auto}
+    #cabecera .abanico text{font-family:Montserrat,'Segoe UI Symbol',sans-serif}
+
+    /* --- Pestañas como pastillas --- */
+    .tab-container,.tab-wrapper{border:0 !important}
+    .tab-container::after{display:none !important}
+    button[role=tab]{border-radius:999px !important;padding:10px 26px !important;font-size:1.05rem;font-weight:700;
+      color:#204232 !important;background:#fff !important;border:2px solid #204232 !important;margin-right:10px}
+    button[role=tab].selected,button[role=tab][aria-selected=true]{background:#204232 !important;color:#D4DED6 !important}
+
+    /* --- Selector de juego como dos fichas grandes --- */
+    .fichas .wrap{display:grid !important;grid-template-columns:1fr 1fr;gap:12px}
+    .fichas label{display:flex;justify-content:center;align-items:center;min-height:64px;border:3px solid #D0E3D0 !important;
+      border-radius:18px !important;background:#fff !important;font-size:1.2rem;cursor:pointer;color:#204232}
+    .fichas label span{font-size:1.2rem;font-weight:700;color:#204232 !important}
+    .fichas label input{position:absolute;opacity:0;pointer-events:none}
+    .fichas label:has(input:checked){border-color:#9882CA !important;background:#F1EBF8 !important}
+    .fichas label:focus-within{outline:3px solid #10495A;outline-offset:2px}
+
+    /* --- Botones: Analizar como ficha de casino; secundarios con borde verde --- */
+    button.primary.ficha{font-size:1.25rem;letter-spacing:.18em;text-transform:uppercase;padding:18px 24px;border-radius:999px !important;
+      outline:2px dashed #D4DED6;outline-offset:-8px;transition:transform .15s,box-shadow .15s}
+    button.primary.ficha:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(32,66,50,.25)}
+    button.secondary{background:#fff !important;color:#204232 !important;border:2px solid #204232 !important;border-radius:999px !important}
+
+    /* --- Resultado: marcador y panel del crupier --- */
+    .tarjeta-resultado{gap:0 !important}
+    .marcador-caja,.marcador-caja .html-container{padding:0 !important;background:transparent !important}
+    .tarjeta-resultado .image-container,.tarjeta-resultado .block:has(.image-container){border-radius:0 0 18px 18px}
+    span[data-testid=block-info]{font-weight:700;color:#204232}
+    button[role=tab]::after{display:none !important}
+    .marcador{background:#204232;color:#D4DED6 !important;letter-spacing:.25em;font-weight:700;text-align:center;
+      padding:10px;border-radius:18px 18px 0 0}
+    #explicacion{background:#fff;border-radius:0 0 18px 18px;margin-top:12px}
+    #explicacion li:first-child strong,#explicacion strong{font-size:1.25rem}
+    #explicacion table strong{font-size:inherit}
+
+    /* --- Pie --- */
+    #pie{background:transparent !important;text-align:center;font-size:.8rem;color:#223C31 !important;padding:6px 0 18px}
+
+    @media (max-width:640px){
+      .gradio-container{padding-left:12px !important;padding-right:12px !important;min-width:0 !important}
+      .gradio-container .row,.gradio-container .column{min-width:0 !important;max-width:100% !important}
+      #cabecera .lobby{padding:18px 16px}
+      #cabecera .abanico{display:none}
+      #cabecera h1.titular{font-size:1.6rem}
+      #cabecera .logo-tarjeta img{height:52px}
+      button[role=tab]{padding:8px 16px !important;font-size:.95rem;margin-right:6px}
+      button.primary,button.secondary{width:100%}
+      button.primary.ficha{letter-spacing:.1em}
+    }
     """
 
 
@@ -126,50 +215,52 @@ def construir(modelo):
                            c500="#9882ca", c600="#7f69b0", c700="#665493", c800="#4d4070", c900="#352c4d", c950="#201a2f")
     tema = gr.themes.Base(primary_hue=lila, font=["Montserrat", "sans-serif"])
     with gr.Blocks(title="All-In Vision", delete_cache=(600, 600)) as demo:  # las fotos subidas se borran a los 10 min
-        # El logo ya lleva el nombre y el subtítulo "YOLO · Visión Artificial · CEBANC"
-        gr.HTML(f'<img src="{URL}/logo-horizontal.png" alt="All-In Vision"><p>{AYUDA}</p>', elem_id="cabecera")
+        gr.HTML(_cabecera_html(), elem_id="cabecera")
         with gr.Tabs():
-          with gr.Tab("Foto"):
+          with gr.Tab("📷 Foto"):
             with gr.Row():
                 with gr.Column():
-                    foto = gr.Image(sources=["upload", "webcam"], type="numpy", label="Foto de la mesa")
-                    juego = gr.Radio([("Póker", "poker"), ("Blackjack", "blackjack")],
-                                     value="poker", label="Juego")
+                    foto = gr.Image(sources=["upload", "webcam"], type="numpy", label="Foto de la mesa", height="60vh")
+                    juego = gr.Radio([("♠ Póker", "poker"), ("♥ Blackjack", "blackjack")],
+                                     value="poker", label="Juego", elem_classes=["fichas"])
                     rivales = gr.Slider(1, 5, value=1, step=1, label="Rivales (solo póker)")
                     bote = gr.Number(value=0, minimum=0, label="Bote (solo póker)")
                     a_pagar = gr.Number(value=0, minimum=0, label="A pagar (solo póker)")
                     doblado = gr.Checkbox(value=False, label="He doblado (solo blackjack)")
                     voz = gr.Checkbox(value=True, label="Leer en voz alta")
-                    boton = gr.Button("Analizar", variant="primary")
-                with gr.Column():
-                    salida = gr.Image(label="Resultado", type="numpy")
+                    boton = gr.Button("Analizar", variant="primary", elem_classes=["ficha"])
+                with gr.Column(elem_classes=["tarjeta-resultado"]):
+                    gr.HTML('<div class="marcador">RESULTADO</div>', elem_classes=["marcador-caja"])
+                    salida = gr.Image(show_label=False, type="numpy", height="60vh")
                     texto = gr.Markdown(elem_id="explicacion")
             frase = gr.Textbox(visible=False)
             boton.click(lambda i, j, r, b, a, d: procesar(i, j, r, modelo, b, a, d),
                         [foto, juego, rivales, bote, a_pagar, doblado],
                         [salida, texto, frase]).then(None, [frase, voz], None, js=JS_VOZ)
-          with gr.Tab("Tiempo real"):
+          with gr.Tab("🎥 Tiempo real"):
             # La cámara del navegador manda ~3 fotogramas/s; sin voz (se repetiría en cada fotograma)
             with gr.Row():
                 with gr.Column():
                     # Cámara trasera del móvil y sin espejo (el texto de las cartas no debe invertirse)
-                    cam = gr.Image(sources=["webcam"], streaming=True, type="numpy", label="Cámara",
+                    cam = gr.Image(sources=["webcam"], streaming=True, type="numpy", label="Cámara", height="60vh",
                                    webcam_options=gr.WebcamOptions(mirror=False, constraints={"video": {"facingMode": "environment"}}))
-                    juego_t = gr.Radio([("Póker", "poker"), ("Blackjack", "blackjack")],
-                                       value="poker", label="Juego")
+                    juego_t = gr.Radio([("♠ Póker", "poker"), ("♥ Blackjack", "blackjack")],
+                                       value="poker", label="Juego", elem_classes=["fichas"])
                     rivales_t = gr.Slider(1, 5, value=1, step=1, label="Rivales (solo póker)")
                     bote_t = gr.Number(value=0, minimum=0, label="Bote (solo póker)")
                     a_pagar_t = gr.Number(value=0, minimum=0, label="A pagar (solo póker)")
                     doblado_t = gr.Checkbox(value=False, label="He doblado (solo blackjack)")
                     reiniciar_t = gr.Button("Reiniciar (nueva mano)")
-                with gr.Column():
-                    salida_t = gr.Image(label="Resultado", type="numpy")
+                with gr.Column(elem_classes=["tarjeta-resultado"]):
+                    gr.HTML('<div class="marcador">RESULTADO</div>', elem_classes=["marcador-caja"])
+                    salida_t = gr.Image(show_label=False, type="numpy", height="60vh")
                     texto_t = gr.Markdown(elem_id="explicacion")
             estado = gr.State(None)  # votación y barra de ESTE usuario
             cam.stream(lambda i, j, r, b, a, s, d: transmitir(i, j, r, modelo, b, a, s, d),
                        [cam, juego_t, rivales_t, bote_t, a_pagar_t, estado, doblado_t], [salida_t, texto_t, estado],
                        stream_every=0.33, time_limit=120, concurrency_limit=1, show_progress="hidden")
             reiniciar_t.click(reiniciar, None, [salida_t, texto_t, estado])
+        gr.HTML(PIE, elem_id="pie")
     demo.queue(max_size=10)  # cola acotada: nadie puede acumular peticiones sin fin
     return demo, tema, _css()
 

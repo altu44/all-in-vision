@@ -57,6 +57,22 @@ class TestEsBlackjack(unittest.TestCase):
         self.assertFalse(bj.es_blackjack(["10H", "JC"]))       # 20
 
 
+class TestResolver(unittest.TestCase):
+    def test_resultados(self):
+        r = lambda m, c, **kw: bj.resolver(m, c, **kw)[0]
+        j19 = ["7H", "AC", "2C", "9H"]
+        self.assertEqual(r(j19, ["8C", "7D", "10D"]), "gana")        # captura: crupier 25
+        self.assertEqual(r(j19, ["10C", "7D"]), "gana")              # 19 contra 17
+        self.assertEqual(r(["10H", "7C"], ["10C", "7D"]), "empate")
+        self.assertEqual(r(j19, ["10C", "5D"]), "crupier_pide")      # 15 < 17
+        self.assertEqual(r(["AH", "6C"], ["AC", "6D"]), "empate")    # 17 blando: se planta
+        self.assertEqual(r(["10H", "6C", "9D"], ["10C", "5D", "KD"]), "pierde")  # los dos se pasan
+        self.assertEqual(bj.resolver(["AD", "KC"], ["10C", "7D"]), ("gana", "blackjack natural: se paga 3 a 2"))
+        self.assertEqual(r(["AD", "KC"], ["10C", "7D"], separada=True), "gana")  # 21 contra 17, normal
+        self.assertEqual(r(["10H", "QC"], ["AS", "KD"]), "pierde")   # blackjack del crupier
+        self.assertEqual(r(["AD", "KC"], ["AS", "KD"]), "empate")
+
+
 class TestProbPasarse(unittest.TestCase):
     def test_valores(self):
         self.assertEqual(bj.prob_pasarse(["10H", "2C"]), 4 / 13)   # duro 12: 10, J, Q, K

@@ -80,6 +80,38 @@ def _blackjack_varias_manos(datos, manos, crupier, doblado):
             "frase": f"Tienes {len(manos)} manos contra un {crupier}. " + " ".join(frases), "porque": porque}
 
 
+_RESULTADO = {"gana": ("¡ganas!", "Ganas"), "pierde": ("pierdes", "Pierdes"), "empate": ("empate", "Empate"),
+              "crupier_pide": ("espera al crupier", "Espera al crupier")}
+
+
+def _resolucion(datos, manos, crupier, doblado):
+    """Blackjack con 2 o más cartas del crupier: la ronda se resuelve (S17) mano por mano.
+
+    Sin acción ni riesgo: el marcador muestra la frase, que ya dice el resultado.
+    """
+    lineas, frases, porque = datos["lineas"], [], []
+    tc = blackjack.valor(crupier)[0]
+    lineas.append(f"crupier: {' '.join(crupier)} → {tc}" + (", se pasa" if tc > 21 else ""))
+    for i, m in enumerate(manos, 1):
+        res, expl = blackjack.resolver(m, crupier, separada=len(manos) > 1)
+        doble = doblado and (len(manos) == 1 or len(m) >= 3)  # mismo criterio de "doblado" que arriba
+        if doble and res in ("gana", "pierde"):
+            expl += " (apuesta doblada: se paga el doble)"
+        largo, corto = _RESULTADO[res]
+        pref = f"mano {i}: " if len(manos) > 1 else "resultado: "
+        lineas.append(pref + (expl if res == "crupier_pide" else f"{largo} ({expl})"))
+        frases.append((f"Mano {i}: " if len(manos) > 1 else "") + f"{corto}: {expl.replace(': ', ', ')}.")
+    sin_ultima = blackjack.valor(crupier[:-1])[0]
+    porque.append("S17: el crupier pide con menos de 17 y se planta con 17 o más, también con 17 blando.")
+    if tc > 21 and len(crupier) > 2 and sin_ultima < 17:
+        # shortcut: se supone que la última carta detectada fue la última pedida (no sabemos el orden)
+        porque.append(f"El crupier tenía {sin_ultima} y estaba obligado a pedir; sacó {blackjack.valor(crupier[-1:])[0]}"
+                      " y se pasó.")
+    if any(doblado and (len(manos) == 1 or len(m) >= 3) for m in manos):
+        porque.append("Has doblado: la apuesta es el doble, así que se gana o se pierde el doble.")
+    return {**datos, "estado": "ok", "frase": " ".join(frases), "porque": porque}
+
+
 def analizar_datos(detecciones, juego, rivales=1, simulaciones=2000, semilla=None, votacion=None,
                    bote=0, a_pagar=0, doblado=False):
     """Como analizar, pero devuelve un dict con lo necesario para el marcador y la voz.
@@ -147,9 +179,13 @@ def analizar_datos(detecciones, juego, rivales=1, simulaciones=2000, semilla=Non
     if len(mano) < 2:
         lineas.append("esperando al menos 2 cartas del jugador")
         return datos
-    if len(otras) != 1:
-        lineas.append(f"esperando 1 carta del crupier (hay {len(otras)})")
+    if len(otras) == 0:
+        lineas.append("esperando 1 carta del crupier (hay 0)")
         return datos
+    if len(otras) > 1:
+        grupos = cartas.agrupar_manos(abajo)
+        return _resolucion(datos, [[c["clase"] for c in g] for g in grupos] if len(grupos) > 1 else [mano],
+                           otras, doblado)
     crupier = blackjack.valor(otras)[0]  # As = 11, figuras = 10
     manos = cartas.agrupar_manos(abajo)
     if len(manos) > 1:

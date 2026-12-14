@@ -62,6 +62,24 @@ class TestPredecir(unittest.TestCase):
         self.assertIn("mano 1: AD KC → 21", t)
         self.assertNotIn("blackjack", t.lower())
 
+    def test_blackjack_resolucion(self):
+        """Captura real: 7H AC 2C 9H (19) contra crupier 8C 7D 10D (25): el crupier se pasa y ganas."""
+        jug = [det("7H", 0.8, x=0.3), det("AC", 0.8, x=0.4), det("2C", 0.8, x=0.5), det("9H", 0.8, x=0.6)]
+        d = predecir.analizar_datos(jug + [det("8C", 0.2, x=0.3), det("7D", 0.2, x=0.5), det("10D", 0.2, x=0.7)],
+                                    "blackjack")
+        self.assertIn("crupier: 8C 7D 10D → 25, se pasa", d["lineas"])
+        self.assertIn("resultado: ¡ganas! (19 contra 25: el crupier se pasa)", d["lineas"])
+        self.assertEqual(d["frase"], "Ganas: 19 contra 25, el crupier se pasa.")
+        self.assertEqual((d["estado"], d["accion"], d["riesgo"]), ("ok", None, None))
+        # Crupier con 15: debe pedir; doblado: se paga el doble
+        d = predecir.analizar_datos(jug + [det("10D", 0.2, x=0.4), det("5D", 0.2, x=0.6)], "blackjack", doblado=True)
+        self.assertIn("resultado: el crupier tiene 15: debe pedir otra carta", d["lineas"])
+        d = predecir.analizar_datos(jug + [det("10D", 0.2, x=0.4), det("7D", 0.2, x=0.6)], "blackjack", doblado=True)
+        self.assertIn("el doble", d["lineas"][-1])
+        # Con 0 cartas del crupier sigue esperando
+        d = predecir.analizar_datos(jug, "blackjack")
+        self.assertEqual(d["lineas"][-1], "esperando 1 carta del crupier (hay 0)")
+
     def test_agrupar_manos_umbral(self):
         c = lambda x: {"clase": "2C", "centro": (x, 0.8)}
         self.assertEqual([len(m) for m in cartas.agrupar_manos([c(.1), c(.2), c(.6), c(.7)])], [2, 2])

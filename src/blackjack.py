@@ -24,6 +24,40 @@ def es_blackjack(mano):
     return len(mano) == 2 and valor(mano)[0] == 21
 
 
+def crupier_debe_pedir(cartas):
+    """S17: el crupier pide con menos de 17 y se planta con 17 o más (también con 17 blando)."""
+    return valor(cartas)[0] < 17
+
+
+def resolver(mano, crupier, separada=False):
+    """Resuelve la mano contra las cartas del crupier: (resultado, explicación).
+
+    resultado: "gana" | "pierde" | "empate" | "crupier_pide" (la mano aún no ha terminado).
+    separada=True: tras separar, A + 10 cuenta como 21 normal y no como blackjack.
+    """
+    # shortcut: se suman todas las cartas del crupier sin comprobar que cada una se pidió de forma legal
+    # (no sabemos el orden); para validarlo habría que conocer el orden en que salieron
+    tj, tc = valor(mano)[0], valor(crupier)[0]
+    if tj > 21:  # el jugador pierde antes de que el crupier juegue, aunque el crupier también se pase
+        return "pierde", f"te pasas con {tj}"
+    bj_j, bj_c = es_blackjack(mano) and not separada, es_blackjack(crupier)
+    if bj_j and bj_c:
+        return "empate", "blackjack de los dos"
+    if bj_j:
+        return "gana", "blackjack natural: se paga 3 a 2"
+    if bj_c:
+        return "pierde", f"el crupier tiene blackjack y tú {tj}"
+    if tc > 21:
+        return "gana", f"{tj} contra {tc}: el crupier se pasa"
+    if crupier_debe_pedir(crupier):
+        return "crupier_pide", f"el crupier tiene {tc}: debe pedir otra carta"
+    if tj > tc:
+        return "gana", f"{tj} contra {tc}"
+    if tj < tc:
+        return "pierde", f"{tj} contra {tc}"
+    return "empate", f"{tj} contra {tc}"
+
+
 def prob_pasarse(mano):
     """Probabilidad de pasarse de 21 si se pide una carta más."""
     # shortcut: baraja infinita (cada rango 1/13); con 6 barajas el error es pequeño,
