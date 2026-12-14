@@ -168,7 +168,7 @@ def _ilustracion():
 def _cabecera_html():
     """Hero en dos columnas y marcador de 4 tarjetas."""
     datos = (("52", "cartas distintas"), ("15,8", "FPS en un portátil"),
-             ("2.000", "partidas simuladas por jugada"), ("91", "pruebas automáticas"))
+             ("2.000", "partidas simuladas por jugada"), ("92", "pruebas automáticas"))
     marcador = "".join(f'<div class="dato"><b>{n}</b><span>{t}</span></div>' for n, t in datos)
     ir = "document.getElementById('zona-trabajo').scrollIntoView({behavior:'smooth'});"
     # Pulsa la pestaña Tiempo real si existe; en cualquier caso hace scroll a la zona de trabajo

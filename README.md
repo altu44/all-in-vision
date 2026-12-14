@@ -31,9 +31,9 @@ YOLO solo hace la visión. Las probabilidades y la estrategia son código aparte
 | Mejora 4: giros y perspectiva | ❌ Descartada: las cajas se agrandan al girar y todo empeora (0,362 → 0,340) |
 | Predecir la mejora 3 a 1280 px | ❌ Descartado: mAP en empate, 10,6 FPS y los errores silenciosos suben del 13 % al 35 % |
 | **Mejora 5: 20 variantes por foto propia, sin giros (Colab)** | ✅ **Elegida**: val propia **0,370**, pública aumentada 0,795, 7/23 correctas, 21,7 % de errores silenciosos (3 → 5 fotos), misma velocidad que la mejora 3 (`notebooks/06_mejora5_colab.ipynb`) |
-| Test final (s01-s03, 84 fotos) | ⏳ Pendiente, **se ejecuta una sola vez** con la mejora 5 (`models/03_test_final.ipynb`) |
+| **Test final (s01-s03, 84 fotos)** | ✅ **Ejecutado una sola vez** con la mejora 5: mAP50 **0,894**, mAP50-95 0,405, **43/84 fotos correctas (51,2 %)**, errores silenciosos **11,9 %** con reglas (47,6 % sin reglas), 0 confusiones 6↔9 (`models/03_test_final.ipynb`, informe apartado 7) |
 | Comparación YOLO frente a DETR | ✅ Medida en CPU: [comparación](docs/comparacion_yolo_detr.md) (sin entrenar DETR) |
-| Lógica de póker y blackjack | ✅ Hecho: [lógica del juego](docs/logica_juego.md) · 91 pruebas |
+| Lógica de póker y blackjack | ✅ Hecho: [lógica del juego](docs/logica_juego.md) · 92 pruebas |
 | Análisis de riesgo según el RIA | ✅ Hecho: [riesgo mínimo](docs/riesgo_ria.md) |
 
 Cifras y razones en el [informe](docs/informe.md) (apartados 6 a 8).

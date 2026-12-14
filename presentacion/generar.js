@@ -31,8 +31,8 @@ const RESULTADOS = {
     sinReglas: { correctas: 0, abstencion: 0, silenciosos: 100 },
     conReglas: { correctas: 0, abstencion: 69.6, silenciosos: 30.4 },
   },
-  // Test final (84 fotos originales), se ejecuta una sola vez
-  test: { precision: null, recall: null, mAP50: null, fotosCorrectas: null /* % */, confusiones69: null, fps: null },
+  // Test final (84 fotos originales), ejecutado una sola vez con la mejora 5: mejora5_aumento_test.csv y caso_uso_mejora5_test_orig_resumen.csv
+  test: { precision: 0.866, recall: 0.823, mAP50: 0.894, fotosCorrectas: 51.2 /* % */, silenciosos: 11.9, silenciososSinReglas: 47.6, confusiones69: 0, fps: 15.8 },
   fpsProvisional: "15,8", // PyTorch de la mejora 3 en CPU (fps_formatos_mejora3.csv); de la mejora 2: ONNX 14,1 y OpenVINO 10,5
 };
 
@@ -509,7 +509,7 @@ const nueva = (master, seccion) => {
     // Franja de cifras
     const franja = [
       ["13 → 8", "avisos «vuelve a enfocar» con votación de 3 de 5 fotogramas", 0.6],
-      ["91", "pruebas automáticas (tests)", 6.815],
+      ["92", "pruebas automáticas (tests)", 6.815],
     ];
     franja.forEach(([n, t, x]) => {
       tarjeta(s, x, 5.15, 5.915, 1.45, CLARO);
@@ -606,9 +606,9 @@ const nueva = (master, seccion) => {
       valor(s, v, f, x + 0.3, 2.3, 3.2, 0.85, 40);
     });
     const grandes = [
-      ["FOTOS TOTALMENTE CORRECTAS", t.fotosCorrectas, pct, "objetivo ≥ 80 % de las 84 fotos originales", "todas bien"],
-      ["CONFUSIONES 6↔9", t.confusiones69, ent, "el error de mayor impacto", "6↔9"],
-      ["FPS", t.fps, (v) => num(v, 1), "objetivo ≥ 3 · mejora 3 en CPU: PyTorch " + RESULTADOS.fpsProvisional + " · mejora 2: ONNX 14,1 · OpenVINO 10,5", "≥ 3 FPS"],
+      ["FOTOS TOTALMENTE CORRECTAS", t.fotosCorrectas, pct, "43 de 84 fotos originales · objetivo ≥ 80 %: no llegamos", "todas bien"],
+      ["ERRORES SILENCIOSOS", t.silenciosos, pct, `con reglas; sin reglas ${num(t.silenciososSinReglas, 1)} % · confusiones 6↔9: ${t.confusiones69}`, "mejor callar"],
+      ["FPS", t.fps, (v) => num(v, 1), "objetivo ≥ 3 · PyTorch en CPU libre (misma arquitectura en las mejoras 3 y 5) · ONNX y OpenVINO no son más rápidos", "≥ 3 FPS"],
     ];
     grandes.forEach(([n, v, f, nota, et], i) => {
       const x = 0.6 + i * 4.143;

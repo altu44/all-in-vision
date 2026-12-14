@@ -1,6 +1,6 @@
 # Defensa: guion y preguntas probables
 
-> **Borrador (14-dic).** Lo marcado **[pendiente]** depende del test y del reparto del trabajo. Material para ensayar, no para entregar.
+> **Borrador (14-dic).** Lo marcado **[pendiente]** depende del reparto del trabajo. Material para ensayar, no para entregar.
 
 Presentación: 15-20 min (objetivo ~18:30) + preguntas. Ritmo: ~130 palabras por minuto. Las notas completas de cada diapositiva están en el pptx (notas del orador) y en `presentacion/notas.js`.
 
@@ -24,11 +24,11 @@ Hilo: "de un modelo casi perfecto en el laboratorio a uno que funciona en una me
 | 12 | Mejora 2: fotos reales | Julen | 1:10 | mAP 0,350; errores silenciosos 13 %; 2/23 correctas; 6↔9 en 0 |
 | 13 | Curva callar o equivocarse | Julen | 0:40 | El umbral solo cambia cómo falla; nos quedamos en 0,25 |
 | 14 | Lo que no funcionó | Dani | 1:10 | R5, TTA, giros (mejora 4) y 1280, cada uno con su lección; mejora 5 elegida (val propia 0,370; 7/23 correctas, pero 5 errores silenciosos frente a 3) |
-| 15 | Lógica del juego | Dani | 0:40 | Monte Carlo, estrategia básica contrastada, Hi-Lo, 91 tests |
+| 15 | Lógica del juego | Dani | 0:40 | Monte Carlo, estrategia básica contrastada, Hi-Lo, 92 tests |
 | 16 | La app | Dani | 0:50 | Webcam del Pixel por USB (o móvil por wifi) + portátil sin internet; lobby de casino, blackjack que resuelve la mano (S17), "¿Por qué?", voz |
 | 17 | Demo en directo | Julen y Dani | 2:30 | Póker con la webcam del Pixel por USB, explicación y tabla, blackjack con resolución; plan B: móvil por wifi con https y, si falla todo, vídeo y capturas |
 | 18 | Vídeo: acierto y fallo | Dani | 0:50 | El fallo acaba en "vuelve a enfocar" |
-| 19 | Test final y FPS | Julen | 1:10 | Una sola vez **[pendiente]**, con la mejora 5; FPS 15,8 (misma arquitectura que la mejora 3, medidas seguidas: 10,0 frente a 9,9) |
+| 19 | Test final y FPS | Julen | 1:10 | Una sola vez, con la mejora 5: mAP50 0,894, 43/84 fotos correctas (51 %), errores silenciosos 12 % (48 % sin reglas), 0 confusiones 6↔9; FPS 15,8 (misma arquitectura que la mejora 3, medidas seguidas: 10,0 frente a 9,9) |
 | 20 | Riesgo mínimo según el RIA | Dani | 0:40 | Riesgo mínimo; 3 medidas |
 | 21 | Lo que hemos aprendido | Julen | 0:50 | Datos reales · callar antes que mentir · test una vez |
 | | **Total** | | **~18:20** | Deja ~1:40 de margen sobre 20 min |
@@ -85,6 +85,15 @@ Parte de la mejora 3 y cambia las 5 copias idénticas de cada foto propia por la
 **¿Un mAP50-95 de 0,37 es bueno?**
 No hay una cifra universal. Como referencia, el YOLO26n que usamos da 0,409 en COCO y el más grande de la familia, 0,575 (documentación de Ultralytics). En un dataset propio se suele tomar más de 0,5 como bueno, pero es una costumbre, no un estándar. En nuestras fotos el **mAP50 es 0,81**: encontramos las cartas y acertamos la clase. El mAP50-95 baja a 0,37 porque detectamos **esquinas**, que son objetos de pocos píxeles: un desvío pequeño baja mucho el solape y el mAP50-95 lo castiga en los umbrales altos (hasta 0,95). Para jugar importa la clase, no la caja exacta, y eso lo medimos con el caso de uso. En la val pública damos 0,947.
 
+**¿Qué salió en el test?**
+Con las 84 fotos originales de s01-s03: precisión 0,866, recall 0,823, mAP50 0,894 y mAP50-95 0,405. Acierta del todo 43 de 84 fotos (51 %), lejos del 80 % que nos pusimos. Con las reglas, los errores silenciosos bajan del 48 % al 12 % y no hay confusiones 6↔9. En las 1384 variantes el mAP50-95 baja a 0,355.
+
+**¿Por qué en el test acierta más que en validación (51 % frente a 30 %)?**
+Las fotos tienen casi las mismas cartas de media (3,9 frente a 3,8), así que no son más fáciles por eso. La validación es una sola sesión difícil (s04, el fondo de la silla) con 23 fotos; el test reúne 3 sesiones y 84 fotos. La cifra del test es más fiable. Y el mAP50 es casi igual en los dos (0,894 y 0,886): el modelo no está ajustado a la validación.
+
+**Enseñadnos un error.**
+s03_021: el 3♣ se lee como 5♣ **en las dos esquinas**. Como coinciden, ninguna regla puede sospechar: es un error silencioso. En s03_012, en cambio, una esquina dice 10♣ y la otra 9♣, la regla R1 lo ve y la app pide otra foto. Las imágenes están en `reports/test/`.
+
 **¿Por qué el test solo una vez?**
 Si miras el test para decidir, dejas de medir cómo funciona con fotos nuevas: el test se convierte en otra validación y el resultado sale optimista. Elegimos con la validación (s04) y el test se mira una vez al final.
 
@@ -99,7 +108,7 @@ Usan que una baraja no tiene cartas repetidas: si la misma esquina tiene dos cla
 El error de mayor impacto es una recomendación equivocada dicha con seguridad: el usuario no puede saber que está mal. Una abstención molesta, pero no engaña.
 
 **¿Cómo sabéis que la lógica de póker y blackjack está bien?**
-Con probabilidades conocidas (AK del mismo palo gana ~67 % contra una mano al azar), la tabla de estrategia básica contrastada celda a celda con BlackjackInfo, y 91 tests automáticos.
+Con probabilidades conocidas (AK del mismo palo gana ~67 % contra una mano al azar), la tabla de estrategia básica contrastada celda a celda con BlackjackInfo, y 92 tests automáticos.
 
 **¿Cómo calculáis la probabilidad de ganar sin ver las cartas de los rivales?**
 No las vemos: las simulamos (Monte Carlo). Quitamos de la baraja las cartas que se ven, repartimos al azar 2 cartas a cada rival y completamos la mesa, y miramos quién gana (un empate cuenta como media victoria). Lo repetimos 2.000 veces: el porcentaje de victorias es la probabilidad (la *equity* de las calculadoras de póker). Ejemplo: AK del mismo palo contra 1 rival, ~67 %, como en las tablas. Con más rivales baja, porque hay más manos que pueden ganarte. Error con 2.000 simulaciones: ~±1 %. **Límite:** supone que los rivales tienen cualquier mano; no interpreta sus apuestas ni ve las cartas de quien se retira.

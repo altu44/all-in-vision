@@ -3,7 +3,7 @@
 **Detección de cartas con YOLO para póker y blackjack**
 Julen Altuna Torres y Daniel Magariño Baranda · Especialización en IA y Big Data · SAA, Unidad 5 · CEBANC · Diciembre de 2026
 
-> **Borrador.** Este archivo es el contenido del informe. La versión final se maqueta en PDF con la imagen de All-In Vision (portada, índice y paginación). Los huecos **[pendiente]** dependen del test final, del vídeo de demo y del porcentaje exacto de fotos propias en la mejora 5.
+> **Borrador.** Este archivo es el contenido del informe. La versión final se maqueta en PDF con la imagen de All-In Vision (portada, índice y paginación). Los huecos **[pendiente]** dependen del vídeo de demo y del porcentaje exacto de fotos propias en la mejora 5.
 
 ---
 
@@ -281,18 +281,41 @@ Los FPS de esta tabla son más bajos que los 15,8 del apartado 8 porque el port�
 **¿Es bueno un mAP50-95 de 0,37?** No hay una cifra universal: depende del problema y del tamaño de los objetos. Como referencia, en COCO (80 clases de fotos reales) el YOLO26n que usamos da 0,409 y el modelo más grande de la familia, YOLO26x, 0,575 ([documentación de Ultralytics](https://docs.ultralytics.com/models/yolo26)). En un dataset propio de un solo dominio suele tomarse más de 0,5 como bueno y más de 0,7 como muy bueno, aunque es una costumbre y no un estándar. Nuestro modelo da 0,947 en la val pública y 0,795 en la pública aumentada, pero 0,370 en nuestras fotos. Ahí su **mAP50 es 0,809**: encuentra las cartas y acierta la clase, pero las cajas no encajan al milímetro. Detectamos **esquinas de carta**, que en una foto de móvil miden pocos píxeles, así que un desvío pequeño baja mucho el solape (IoU) y el mAP50-95 lo castiga en los umbrales altos (hasta 0,95). Para jugar importa la clase, no la caja exacta. Por eso usamos el mAP50-95 para **comparar modelos entre sí** y medimos lo que importa al usuario con el caso de uso (fotos correctas y errores silenciosos).
 
 ## 7. Evaluación en el test reservado
-**[pendiente: se ejecuta una sola vez con la mejora 5]**
+*Código: `models/03_test_final.ipynb` (ejecutado una sola vez, con `NOMBRE_RUN=mejora5_aumento` e `IMGSZ_EVAL=960`) y `src/caso_de_uso.py`. Datos: `reports/entrenamiento/mejora5_aumento_test.csv` y `caso_uso_mejora5_test_orig_resumen.csv`; run `mejora5_aumento_test` en MLflow.*
 
-| Medida | Test, 84 originales | Test, variantes |
+El test son nuestras fotos de las sesiones s01-s03: no se usaron para entrenar ni para elegir modelo. Se ejecuta **una sola vez**, con el modelo elegido en validación (mejora 5, 960 px, umbral 0,25). A partir de aquí el modelo no se toca.
+
+| Medida | Test, 84 originales | Test, 1384 variantes |
 |---|---|---|
-| Precisión | | |
-| Recall | | |
-| mAP50 / mAP50-95 | | |
-| **Fotos totalmente correctas** (objetivo ≥ 80 %) | | |
-| Confusiones 6↔9 | | |
-| FPS (CPU, sin otras cargas) | | |
+| Precisión | 0,866 | 0,831 |
+| Recall | 0,823 | 0,833 |
+| mAP50 / mAP50-95 | **0,894** / 0,405 | 0,839 / 0,355 |
+| **Fotos totalmente correctas** (objetivo ≥ 80 %), con reglas | **51,2 %** (43/84) | — |
+| Abstenciones ("vuelve a enfocar"), con reglas | 36,9 % (31/84) | — |
+| **Errores silenciosos**, con reglas (sin reglas) | **11,9 %** (10/84) (47,6 %) | — |
+| Confusiones 6↔9 | 0 | — |
+| FPS (CPU, sin otras cargas) | 15,8 (apartado 8) | — |
 
-**[pendiente: errores ilustrados, con 2-4 fotos con cajas y su explicación]**
+El caso de uso solo se mide en las fotos originales, igual que en validación; las variantes sirven para ver la robustez del detector.
+
+**Lectura:**
+- **Generaliza.** El mAP50 en el test (0,894) es casi el de validación (0,886, apartado 6.8), así que el modelo no está ajustado a las fotos que usamos para elegir.
+- **Las reglas hacen su trabajo.** Bajan los errores silenciosos del 47,6 % al 11,9 % y solo cuestan una foto correcta (de 44 a 43). La app prefiere callar a mentir, que era el objetivo del apartado 3.
+- **Acierta más que en validación** (51 % frente a 30 %), aunque las fotos tienen casi las mismas cartas de media (3,9 frente a 3,8). La explicación más probable es que la validación es **una sola sesión difícil** (s04, el fondo de la silla) con 23 fotos, mientras que el test reúne 3 sesiones y 84 fotos. Por eso la cifra del test es más fiable.
+- **No llega al objetivo.** El 51 % de fotos correctas queda lejos del 80 % que nos pusimos. La mitad de las fotos sigue necesitando otra toma.
+- **Robustez.** Con las variantes (luz, desenfoque, giros, ruido) el mAP50-95 baja de 0,405 a 0,355: aguanta, pero pierde precisión en las cajas.
+
+**Errores ilustrados:**
+
+<figure class="doble">
+<img src="../reports/test/error_s03_021.jpg" alt="s03_021: el 3 de tréboles se lee como 5 de tréboles">
+<img src="../reports/test/error_s03_012.jpg" alt="s03_012: el 10 de tréboles compite con el 9 de tréboles y la app se calla">
+<figcaption>Izquierda (s03_021): error silencioso. Derecha (s03_012): la regla R1 evita el error y pide otra foto.</figcaption>
+</figure>
+
+- **s03_021, error silencioso (izquierda).** El 3♣ se lee como **5♣ en las dos esquinas** (0,56 y 0,92). Como las dos esquinas coinciden, ninguna regla puede sospechar, y la app daría una mano equivocada. Es el error más peligroso: un 3 y un 5 pequeños, con trazos curvos parecidos, a la distancia de una foto de mesa.
+- **s03_012, la regla funciona (derecha).** Una esquina del 10♣ se lee como 10♣ (0,69) y la otra como 9♣ (0,71). La regla R1 ve dos clases distintas en la misma carta, descarta una y la app dice **"vuelve a enfocar"** en vez de recomendar con una carta dudosa.
+- **s03_008, caso límite (sin imagen).** El 8♠ se lee como 9♠ (0,83) en una esquina y como 8♠ en la otra, con una confianza que ronda el umbral (0,27-0,30). Según pase o no el umbral, la regla lo detecta o no: en el recuento del caso de uso cuenta como error silencioso. Muestra que un umbral fijo deja casos en el filo.
 
 ## 8. Lógica del juego y aplicación
 *Detalle: `docs/logica_juego.md`. Código: `src/cartas.py`, `src/poker.py`, `src/blackjack.py`, `src/predecir.py`. Pruebas: `tests/` (unittest).*
@@ -355,7 +378,7 @@ Para la demo en directo, `src/app.py` monta una app web con **Gradio**: se sube 
 - **Seguridad:** por defecto solo se abre en el propio equipo (`127.0.0.1`). Para usarla desde el móvil se publica en la red local a propósito (`APP_HOST=0.0.0.0`) solo durante la demo; fotos limitadas a 10 MB y rivales acotados a 1-5. Revisado con un análisis de seguridad sin hallazgos graves.
 
 ### 8.6 Pruebas
-91 pruebas unitarias y de integración: categorías de póker, as bajo, desempates, probabilidades conocidas, probabilidad de cada jugada (suma 1 y casos exactos), regla R5, tablas de blackjack, riesgo de pasarse, Hi-Lo, reglas R1-R4, votación, el recorrido completo con detecciones simuladas, el marcador, la app con un modelo simulado, la medida del caso de uso la resolución del blackjack (S17, natural, manos separadas y dobladas) y la preparación de las fotos de la mejora 2 (que nunca entren s01-s04).
+92 pruebas unitarias y de integración: categorías de póker, as bajo, desempates, probabilidades conocidas, probabilidad de cada jugada (suma 1 y casos exactos), regla R5, tablas de blackjack, riesgo de pasarse, Hi-Lo, reglas R1-R4, votación, el recorrido completo con detecciones simuladas, el marcador, la app con un modelo simulado, la medida del caso de uso la resolución del blackjack (S17, natural, manos separadas y dobladas) y la preparación de las fotos de la mejora 2 (que nunca entren s01-s04).
 
 ## 9. Demo
 **[pendiente: enlace al vídeo]** con un **acierto** y un **fallo**. Fallo candidato: un 3♦ que el baseline ve como 2♦ en las dos esquinas. R1 descarta la detección buena (3D, 0,65) porque la equivocada tiene más confianza, pero la app no da una recomendación equivocada: dice "vuelve a enfocar".
@@ -371,7 +394,7 @@ Para la demo en directo, `src/app.py` monta una app web con **Gradio**: se sube 
 - **Velocidad en CPU:** exportar a TFLite o CoreML para el móvil.
 - **App móvil nativa:** hoy la app web (apartado 8.5) se usa desde el navegador del móvil, pero el modelo corre en el portátil. Trabajo futuro: modelo dentro del móvil (TFLite o CoreML), vídeo continuo con la cámara y corrección por el usuario (aprendizaje activo).
 - **RT-DETR** entrenado en GPU, para completar la comparación.
-- **Más fotos reales:** la mejora 2 casi dobló el mAP en nuestras fotos con solo 126 fotos nuevas (apartado 6.5). Es la vía con más margen, y la mejora 5 probó una variante barata, multiplicar con variantes las fotos que ya tenemos: mejora poco (0,362 → 0,370, apartado 6.8). Hacen falta fotos nuevas, no copias de las que hay. El test se ejecuta **una sola vez**, con el modelo elegido en validación.
+- **Más fotos reales:** la mejora 2 casi dobló el mAP en nuestras fotos con solo 126 fotos nuevas (apartado 6.5). Es la vía con más margen, y la mejora 5 probó una variante barata, multiplicar con variantes las fotos que ya tenemos: mejora poco (0,362 → 0,370, apartado 6.8). Hacen falta fotos nuevas, no copias de las que hay. El test se ejecutó **una sola vez**, con el modelo elegido en validación: 51 % de fotos correctas (apartado 7).
 - **Aumentos geométricos:** los giros y la perspectiva empeoraron el modelo (mejora 4, apartado 6.6) porque agrandan las cajas. Habría que corregir las cajas tras girar, o girar solo las fotos antes de etiquetarlas.
 - **Abstenciones altas (48 % con la mejora 5; 65 % con la mejora 3):** vienen de cajas contradictorias del modelo. Emparejar las esquinas de una carta (R5) necesitaría el contorno de la carta para ser fiable; un modelo de segmentación o de detección de la carta entera lo permitiría.
 
@@ -392,7 +415,7 @@ Para la demo en directo, `src/app.py` monta una app web con **Gradio**: se sube 
 | Particiones por sesión | s04 para validación, s01-s03 para test | apartado 5.3 |
 | Baseline y mejora en validación | Tabla comparativa | apartados 6.2, 6.5, 6.7 y 6.8 |
 | Experimentos descartados con su lección | R5, TTA, giros (mejora 4) y 1280 px | apartado 6.6 |
-| Test con precisión, recall, mAP y medida del caso de uso | Tabla y errores ilustrados | apartado 7 **[pendiente]** |
+| Test con precisión, recall, mAP y medida del caso de uso | Tabla y errores ilustrados | apartado 7 |
 | Medida del caso de uso (baseline) | Correctas, abstenciones y errores silenciosos, sin y con reglas | `src/caso_de_uso.py` · apartado 6.3 |
 | Curva callar o equivocarse | Barrido de umbrales | `src/graficar_barrido.py`, `reports/figures/curva_callar_equivocarse.png` · apartado 6.4 |
 | Formatos de exportación (ONNX/OpenVINO) | Tabla de FPS, tamaño y mAP | `src/medir_formatos.py` · apartado 8.4 |

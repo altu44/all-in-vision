@@ -1,0 +1,85 @@
+foto,cartas_reales,predichas_sin_reglas,correcta_sin_reglas,predichas_con_reglas,avisos,resultado_con_reglas,confusiones_69,clase_equivocada_misma_esquina
+s01_002_jpg.rf.0f0ca18cc99e56a696f5bcdd5f411678_orig,10D 5S,10D 5S,True,10D 5S,,correcta,0,0
+s01_003_jpg.rf.4d9686e9926ba64cb9e48dde2a82cb51_orig,3H QD,3H QD,True,3H QD,,correcta,0,0
+s01_004_jpg.rf.4eb85420b0bc7b318ba667cd8368aeba_orig,8C KC,8C KC,True,8C KC,,correcta,0,0
+s01_005_jpg.rf.66c8c4d891754023c8e8797c3743b216_orig,10C 4S,10C 4S,True,10C 4S,,correcta,0,0
+s01_006_jpg.rf.36e68f80d5ba8eeb7b5355fad31d7970_orig,2S 4D 6S,2S 4D 6S,True,2S 4D 6S,,correcta,0,0
+s01_007_jpg.rf.fb532316d863296ab1e0f24cc1ce868f_orig,7S 9D QC,7S 9D QC,True,7S 9D QC,,correcta,0,0
+s01_008_jpg.rf.6cf221ab928031f97aadf6c571c09bd6_orig,10H JS KH,10H JS KH,True,10H JS KH,,correcta,0,0
+s01_009_jpg.rf.e0863513fee808ada2fb3a40042b4aa2_orig,10S 6D 8H,10S 6D 8H,True,10S 6D 8H,,correcta,0,0
+s01_010_jpg.rf.7ffbc466127645667a687f43f41c47d2_orig,4C 7C 9H,4C 7C 9H,True,4C 7C 9H,,correcta,0,0
+s01_011_jpg.rf.c0064972dc4737b5f312e4b53153d7f1_orig,3C 4H 7D JC,3C 4H 7D JC,True,3C 4H 7D JC,,correcta,0,0
+s01_012_jpg.rf.a2cd3ddde0790f28df618368b7bae72f_orig,2C 5C 6H AS,2C 5C 6H AS,True,2C 5C 6H AS,,correcta,0,0
+s01_013_jpg.rf.d1838545df22401587f4a34dfabf4e46_orig,2H 5D 8D JD,2H 5D 8D JD,True,2H 5D 8D JD,,correcta,0,0
+s01_014_jpg.rf.54beacad30c856eaa644df9a074f8974_orig,2H 5D 8D JD,2H 5D 8D JD,True,2H 5D 8D JD,,correcta,0,0
+s01_015_jpg.rf.9f4c6f1082039bfc683d1d018b44581d_orig,2D 3D 8S KD QS,2D 3D 8S KD QS,True,2D 3D 8S KD QS,,correcta,0,0
+s01_016_jpg.rf.9335cfda9b2069ced5e1f6206ba7ef4a_orig,5H 9S AC JH KS,5H 9S AC JH KS,True,5H 9S AC JH KS,,correcta,0,0
+s01_017_jpg.rf.3e5de373c6a0b1b0d26713d40c861ad3_orig,3S 7H AD AH QH,3S 7H AD AH QH,True,3S 7H AD AH QH,,correcta,0,0
+s01_018_jpg.rf.0b17c223a7890f5b790f5027d89ec390_orig,2C 4H 6C 9C JC,2C 4H 6C 9C JC,True,2C 4H 6C 9C JC,,correcta,0,0
+s01_019_jpg.rf.c9d5b9aa9e6981da1c54965af33bb1b5_orig,10S KC KD,10S JC KC KD,False,10S JC KC KD,KC (0.29) descartada: se solapa con JC (0.31),abstencion,0,1
+s01_020_jpg.rf.a23bf2e39970796d0eb64b68855c6008_orig,10D 4S 6D 6S 8C QD,10D 4S 6D 6S 8C QD,True,10D 4S 6D 6S 8C QD,,correcta,0,0
+s01_021_jpg.rf.937c8e8a56b2764af7a7053399345827_orig,2S 3H 7S JS KH QC,2S 3H 7S JS KH QC,True,2S 3H 7S JS KH QC,,correcta,0,0
+s01_022_jpg.rf.8551d1b987db7cdc54d33db808666000_orig,2C 4H 5H 5S 6C 9C AH KS,2C 4H 5H 5S 6C 9C AH KS,True,2C 4H 5H 5S 6C 9C AH KS,,correcta,0,0
+s01_023_jpg.rf.9966a86bc60b9c2f77602105505e19e9_orig,3S 7H 8H AD JH JS QH,3S 5S 7H 8H AD JC JH JS QH,False,3S 7H 8H AD JC JH QH,5S (0.46) descartada: se solapa con 3S (0.71) | JS (0.41) descartada: se solapa con JC (0.73),abstencion,0,4
+s01_024_jpg.rf.e0c09dd9eeec014ee00f28b012cf3eb0_orig,2D 2H 3D 5C 8S 9S AS QS,2D 2H 3D 5C 8S 9S AS QS,True,2D 2H 3D 5C 8S 9S AS QS,,correcta,0,0
+s01_025_jpg.rf.8f06ebf31efade8ae44d309f0c7fca5b_orig,10H 9D,10H 9D,True,10H 9D,,correcta,0,0
+s01_026_jpg.rf.1606f26d173ef61b50b9f98cc6c6df03_orig,2D 8S,2D 8S,True,2D 8S,,correcta,0,0
+s01_027_jpg.rf.5eff4196d4dad4815976f1ba1f9cc79e_orig,3C 9H,3C 9H,True,3C 9H,,correcta,0,0
+s01_028_jpg.rf.79a607a938f4417accd8cbe97b22576f_orig,7C 7D AC,7C 7D AC,True,7C 7D AC,,correcta,0,0
+s01_029_jpg.rf.772e3293bab607c214b50925a4800675_orig,5D 5S 8D JD,5D 5S 8D JD,True,5D 5S 8D JD,,correcta,0,0
+s01_030_jpg.rf.cf333a2c1d32efe7491e6298a1734520_orig,3S 8H 9C KS,3S 8H 9C KS,True,3S 8H 9C KS,,correcta,0,0
+s01_031_jpg.rf.c598fe058c9ed60717852303f1fba60e_orig,7H AD JC JH QH,7H AD JC JH QH,True,7H AD JC JH QH,,correcta,0,0
+s01_032_jpg.rf.716d4019684cc655bb3d54fbff17adeb_orig,2H 5C 5H 9S QS,2H 5C 5H 9S QS,True,2H 5C 5H 9S QS,,correcta,0,0
+s01_033_jpg.rf.9d0925ace336de66bd6556e1dbb63b69_orig,3D AH,3D AH,True,3D AH,,correcta,0,0
+s01_034_jpg.rf.3cf2af9a69d4edb1ebcee7631c3377ed_orig,6C AS,6C AS,True,6C AS,,correcta,0,0
+s01_035_jpg.rf.428b3270be307531f9a99f1be489deba_orig,7S QC,7S QC,True,7S QC,,correcta,0,0
+s01_036_jpg.rf.0e15f4149d38b7aef47f8df5d754f48d_orig,3H KH,3H KH,True,3H KH,,correcta,0,0
+s01_037_jpg.rf.e3572bd80bf8decd009adbb947f1f040_orig,2S JS,2S JS,True,2S JS,,correcta,0,0
+s01_038_jpg.rf.6150d3e9b72248f551224c8a896690af_orig,10S KC,10S KC,True,10S KC,,correcta,0,0
+s02_001_jpg.rf.cd3b0b659b5efc9eeb59d298e5462a47_orig,6C,5C 6C 8D,False,5C 6C 8D,,error_silencioso,0,1
+s02_002_jpg.rf.7aee230e5036607e012ebe9f64e82d7d_orig,2D,2D 9S,False,2D 9S,,error_silencioso,0,0
+s02_003_jpg.rf.c69e6ce3d37e2b93a43485c9dcf686a5_orig,AC,,False,,,error_silencioso,0,0
+s02_004_jpg.rf.5b301963c4bcf00d88b608b65e2fe177_orig,JH,JH,True,JH,,correcta,0,0
+s02_005_jpg.rf.3b49d2e449fa7e438af052914ca1e30a_orig,3H,3H,True,3H,,correcta,0,0
+s02_006_jpg.rf.b454546bac595015fc7be7583dc43955_orig,5D 7C 8C,3D 5D 6D 7C 8C,False,3D 5D 7C 8C,6D (0.31) descartada: se solapa con 5D (0.76),abstencion,0,1
+s02_007_jpg.rf.cc3597e906b168452e843412536207e4_orig,4C 7H JS,4C JC JH JS,False,4C JC JH,JS (0.32) descartada: se solapa con JC (0.33),abstencion,0,1
+s02_008_jpg.rf.e813304b52746a5ba592bd8ac13cc3d1_orig,2H QH,2H QH,True,2H QH,,correcta,0,0
+s02_009_jpg.rf.0d6bb7e6cebe1d7e0b7c764002c0d655_orig,3C 6S 7S QC,6S 7S QC,False,6S 7S QC,,error_silencioso,0,0
+s02_010_jpg.rf.9273a0a6a1e60084ae3d9d628b8ac19b_orig,10H 2S 9D QD,10H 2S 9D QD QH,False,10H 2S 9D QD QH,,error_silencioso,0,1
+s02_011_jpg.rf.603d8228d528bacac4eb6bcdd881f66a_orig,10D 3S 9C KS,10D 10H 3S 5S 9C 9D KS,False,10D 3S 5S 9C KS,10H (0.40) descartada: se solapa con 10D (0.70) | 9D (0.39) descartada: se solapa con 10D (0.71),abstencion,0,3
+s02_012_jpg.rf.e8af7f34993e6944f2c840c1086f5910_orig,10S 4S AD JC KC,10S 4S 9S AD JC KC,False,10S 4S 9S AD JC KC,10S (0.74) descartada: se solapa con 9S (0.87),abstencion,0,1
+s02_013_jpg.rf.4faf6fd7245aa3bb1b0b581c6260901a_orig,3D 5H 8H AH JD,3D 3H 5D 8H AH JD JH,False,3H 5D 8H AH JD JH,3D (0.47) descartada: se solapa con 5D (0.57) | JD (0.43) descartada: se solapa con JH (0.59),abstencion,0,4
+s02_014_jpg.rf.6fd397a855be05f3da25f57191722642_orig,4D 5C 6D KD KH,4D 4H 5C 6D KD KH,False,4D 5C 6D KD KH,4H (0.49) descartada: se solapa con KH (0.79),abstencion,0,1
+s02_015_jpg.rf.6519f3c48bb9685ad432de63b88953fc_orig,6C 8D JC,2D 6C 8D JC QS,False,2D 6C 8D JC QS,,error_silencioso,0,2
+s02_016_jpg.rf.61df12e50482148129231f4aa2755a2f_orig,10S 5S 8S AC AS JH,5S 6S 8S 9S AS JH KC KS,False,5S 6S 8S 9S JH KC KS,"AS (0.55) descartada: se solapa con KS (0.62) | 8S (0.37) descartada: se solapa con 6S (0.43) | 8S (0.32) descartada: se solapa con 9S (0.79) | 6/9 dudoso: 6S (conf 0.43), vuelve a enfocar",abstencion,0,5
+s02_017_jpg.rf.7f184b4ac5e91325a4cf3f6f5f1a5350_orig,3H 4C 5D 7C 7H 8C JS,4C 4S 5D 5H 7C 7H 9C AC JS KS,False,4C 4S 5D 7C 7H 9C JS KS,"AC (0.61) descartada: se solapa con 4C (0.80) | JS (0.53) descartada: se solapa con KS (0.53) | 5H (0.31) descartada: se solapa con 5D (0.92) | 6/9 dudoso: 9C (conf 0.30), vuelve a enfocar",abstencion,0,5
+s03_001_jpg.rf.9a62fc77c7350f85cb95b4d628b5aa20_orig,9D QD,9D 9H QD,False,9D QD,9H (0.63) descartada: se solapa con 9D (0.67),abstencion,0,1
+s03_002_jpg.rf.66a28eb560083eabdbfa735718b9252e_orig,5S JH,5S JH,True,5S JH,,correcta,0,0
+s03_003_jpg.rf.5885777e30c41bee42b9c1f7b1a6b827_orig,2S AS,2C 2D 2H AC,False,2C 2D AC,2H (0.34) descartada: se solapa con 2C (0.42),abstencion,0,4
+s03_004_jpg.rf.4b4420f3807b8deb0d24ad73c90ba6e7_orig,2D JD QS,2D AD JD QS,False,2D JD QS,AD (0.30) descartada: se solapa con 2D (0.90),abstencion,0,1
+s03_005_jpg.rf.2c9ed9cf8b5147eb9a133fd7c1aab693_orig,2H 4C QH,2H 4C AC QH,False,2H 4C QH,AC (0.40) descartada: se solapa con 4C (0.53),abstencion,0,1
+s03_006_jpg.rf.aeb25e5c15700cbb049da57310a91f27_orig,5D 7C 8C JS,3D 5D 6C 7C JS,False,3D 5D 6C 7C JS,5D (0.34) descartada: se solapa con 3D (0.62),abstencion,0,3
+s03_007_jpg.rf.9e8b5ed2b6200e7d3297ce69b648cc10_orig,5D 5S 7C 8C JS,5D 5S 6C 7C JS,False,5D 5S 6C 7C JS,,error_silencioso,0,1
+s03_008_jpg.rf.ddcf9e46490b65368dde2eebf5df0efd_orig,3H 8S JH,3H 9S JH,False,3H 9S JH,,error_silencioso,0,1
+s03_009_jpg.rf.ecd791beaf555397f2caf70f660a83ed_orig,3H 8S AC JH,3H 4C 8S AC JH,False,3H 8S AC JH,4C (0.48) descartada: se solapa con AC (0.66),abstencion,0,1
+s03_010_jpg.rf.01a09cecc31adb54e1edd90b38b3fef3_orig,3H 8S AC AD JH,3H 8S AC AD JH,True,3H 8S AC AD JH,,correcta,0,0
+s03_011_jpg.rf.c101346066bbf8c631b3bcc272c16aed_orig,10C 9S KC,9C 9S KC QC,False,9C 9S KC QC,,error_silencioso,0,2
+s03_012_jpg.rf.922c59d58036dffe5751c3a9c6d16831_orig,10C 6H 9S KC,10C 6H 9C 9S KC KS,False,6H 9C 9S KC KS,10C (0.68) descartada: se solapa con 9C (0.78) | KC (0.45) descartada: se solapa con KS (0.50),abstencion,0,3
+s03_013_jpg.rf.978dcba650555e941122741ac41dd6a3_orig,10D 6H 9S KD KS,10C 5H 6H 9S KC KS,False,10C 6H 9S KC KS,5H (0.26) descartada: se solapa con 6H (0.89),abstencion,0,5
+s03_014_jpg.rf.d0827dfd1fed4082dec703915c1c6b2e_orig,10D 4H 7D,10D 4H 7D,True,10D 4H 7D,más esquinas de 10D de las posibles (3): probable confusión,abstencion,0,0
+s03_015_jpg.rf.2004c0e26945530bc59e2ac62dc049dc_orig,10D 2C 4H 7D,10D 2C 4H 7D,True,10D 2C 4H 7D,,correcta,0,0
+s03_016_jpg.rf.c3b854bb2d476c69c2016bcd85ce978e_orig,10D 2C 4H 7D 7H,10D 2C 4H 7D 7H 9D AH,False,10D 2C 4H 7D 7H,9D (0.44) descartada: se solapa con 10D (0.82) | AH (0.28) descartada: se solapa con 4H (0.78),abstencion,0,2
+s03_017_jpg.rf.a8e027209a95941955a1c07bfcde3de0_orig,10D 2D 4H 7D 7H,10D 2C 4H 7D 7H 9D AH KS QC,False,10D 2C 4H 7D 7H KS QC,9D (0.51) descartada: se solapa con 10D (0.65) | AH (0.26) descartada: se solapa con 4H (0.84),abstencion,0,6
+s03_018_jpg.rf.ec90580c240dd7097c6b9dfc89ecb1b2_orig,3D 8D 9D,3C 5C 8D 9C,False,3C 8D 9C,5C (0.73) descartada: se solapa con 3C (0.86),abstencion,0,5
+s03_019_jpg.rf.d38bada985d272bd57aff13bd53255c2_orig,10H 3C 6C 8D 9C,5C 6C 8D 9C 9H,False,5C 6C 8D 9C 9H,5C (0.26) descartada: se solapa con 6C (0.88),abstencion,0,5
+s03_020_jpg.rf.7e493f05a4f5039ffc492d0892fda7f6_orig,3C 3S 6C 8D 9C,5C 5S 6C 8D 9C,False,5C 5S 6C 8D 9C,5C (0.26) descartada: se solapa con 6C (0.87),abstencion,0,5
+s03_021_jpg.rf.e080d17544b66e93599a5837dd170305_orig,3C 6C 8D 9C,5C 6C 8D 9C,False,5C 6C 8D 9C,,error_silencioso,0,2
+s03_022_jpg.rf.2fd55085a196a18f01c09f1937456239_orig,4S 5C 5H,4S 5C 5H QD QH,False,4S 5C 5H QH,QD (0.36) descartada: se solapa con QH (0.49),abstencion,0,0
+s03_023_jpg.rf.c26d475e17a4f140ff37f50b4d9f125a_orig,3D 4D 4S 5C 5H,10H 3D 4D 4S 5C 5D 5H 7D 8S 9H 9S AS,False,10H 3D 4D 4S 5C 5D 5H 7D 8S 9H 9S,"4D (0.47) descartada: se solapa con 7D (0.61) | AS (0.31) descartada: se solapa con 4S (0.55) | 9H (0.26) descartada: se solapa con 10H (0.78) | 6/9 dudoso: 9S (conf 0.55), vuelve a enfocar",abstencion,0,3
+s03_024_jpg.rf.fedd13b38b4b36840fc1b9d9be706adc_orig,3D 4D 4S 5C 5H AH KH,10H 2C 3C 3D 3H 4S 5C 9H 9S AH KH,False,10H 2C 3D 3H 4S 5C 9H 9S AH KH,"10H (0.34) descartada: se solapa con 9H (0.53) | 3C (0.33) descartada: se solapa con 2C (0.34) | más esquinas de 3H de las posibles (3): probable confusión | 6/9 dudoso: 9H (conf 0.53), vuelve a enfocar | 6/9 dudoso: 9S (conf 0.25), vuelve a enfocar",abstencion,0,1
+s03_025_jpg.rf.c27a0565d5d886c00361df4284a5b12b_orig,10H 3D 4D 4S 5C 5H 8H AH KH,10H 2D 3D 3H 4D 4S 5C 5D 5H 6S 8H 9H AC AH KH,False,10H 2D 3D 3H 4D 4S 5C 5H 6S 8H 9H AC AH KH,"3H (0.64) descartada: se solapa con 5H (0.73) | 10H (0.35) descartada: se solapa con 9H (0.39) | 3D (0.34) descartada: se solapa con 3H (0.60) | 5D (0.31) descartada: se solapa con 5H (0.73) | 9H (0.26) descartada: se solapa con 10H (0.78) | 6/9 dudoso: 9H (conf 0.39), vuelve a enfocar | 6/9 dudoso: 6S (conf 0.37), vuelve a enfocar",abstencion,0,4
+s03_026_jpg.rf.d3511bac9237450945f78bf7a2174d12_orig,10H 3D 4D 4S 5C 5H 8H AH JC KH,10H 3D 3H 4H 4S 5C 5D 8H 9H AH JC KH,False,10H 3D 3H 4S 5C 8H 9H AH JC KH,5D (0.37) descartada: se solapa con 3H (0.71) | 4H (0.26) descartada: se solapa con AH (0.49) | más esquinas de 3H de las posibles (3): probable confusión,abstencion,0,4
+s03_027_jpg.rf.5b64922ca4f5e75806394c89cce2abcb_orig,10H 10S 3D 4D 4S 5C 5H 8H AH JC KH,10C 10H 10S 3D 3H 4D 4H 4S 5C 8H 9C AH JC KD KH,False,10H 10S 3D 3H 4D 4S 5C 8H 9C AH JC KH,3H (0.60) descartada: se solapa con 3D (0.64) | 10C (0.49) descartada: se solapa con 10S (0.72) | KD (0.42) descartada: se solapa con KH (0.91) | 4H (0.38) descartada: se solapa con AH (0.47),abstencion,0,4
+s03_028_jpg.rf.3849765d550281ec2e5ca8f3132fac3f_orig,10C 7D KC,10C 7D KC,True,10C 7D KC,,correcta,0,0
+s03_029_jpg.rf.59a15e330160311dfcc309c8e19b1bbb_orig,10C 6H 7D KC,10C 6H 7D KC QC,False,10C 6H 7D KC,QC (0.40) descartada: se solapa con 10C (0.88),abstencion,0,1
+s03_030_jpg.rf.a40e60d91fc3a3b127afc3a7337472a5_orig,10C 6H 7D 9S KC,10C 6H 7D 9S KC,True,10C 6H 7D 9S KC,,correcta,0,0
