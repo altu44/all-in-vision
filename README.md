@@ -113,10 +113,7 @@ Las variantes (rotación, luz, desenfoque...) se generan con `src/aumentar_test.
 
 ### Pesos del modelo
 
-Los `.pt` entrenados **no están en git** (pesan y `*.pt` está en `.gitignore`). Hay dos vías:
-
-1. **Reproducirlos en Colab:** `notebooks/03_mejora2_colab.ipynb` → `notebooks/04_mejora3_colab.ipynb` (la mejora 3 parte de la 2). Necesitan una **clave de Roboflow** (`ROBOFLOW_API_KEY`, nunca en git) y acceso a nuestro dataset propio v4, que es privado. Sin esa clave solo se puede reproducir el baseline con `notebooks/02_entrenamiento.ipynb`.
-2. **Descargarlos** de un enlace que se añadirá al publicar la versión final: **[enlace de descarga: pendiente]**.
+Los `.pt` entrenados **no están en git** (pesan y `*.pt` está en `.gitignore`). Se reproducen en Colab: `notebooks/03_mejora2_colab.ipynb` → `notebooks/04_mejora3_colab.ipynb` → `notebooks/06_mejora5_colab.ipynb` (cada una parte de la anterior). Necesitan una **clave de Roboflow** (`ROBOFLOW_API_KEY`, nunca en git) y acceso a nuestro dataset propio v4, que es privado. Sin esa clave solo se puede reproducir el baseline con `notebooks/02_entrenamiento.ipynb`.
 
 Los ejemplos de abajo usan los pesos de la mejora 5 en `models/runs/mejora5_aumento/weights/best.pt` (el baseline queda como referencia, no como modelo de uso).
 
