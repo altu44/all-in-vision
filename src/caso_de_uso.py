@@ -48,7 +48,7 @@ def _rango(clase):
     return cartas.rango_y_palo(clase)[0]
 
 
-def evaluar_foto(reales, detecciones, conf_min=0.25):
+def evaluar_foto(reales, detecciones, conf_min=0.25, esquinas=False):
     """Compara las etiquetas reales con las detecciones de UNA foto (lógica pura, sin YOLO).
 
     `reales` y `detecciones` son listas de dicts con "clase" y "caja" (las detecciones, además "conf").
@@ -58,7 +58,7 @@ def evaluar_foto(reales, detecciones, conf_min=0.25):
     sin_reglas = {d["clase"] for d in cajas}
 
     # Con reglas: avisos -> la app no responde (abstención)
-    lista, avisos = cartas.limpiar(detecciones, conf_min=conf_min)
+    lista, avisos = cartas.limpiar(detecciones, conf_min=conf_min, esquinas=esquinas)
     con_reglas = {c["clase"] for c in lista}
     if avisos:
         resultado = "abstencion"
@@ -115,14 +115,14 @@ def tabla(r):
     ]
 
 
-def barrido(datos, umbrales):
+def barrido(datos, umbrales, esquinas=False):
     """Curva "callar o equivocarse" (lógica pura). `datos` = lista de (reales, detecciones) por foto.
 
     Devuelve una fila (dict) por umbral con conteos y porcentajes (0-100) de la medida CON reglas.
     """
     filas = []
     for u in umbrales:
-        r = resumir([evaluar_foto(re, de, conf_min=u) for re, de in datos])
+        r = resumir([evaluar_foto(re, de, conf_min=u, esquinas=esquinas) for re, de in datos])
         n = r["fotos"] or 1
         responde = r["correctas_con"] + r["errores_con"]
         filas.append({
@@ -147,6 +147,8 @@ def main():
     ap.add_argument("--imgsz", type=int, default=960)
     ap.add_argument("--conf", type=float, default=0.25)
     ap.add_argument("--salida", default="reports/entrenamiento/caso_uso.csv")
+    ap.add_argument("--esquinas", action="store_true", help="activa la regla R5 (experimental, para comparar)")
+    ap.add_argument("--tta", action="store_true", help="predice con augment=True (test-time augmentation)")
     ap.add_argument("--barrido", action="store_true",
                     help="predice con conf=0,05 y barre los umbrales 0,05..0,90 -> <salida>_barrido.csv")
     args = ap.parse_args()
@@ -161,12 +163,13 @@ def main():
     from ultralytics import YOLO  # aquí dentro para poder importar el módulo sin ultralytics
     filas, datos = [], []
     for res in YOLO(args.pesos).predict([str(p) for p in imagenes], imgsz=args.imgsz, conf=conf_pred,
-                                        device="cpu", stream=True, verbose=False):
+                                        device="cpu", stream=True, verbose=False,
+                                        augment=args.tta):
         foto = Path(res.path).stem
         reales = leer_etiquetas(Path(args.carpeta) / "labels" / f"{foto}.txt", res.names)
         dets = cartas.desde_yolo(res)
         datos.append((reales, dets))
-        fila = evaluar_foto(reales, dets, args.conf)
+        fila = evaluar_foto(reales, dets, args.conf, esquinas=args.esquinas)
         fila["foto"] = foto
         filas.append(fila)
 
@@ -194,7 +197,7 @@ def main():
     print(f"\nGuardado: {args.salida} y {ruta_res}")
 
     if args.barrido:
-        filas_b = barrido(datos, [round(0.05 * i, 2) for i in range(1, 19)])  # 0,05 ... 0,90
+        filas_b = barrido(datos, [round(0.05 * i, 2) for i in range(1, 19)], args.esquinas)  # 0,05 ... 0,90
         ruta_b = str(Path(args.salida).with_suffix("")) + "_barrido.csv"
         with open(ruta_b, "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=list(filas_b[0]))

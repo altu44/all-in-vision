@@ -100,6 +100,36 @@ class TestPoker(unittest.TestCase):
         self.assertAlmostEqual(poker.prob_ligar(9, ["2H", "7H", "9C"]), 0.35, places=2)
         self.assertEqual(poker.prob_ligar(9, ["2H", "7H", "9C", "3D"]), 9 / 46)
 
+    def test_prob_jugadas_suma_uno(self):
+        """En flop (exacto), turn y preflop (Monte Carlo) las 9 probabilidades suman 1."""
+        for mesa in (["2H", "7H", "9C"], ["2H", "7H", "9C", "3D"], []):
+            p = poker.prob_jugadas(["AH", "KH"], mesa, simulaciones=200)
+            self.assertEqual(len(p), 9)
+            self.assertAlmostEqual(sum(p), 1)
+
+    def test_prob_jugadas_river(self):
+        """En el river solo queda la categoría actual (pareja de ases)."""
+        p = poker.prob_jugadas(["AH", "AD"], ["2H", "7C", "9C", "3D", "KS"])
+        self.assertEqual(p[1], 1)
+
+    def test_prob_jugadas_trio_en_flop(self):
+        """Con trío en el flop no se baja de trío y sí puede salir full o póker."""
+        p = poker.prob_jugadas(["7H", "7D"], ["7C", "2S", "9D"])
+        self.assertEqual(p[0] + p[1], 0)
+        self.assertGreater(p[6], 0)
+        self.assertGreater(p[7], 0)
+
+    def test_prob_jugadas_proyecto_de_color(self):
+        """Turn con 4 corazones: los 9 corazones restantes dan color (>= 9/46)."""
+        p = poker.prob_jugadas(["AH", "KH"], ["2H", "7H", "9C", "3D"])
+        self.assertGreaterEqual(p[5] + p[8], 9 / 46 - 1e-12)
+
+    def test_prob_jugadas_valida(self):
+        with self.assertRaises(ValueError):
+            poker.prob_jugadas(["AH"], [])
+        with self.assertRaises(ValueError):
+            poker.prob_jugadas(["AH", "KH"], ["2H", "7H"])
+
 
 if __name__ == "__main__":
     unittest.main()

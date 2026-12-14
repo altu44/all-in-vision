@@ -34,6 +34,7 @@ def main():
     ap.add_argument("--max-imagenes", type=int, default=None)
     ap.add_argument("--repeticiones", type=int, default=3)
     ap.add_argument("--val", default=None, help="data.yaml: además calcula el mAP50-95 de cada formato")
+    ap.add_argument("--tta", action="store_true", help="augment=True (TTA); solo tiene sentido con pytorch")
     ap.add_argument("--nota", default="", help='p. ej. "CPU ocupada por otro entrenamiento"')
     ap.add_argument("--salida", default="reports/entrenamiento/fps_formatos.csv")
     args = ap.parse_args()
@@ -50,7 +51,8 @@ def main():
         if not ruta.exists():  # exporta solo lo que falte (imgsz fijo, sin half/int8/dynamic)
             YOLO(args.pesos).export(format=fmt, imgsz=args.imgsz, half=False, int8=False, dynamic=False)
         modelo = YOLO(str(ruta), task="detect")
-        pred = lambda im: modelo.predict(str(im), imgsz=args.imgsz, device="cpu", verbose=False)
+        pred = lambda im: modelo.predict(str(im), imgsz=args.imgsz, device="cpu", verbose=False,
+                                      augment=args.tta)
         for im in imagenes[:2]:  # calentamiento
             pred(im)
         ms = []

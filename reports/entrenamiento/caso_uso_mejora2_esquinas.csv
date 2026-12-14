@@ -1,0 +1,24 @@
+foto,cartas_reales,predichas_sin_reglas,correcta_sin_reglas,predichas_con_reglas,avisos,resultado_con_reglas,confusiones_69,clase_equivocada_misma_esquina
+s04_001_jpg.rf.5dbf117983d2263a71117e40b66ff54e_orig,4C 4D 7C JC QH,2C 4C 4H 7C JC QD QH,False,2C 4C 4H 7C JC,QD (0.37) descartada: se solapa con QH (0.40) | más esquinas de 7C de las posibles (3): probable confusión,abstencion,0,2
+s04_002_jpg.rf.37e4ae662c714fd1457620f8c4b044d5_orig,4C 4D 7C JC QH,4C 4D 7C 9C JC KH QH,False,4C 4D 7C 9C JC QH,"6/9 dudoso: 9C (conf 0.26), vuelve a enfocar",abstencion,0,0
+s04_003_jpg.rf.5e86aa4fbfbbb21d19e467c0f1591316_orig,4C 4D 7C JC QH,4C 4D 7C JC QH,True,4C 4D 7C JC QH,7C (0.42) descartada: se solapa con 4C (0.55) | más esquinas de 4C de las posibles (3): probable confusión,abstencion,0,1
+s04_004_jpg.rf.5eddfb7cad8bf39dd41b943e6fee8bfb_orig,4C 4D 7C 9S JC QH,4C 4D 7C JC QH,False,4C 4D 7C JC QH,,error_silencioso,0,0
+s04_005_jpg.rf.70d078fd85727b815657a975ab6dc5aa_orig,3D AH,3D AD AH,False,3D AD AH,AH (0.26) descartada: se solapa con AD (0.52),abstencion,0,0
+s04_006_jpg.rf.061bd5deffcae581435bc117535eb271_orig,3D AH,3D AH,True,3D AH,,correcta,0,0
+s04_007_jpg.rf.0d0c1d63f68e02d6355e60e4489d3fa1_orig,3D AH AS,2D 3D AH AS,False,3D AH AS,2D (0.59) descartada: se solapa con 3D (0.75),abstencion,0,1
+s04_008_jpg.rf.b2d9e9fed9040d4ab433a60b9543b55f_orig,3D AH AS,2D 2H 3D AD AH AS,False,2D 2H 3D AH AS,AD (0.31) descartada: se solapa con 3D (0.86),abstencion,0,3
+s04_009_jpg.rf.548e3a1e6723c5eb2cc404864714cc41_orig,3D AH AS,2D 3D AH AS,False,2D 3D AH AS,,error_silencioso,0,1
+s04_010_jpg.rf.6fcfccd77637a5a17dd57331f8ef05d6_orig,3D AD AH AS,2D 3D AD AH AS,False,2D 3D AD AH AS,AD (0.30) descartada: se solapa con AS (0.54),abstencion,0,2
+s04_011_jpg.rf.7b42af589f1770205e1643b5fd1a4ac8_orig,3D AD AH AS,2D 3D AD AH AS,False,3D AD AH AS,2D (0.61) descartada: se solapa con 3D (0.84) | más esquinas de AD de las posibles (4): probable confusión,abstencion,0,3
+s04_012_jpg.rf.8acaf1d3d0335f1209c9fddf98d1ceca_orig,3D 5D AD AH AS,2D 3D 5D AD AH AS,False,3D 5D AD AH AS,AD (0.54) descartada: se solapa con 3D (0.76),abstencion,0,2
+s04_013_jpg.rf.805dc48232cfc2dbe532f334c5e53332_orig,3D 5D AD AH AS,2D 2H 3D 4D 5D AD AH AS,False,2H 3D 4D 5D AD AH AS,AH (0.47) descartada: se solapa con 2H (0.53) | 2D (0.35) descartada: se solapa con AD (0.48) | más esquinas de AS de las posibles (3): probable confusión,abstencion,0,3
+s04_014_jpg.rf.1741985ea665e5b0dc445459c7b101d0_orig,2S 9H KC,2S 9H JC KC,False,2S 9H JC KC,KC (0.38) descartada: se solapa con JC (0.59),abstencion,0,1
+s04_015_jpg.rf.81fb1a0479d8c62350470bcfea1809b2_orig,2S 9H KC,2S 9H JC KC,False,2S 9H JC KC,,error_silencioso,0,1
+s04_016_jpg.rf.24196eda80216b3a38998f963427d60d_orig,2H 2S 9H KC,10H 9H AH JC KC,False,10H AH JC KC,9H (0.68) descartada: se solapa con 10H (0.68) | KC (0.44) descartada: se solapa con JC (0.45),abstencion,0,3
+s04_017_jpg.rf.ec592e5ac990249aefa118b9826c0d73_orig,10H 2H 2S 9H KC QS,10H 2H 2S 9H JC KC,False,10H 2H 2S 9H JC KC,JC (0.44) descartada: se solapa con KC (0.50),abstencion,0,2
+s04_018_jpg.rf.dc144a1bb27388a55f35f91d73fd9171_orig,9S QH,9S JH KH QH,False,9S JH QH,QH (0.44) descartada: se solapa con JH (0.47) | KH (0.28) descartada: se solapa con QH (0.61),abstencion,0,2
+s04_019_jpg.rf.17e329a7fdf37e190b24ad52ec2ccf8a_orig,4D 9S QH,4D 4H 9S QD QH,False,4D 4H 9S QH,"4D (0.41) descartada: se solapa con 4H (0.70) | QD (0.28) descartada: se solapa con QH (0.60) | 6/9 dudoso: 9S (conf 0.51), vuelve a enfocar",abstencion,0,2
+s04_020_jpg.rf.949fc671e5028f35071775907126225f_orig,4D 9S QH,4D 9S QH,True,4D 9S QH,,correcta,0,0
+s04_021_jpg.rf.e696e997a7b6b020aa7e371ea217b910_orig,4C 4D 9S QH,10C 10S 4C 4H 9S QH,False,10C 4C 4H 9S QH,"10S (0.29) descartada: se solapa con 9S (0.38) | 6/9 dudoso: 9S (conf 0.38), vuelve a enfocar",abstencion,0,2
+s04_022_jpg.rf.5aa0434b059d314af21b851a007d4612_orig,4C 4D 9S QH,10S 2C 4C 4D 4H 9S QH,False,2C 4C 4H 9S QH,"4D (0.29) descartada: se solapa con 4H (0.76) | 10S (0.27) descartada: se solapa con 9S (0.40) | 6/9 dudoso: 9S (conf 0.40), vuelve a enfocar",abstencion,0,2
+s04_023_jpg.rf.44319e65938efcd2e6d5fa9b4c76ad28_orig,4C 4D QH,4C 4H 5C QH,False,4C 4H QH,5C (0.51) descartada: se solapa con 4C (0.83),abstencion,0,2

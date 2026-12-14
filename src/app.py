@@ -33,6 +33,12 @@ def procesar(imagen_rgb, juego, rivales, modelo, bote=0, a_pagar=0):
     md = "\n".join(f"- {l}" for l in lineas)
     if datos["porque"]:
         md += "\n\n**¿Por qué?**\n" + "\n".join(f"- {l}" for l in datos["porque"])
+    if datos["jugadas"]:
+        filas = ["| Jugada | Probabilidad |", "|---|---|"]
+        for nombre, p in datos["jugadas"]:
+            pct = "<0,1 %" if p < 0.001 else f"{p * 100:.1f} %".replace(".", ",")
+            filas.append(f"| {nombre} | {pct} |")
+        md += "\n\n**Probabilidad de cada jugada al river**\n\n" + "\n".join(filas)
     return anotada[:, :, ::-1], md, datos["frase"]
 
 
@@ -56,12 +62,22 @@ def _css():
     caras = "".join(f"@font-face{{font-family:Montserrat;font-weight:{w};src:url({URL}/fuentes/Montserrat-{n}.ttf)}}"
                     for n, w in (("Light", 300), ("Regular", 400), ("Medium", 500), ("Bold", 700)))
     return caras + """
-    .gradio-container{background:#D4DED6 !important;color:#204232;font-family:Montserrat,sans-serif}
-    h1,h2,h3,label,.block-title,button{font-weight:700;color:#204232}
+    .gradio-container{background:#D4DED6 !important;color:#1B2B22;font-family:Montserrat,sans-serif}
+    .gradio-container .block,.gradio-container .form,.gradio-container p,.gradio-container li,
+    .gradio-container span,.gradio-container td{color:#1B2B22}
+    h1,h2,h3,label,label span,.block-title,button{font-weight:700;color:#204232}
+    input,textarea,select{color:#1B2B22 !important;background:#fff !important}
+    #explicacion{font-size:1.05rem;line-height:1.6;padding:14px 18px;border-left:6px solid #9882CA}
+    #explicacion .prose,#explicacion .prose *{color:#1B2B22 !important}
+    #explicacion strong,#explicacion .prose strong{color:#204232 !important;font-weight:700}
+    #explicacion table{border-collapse:collapse;width:100%;margin-top:8px}
+    #explicacion th,#explicacion td{padding:8px 12px;border:1px solid #d9d2e6}
+    #explicacion .prose th{background:#204232 !important;color:#fff !important}
+    #explicacion .prose tr:nth-child(even) td{background:#F1EBF8}
     .gradio-container .block,.gradio-container .form{background:#fff;border:0;border-radius:18px;box-shadow:none}
     #cabecera{background:transparent !important;display:flex;align-items:center;gap:24px;padding:8px 0}
     #cabecera img{height:120px}
-    #cabecera p{color:#223C31;font-weight:300;margin:0}
+    #cabecera p{color:#223C31;font-weight:400;margin:0}
     button.primary{background:#204232 !important;color:#D4DED6 !important;border-radius:12px}
     input[type=radio]:checked,input[type=checkbox]:checked{background-color:#9882CA !important;border-color:#9882CA !important}
     input[type=range]{accent-color:#9882CA}
@@ -90,7 +106,7 @@ def construir(modelo):
                 boton = gr.Button("Analizar", variant="primary")
             with gr.Column():
                 salida = gr.Image(label="Resultado", type="numpy")
-                texto = gr.Markdown()
+                texto = gr.Markdown(elem_id="explicacion")
         frase = gr.Textbox(visible=False)
         boton.click(lambda i, j, r, b, a: procesar(i, j, r, modelo, b, a),
                     [foto, juego, rivales, bote, a_pagar],
@@ -121,9 +137,13 @@ CABECERA_MOVIL = f"""
 <script>
   // En el móvil, al tocar "subir foto" se abre directamente la cámara trasera (en el PC no cambia nada).
   // Gradio crea el campo de archivo más tarde, así que se vigila la página hasta que aparece.
-  new MutationObserver(() => document.querySelectorAll('input[type=file]').forEach(i => {{
-    if (!i.hasAttribute('capture')) {{ i.setAttribute('accept', 'image/*'); i.setAttribute('capture', 'environment'); }}
-  }})).observe(document.documentElement, {{ childList: true, subtree: true }});
+  new MutationObserver(() => {{
+    // Forzar tema claro: con el móvil en modo oscuro Gradio pone texto claro sobre nuestras tarjetas blancas
+    document.body && document.body.classList.remove('dark');
+    document.querySelectorAll('input[type=file]').forEach(i => {{
+      if (!i.hasAttribute('capture')) {{ i.setAttribute('accept', 'image/*'); i.setAttribute('capture', 'environment'); }}
+    }});
+  }}).observe(document.documentElement, {{ childList: true, subtree: true }});
 </script>
 """
 

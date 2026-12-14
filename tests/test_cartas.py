@@ -86,6 +86,40 @@ class TestCartas(unittest.TestCase):
         self.assertEqual(d[0]["caja"], (0.1, 0.2, 0.3, 0.4))
 
 
+def _caja(cx, cy, h=0.1):
+    return (cx - h / 4, cy - h / 2, cx + h / 4, cy + h / 2)
+
+
+class TestEsquinaContradictoria(unittest.TestCase):
+    """R5: pares confirmados (KH) a distancia 0.3 con altura 0.1 -> D = 3 alturas."""
+    par = [det("KH", 0.9, _caja(0.1, 0.1)), det("KH", 0.9, _caja(0.1, 0.4))]
+
+    def test_fusiona(self):
+        dets = self.par + [det("AC", 0.9, _caja(0.6, 0.2)), det("4C", 0.3, _caja(0.6, 0.5))]
+        lista, avisos = cartas.limpiar(dets, esquinas=True)
+        self.assertEqual(sorted(c["clase"] for c in lista), ["AC", "KH"])
+        ac = next(c for c in lista if c["clase"] == "AC")
+        self.assertEqual((ac["esquinas"], ac["corregida"]), (2, "4C"))
+        self.assertAlmostEqual(ac["centro"][1], 0.35)
+        self.assertEqual(avisos, [])
+
+    def test_sin_esquinas_no_fusiona(self):
+        dets = self.par + [det("AC", 0.9, _caja(0.6, 0.2)), det("4C", 0.3, _caja(0.6, 0.5))]
+        self.assertEqual(len(cartas.limpiar(dets, esquinas=False)[0]), 3)
+
+    def test_ambas_claras_no_fusiona(self):
+        dets = self.par + [det("AC", 0.9, _caja(0.6, 0.2)), det("4C", 0.8, _caja(0.6, 0.5))]
+        self.assertEqual(len(cartas.limpiar(dets, esquinas=True)[0]), 3)
+
+    def test_distancia_no_encaja(self):
+        dets = self.par + [det("AC", 0.9, _caja(0.6, 0.2)), det("4C", 0.3, _caja(0.6, 0.8))]
+        self.assertEqual(len(cartas.limpiar(dets, esquinas=True)[0]), 3)
+
+    def test_sin_par_confirmado(self):
+        dets = [det("AC", 0.9, _caja(0.6, 0.2)), det("4C", 0.3, _caja(0.6, 0.5))]
+        self.assertEqual(len(cartas.limpiar(dets, esquinas=True)[0]), 2)
+
+
 class TestVotacion(unittest.TestCase):
     def carta(self, clase="AH"):
         return {"clase": clase, "conf": 0.9, "centro": (0.5, 0.5)}

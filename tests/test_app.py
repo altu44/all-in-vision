@@ -53,6 +53,26 @@ class TestApp(unittest.TestCase):
         self.assertIn("¿Por qué?", md)
         self.assertEqual(modelo.ultimo["imgsz"], 960)
 
+    def test_procesar_poker_tabla_de_jugadas(self):
+        """Póker en el flop: el markdown trae la tabla de probabilidades de jugadas."""
+        class Flop(ResultadoFalso):
+            names = {0: "AH", 1: "KH", 2: "2H", 3: "7H", 4: "9C"}
+
+            def __init__(self):
+                caja = lambda x, y: [x - .02, y - .02, x + .02, y + .02]
+                self.boxes = type("B", (), {
+                    "xyxyn": _Num([caja(.3, .8), caja(.6, .8), caja(.2, .2), caja(.4, .2), caja(.6, .2)]),
+                    "conf": _Num([.9] * 5), "cls": _Num(range(5))})()
+
+        class Modelo:
+            def predict(self, **kw):
+                return [Flop()]
+
+        _, md, _ = app.procesar(np.zeros((480, 640, 3), np.uint8), "poker", 1, Modelo())
+        self.assertIn("**Probabilidad de cada jugada al river**", md)
+        self.assertIn("| Jugada | Probabilidad |", md)
+        self.assertIn("| color |", md)
+
     def test_sin_imagen(self):
         img, md, frase = app.procesar(None, "poker", 1, ModeloFalso())
         self.assertIsNone(img)

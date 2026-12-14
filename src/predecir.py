@@ -44,8 +44,9 @@ def analizar_datos(detecciones, juego, rivales=1, simulaciones=2000, semilla=Non
                    bote=0, a_pagar=0):
     """Como analizar, pero devuelve un dict con lo necesario para el marcador y la voz.
 
-    {"lineas", "estado" (ok|aviso|esperando), "prob" (póker), "riesgo" (blackjack), "accion", "frase", "porque"}
+    {"lineas", "estado" (ok|aviso|esperando), "prob" (póker), "riesgo" (blackjack), "accion", "frase", "porque", "jugadas"}
     ("porque": explicación en frases para la app; no entra en "lineas", así que el vídeo no cambia)
+    ("jugadas": [(nombre, probabilidad)] de la mano final al river en póker, de mayor a menor categoría; solo > 0)
     Con `votacion` (cartas.Votacion) solo se usan las cartas y avisos estables entre fotogramas.
     """
     lista, avisos = cartas.limpiar(detecciones)
@@ -56,8 +57,10 @@ def analizar_datos(detecciones, juego, rivales=1, simulaciones=2000, semilla=Non
     resto = "mesa" if juego == "poker" else "crupier"
     lineas = [f"jugador: {_nombres(abajo)} | {resto}: {_nombres(arriba)}"]
     lineas += [f"aviso: {a}" for a in avisos]
+    lineas += [f"corregida: {c['corregida']} → {c['clase']} (la otra esquina era clara)"
+               for c in lista if c.get("corregida")]
     datos = {"lineas": lineas, "estado": "esperando", "prob": None, "riesgo": None,
-             "accion": None, "frase": "Esperando cartas.", "porque": []}
+             "accion": None, "frase": "Esperando cartas.", "porque": [], "jugadas": []}
 
     # Si hay avisos no nos fiamos de las cartas: no se calcula nada
     if avisos:
@@ -94,7 +97,10 @@ def analizar_datos(detecciones, juego, rivales=1, simulaciones=2000, semilla=Non
                           f"ligas alguna hasta el river el {poker.prob_ligar(len(o), otras):.0%}.")
         else:
             porque.append("Outs: ninguna carta mejora tu jugada.")
-        return {**datos, "estado": "ok", "prob": prob, "accion": accion, "frase": frase, "porque": porque}
+        jugadas = [(poker.NOMBRES[i], p) for i, p in reversed(list(enumerate(
+            poker.prob_jugadas(mano, otras, simulaciones, semilla or 0)))) if p > 0]
+        return {**datos, "estado": "ok", "prob": prob, "accion": accion, "frase": frase, "porque": porque,
+                "jugadas": jugadas}
 
     # blackjack
     if len(mano) < 2:

@@ -34,6 +34,15 @@ class TestPredecir(unittest.TestCase):
         self.assertIn("Outs", t)
         self.assertNotIn("Pot odds", "\n".join(d["lineas"]))  # el vídeo no cambia
 
+    def test_jugadas_poker_flop(self):
+        """Póker ok: "jugadas" suma 1, de mayor a menor categoría, y no toca "lineas"."""
+        dets = [det("AH", 0.8, x=0.3), det("KH", 0.8, x=0.6),
+                det("2H", 0.2, x=0.2), det("7H", 0.2, x=0.4), det("9C", 0.2, x=0.6)]
+        d = predecir.analizar_datos(dets, "poker", simulaciones=200, semilla=1)
+        self.assertAlmostEqual(sum(p for _, p in d["jugadas"]), 1)
+        self.assertEqual(d["jugadas"][0][0], "color")
+        self.assertEqual(predecir.analizar_datos([], "poker")["jugadas"], [])
+
     def test_porque_blackjack(self):
         """Blackjack: la explicación habla del riesgo de pasarse."""
         d = predecir.analizar_datos([det("10H", 0.8, x=0.3), det("6C", 0.8, x=0.6), det("KD", 0.2)],

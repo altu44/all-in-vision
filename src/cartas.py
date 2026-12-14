@@ -6,6 +6,9 @@ con la caja normalizada (valores entre 0 y 1).
 Nota de diseño: NO se emparejan las dos esquinas de una misma carta, porque en un
 abanico de cartas solapadas no hay forma fiable de saber qué esquinas son de la misma
 carta sin ver su contorno. Por eso agrupamos por clase (cada clase es una carta única).
+Excepción muy restringida (R5): si en la misma foto hay pares de esquinas confirmados (clases
+con 2 cajas), su distancia típica sirve de regla; una esquina clara y otra dudosa, de clases
+distintas y a esa distancia, se toman por la misma carta (la dudosa era una lectura errónea).
 """
 
 from collections import deque
@@ -42,8 +45,48 @@ def _iou(a, b):
     return inter / union
 
 
-def limpiar(detecciones, conf_min=0.25, iou=0.5, conf_69=0.6):
-    """Aplica las reglas R1-R4. Devuelve (cartas, avisos)."""
+def _centro_y_alto(caja):
+    return ((caja[0] + caja[2]) / 2, (caja[1] + caja[3]) / 2), caja[3] - caja[1]
+
+
+def _dist_norm(a, b):
+    """Distancia entre los centros de dos cajas / altura media de ambas (no depende de la escala)."""
+    (xa, ya), ha = _centro_y_alto(a)
+    (xb, yb), hb = _centro_y_alto(b)
+    return ((xa - xb) ** 2 + (ya - yb) ** 2) ** 0.5 / ((ha + hb) / 2)
+
+
+def _fusionar_esquinas(cartas, grupos, conf_clara, conf_dudosa, tol):
+    """R5: fusiona esquinas contradictorias de una misma carta. Modifica `cartas` y la devuelve."""
+    pares = sorted(_dist_norm(*g_cajas) for g_cajas in
+                   ([c["caja"] for c in g] for g in grupos.values() if len(g) == 2))
+    if not pares:
+        return cartas  # sin pares confirmados no hay distancia de referencia
+    ref = pares[len(pares) // 2] if len(pares) % 2 else (pares[len(pares) // 2 - 1] + pares[len(pares) // 2]) / 2
+    solas = [c for c in cartas if c["esquinas"] == 1]
+    fuertes = [c for c in solas if c["conf"] >= conf_clara]
+    debiles = [c for c in solas if c["conf"] < conf_dudosa]
+    opciones = []
+    for f in fuertes:
+        for d in debiles:
+            dif = abs(_dist_norm(grupos[f["clase"]][0]["caja"], grupos[d["clase"]][0]["caja"]) - ref)
+            if dif <= tol * ref:
+                opciones.append((dif, f, d))
+    usadas = set()
+    for dif, f, d in sorted(opciones, key=lambda o: o[0]):  # voraz: la más cercana a la referencia
+        if id(f) in usadas or id(d) in usadas:
+            continue
+        usadas |= {id(f), id(d)}
+        f["esquinas"] = 2
+        f["centro"] = ((f["centro"][0] + d["centro"][0]) / 2, (f["centro"][1] + d["centro"][1]) / 2)
+        f["corregida"] = d["clase"]
+        cartas.remove(d)
+    return cartas
+
+
+def limpiar(detecciones, conf_min=0.25, iou=0.5, conf_69=0.6, esquinas=False,
+            conf_clara=0.70, conf_dudosa=0.50, tol=0.25):
+    """Aplica las reglas R1-R5 (R5 solo con esquinas=True: desactivada por defecto, en val propia quitó una carta real). Devuelve (cartas, avisos)."""
     avisos = []
     # Descarta lo poco seguro y ordena de mayor a menor confianza
     dets = sorted((d for d in detecciones if d["conf"] >= conf_min),
@@ -82,6 +125,9 @@ def limpiar(detecciones, conf_min=0.25, iou=0.5, conf_69=0.6):
         if len(cajas) > 2:
             avisos.append(f"más esquinas de {clase} de las posibles ({len(cajas)}): probable confusión")
 
+    # R5: esquina contradictoria (la info queda en cartas[i]["corregida"], sin aviso)
+    if esquinas:
+        cartas = _fusionar_esquinas(cartas, grupos, conf_clara, conf_dudosa, tol)
     cartas.sort(key=lambda c: c["conf"], reverse=True)
 
     # R4: confundir 6 y 9 es el error de mayor impacto; con poca confianza se avisa (la carta se mantiene)

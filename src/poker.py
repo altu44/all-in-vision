@@ -89,6 +89,35 @@ def probabilidad_ganar(mano, mesa, rivales=1, simulaciones=5000, semilla=None):
     return puntos / simulaciones
 
 
+def prob_jugadas(mano, mesa, simulaciones=2000, semilla=0):
+    """Probabilidad de cada categoría de NOMBRES en la mano final (2 + 5 comunes al river).
+
+    Exacta si faltan <= 2 cartas de mesa (se enumeran todas); en preflop, Monte Carlo.
+    """
+    if len(mano) != 2:
+        raise ValueError("La mano debe tener 2 cartas")
+    fase(mesa)  # valida 0/3/4/5
+    conocidas = list(mano) + list(mesa)
+    if len(set(conocidas)) != len(conocidas):
+        raise ValueError("Hay cartas repetidas")
+    for c in conocidas:
+        rango_y_palo(c)
+
+    mazo = [c for c in BARAJA if c not in conocidas]
+    faltan = 5 - len(mesa)
+    if faltan <= 2:
+        repartos = combinations(mazo, faltan)
+        total = math.comb(len(mazo), faltan)
+    else:
+        rng = random.Random(semilla)
+        repartos = (rng.sample(mazo, faltan) for _ in range(simulaciones))
+        total = simulaciones
+    cuenta = [0] * len(NOMBRES)
+    for extra in repartos:
+        cuenta[evaluar(conocidas + list(extra))[0]] += 1
+    return [n / total for n in cuenta]
+
+
 def recomendar(prob, rivales, bote=0, a_pagar=0):
     """Devuelve (accion, motivo) comparando la probabilidad con el reparto justo y los pot odds."""
     # shortcut: regla simple de pot odds y reparto justo, no teoría de juegos; mejorar con rangos de rivales si hiciera falta
