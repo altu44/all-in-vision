@@ -1,6 +1,8 @@
 # Datos y modelos (pesan mucho)
 data/
-models/
+# models/: todo menos los notebooks de evaluación (.ipynb)
+models/*
+!models/*.ipynb
 
 # Experimentos de MLflow
 mlruns/

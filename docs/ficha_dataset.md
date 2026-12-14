@@ -2,7 +2,7 @@
 
 Detección de las 52 cartas de la baraja francesa con YOLO. Proyecto de Julen Altuna y Daniel (SAA, Unidad 5, CEBANC).
 
-Última actualización: 2026-12-10.
+Última actualización: 2026-12-14.
 
 ## 1. Resumen
 
@@ -12,9 +12,10 @@ Detección de las 52 cartas de la baraja francesa con YOLO. Proyecto de Julen Al
 | **Fotos propias s01-s03** | Test reservado (métrica principal) | 84 | 595 | Hechas por el equipo con el móvil |
 | **Fotos propias s01-s03 aumentadas** | Test de robustez | 1.468 (84 originales + 1.384 variantes) | 10.378 | Generadas con `src/aumentar_test.py` |
 | **Fotos propias s04 + variantes** | Validación propia (elegir el mejor modelo) | 293 (23 originales + 270 variantes) | 1.874 | Ídem |
+| **Fotos propias s05-s10** (Roboflow v4) | **Solo entrenamiento**, desde la mejora 2 | 126 | sin contar | Hechas por el equipo con el móvil (otros fondos y luces) |
 | **Validación pública aumentada** | Validación (confirmar la elección) | 2.020 variantes | 8.071 | Ídem, sobre la validación pública |
 
-La idea es entrenar solo con el dataset público y medir con fotos nuestras, que el modelo no ha visto nunca. Así sabemos si funciona fuera del dataset con el que aprendió: con nuestras barajas, nuestra luz y nuestro móvil.
+La idea de partida era entrenar solo con el dataset público y medir con fotos nuestras. Eso se cumple en el baseline y la mejora 1. Desde la mejora 2 se añaden al entrenamiento las sesiones nuevas s05-s10 (apartado 4.7), pero **s01-s04 (test y validación propia) nunca se entrenan**. Así sabemos si funciona fuera del dataset con el que aprendió: con nuestras barajas, nuestra luz y nuestro móvil.
 
 ## 2. Clases
 
@@ -77,9 +78,9 @@ De 108 fotos quedan **107 etiquetadas**.
 
 ### 4.3 Etiquetado
 
-- **Herramienta:** Roboflow Annotate (proyecto privado `all-in-vision-propia`, versión 1, exportado en formato YOLO).
+- **Herramienta:** Roboflow Annotate (proyecto privado `all-in-vision-propia`, exportado en formato YOLO: v1 con las sesiones s01-s04, v3 sin *Resize* y v4 con las sesiones nuevas s05-s10 añadidas).
 - **Quién:** Julen y Dani, la mitad de las fotos cada uno.
-- **Fechas:** 2026-12-09 y 2026-12-10.
+- **Fechas:** 2026-12-09 y 2026-12-10 (s01-s04); sesiones s05-s10 después, para la mejora 2.
 
 **Reglas de etiquetado** (las mismas que el dataset público, para que las cajas signifiquen lo mismo):
 
@@ -117,6 +118,22 @@ Un recorte real de cada clase, sacado de nuestras fotos:
 ### 4.6 Problema pendiente
 
 Roboflow exportó las fotos **redimensionadas a 512 × 512 estirándolas** (opción *Resize* activada por defecto). Como las fotos del móvil no son cuadradas, las cartas salían algo deformadas. **Resuelto:** se creó la versión 3 sin *Resize*, se exportó otra vez y se regeneraron los conjuntos aumentados (las imágenes se reducen a 1280 px de lado mayor sin deformarlas).
+
+### 4.7 Sesiones nuevas s05-s10 (solo entrenamiento)
+
+- **Qué son:** 126 fotos nuevas en 6 sesiones (s05-s10), con otros fondos y luces, etiquetadas con las mismas reglas del apartado 4.3 y exportadas en la **versión 4** del proyecto de Roboflow (`all-in-vision-propia`).
+- **Uso:** **solo entrenamiento**, desde la mejora 2 (`notebooks/03_mejora2_colab.ipynb`). `src/preparar_mejora2.py` descarta las sesiones s01-s04 (test y validación propia) y tiene una prueba que lo comprueba. Cada foto se repite 5 veces en la mejora 2 y 3.
+- **Reparto final:** s01-s03 = test, s04 = validación propia, s05-s10 = entrenamiento. Ninguna sesión está en dos conjuntos.
+- **Mejora 5:** las fotos de entrenamiento se amplían con 20 variantes offline por foto, **sin giros ni perspectiva** (`src/aumentar_test.py --sin-giros`), en lugar de repetirlas 5 veces idénticas (informe, apartado 6.8).
+- *Nota:* los recuentos por sesión y las cajas por clase de s05-s10 no se han tabulado aquí (los datos propios no están en el repositorio). El apartado 4.4 cuenta solo s01-s04.
+
+### 4.8 Casos negativos (fotos sin cartas)
+
+El dataset propio **no tiene fotos sin cartas**: las 107 fotos de s01-s04 y las 126 de s05-s10 llevan cartas etiquetadas. El único caso negativo del proyecto es `03_sin_objetos.jpg` del Hello World (sin cartas ni objetos de las clases evaluadas). Es una limitación: no medimos los falsos positivos en escenas vacías. El sistema se apoya en la **abstención** y en las **reglas de la baraja** (R1-R4): si el modelo inventa una carta duplicada, solapada o dudosa, la app dice "vuelve a enfocar" en lugar de recomendar.
+
+### 4.9 Muestra de datos que se entrega
+
+Las fotos propias **no se publican** (salen personas y habitaciones; `data/` está en `.gitignore`). Lo que sí va en el repositorio es `examples/`: una foto del dataset público (`examples/entrada/carta_publica.jpg`) con su resultado (`examples/salida/`), más las cifras de `reports/` y los recortes de `reports/figures/ejemplos_por_clase.png`. Las instrucciones para descargar el dataset público y rehacer los conjuntos propios están en el README.
 
 ## 5. Test de robustez (fotos aumentadas)
 

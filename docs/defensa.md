@@ -1,6 +1,6 @@
 # Defensa: guion y preguntas probables
 
-> **Borrador (14-dic).** Lo marcado **[pendiente]** depende de la mejora 3 y del test. Material para ensayar, no para entregar.
+> **Borrador (14-dic).** Lo marcado **[pendiente]** depende de la mejora 5 (en curso) y del test. Material para ensayar, no para entregar.
 
 Presentación: 15-20 min (objetivo ~18:30) + preguntas. Ritmo: ~130 palabras por minuto. Las notas completas de cada diapositiva están en el pptx (notas del orador) y en `presentacion/notas.js`.
 
@@ -17,23 +17,23 @@ Hilo: "de un modelo casi perfecto en el laboratorio a uno que funciona en una me
 | 5 | Antes de entrenar, fijamos qué es acertar | Dani | 0:50 | Éxito = >= 80 % de fotos correctas y >= 3 FPS; peor error 6↔9 |
 | 6 | Datos: sintéticas y nuestras | Dani | 1:00 | Particiones por sesión; la mejora 2 metió 126 fotos reales s05-s10, nunca s01-s04 |
 | 7 | YOLO frente a DETR | Dani | 0:40 | 71 ms frente a 654 ms en CPU: tiempo real, YOLO |
-| 8 | Cómo trabajamos | Dani | 0:50 | Docker, MLflow, Colab T4, Git/GitHub; reparto del trabajo **[pendiente]** |
+| 8 | Cómo trabajamos | Dani | 0:40 | Docker, MLflow, Colab (mejoras 2 a 5), Git/GitHub; reparto del trabajo **[pendiente]** |
 | 9 | Baseline | Julen | 0:50 | Salto de dominio: 0,959 → 0,038; a 960 px, 0,179 |
 | 10 | Mejora 1 | Julen | 0:40 | Solo `scale`; 0,179 → 0,194 pero 0 fotos correctas |
 | 11 | Mejor callar que mentir | Julen | 0:50 | Con reglas, errores silenciosos 100 % → 30 % |
 | 12 | Mejora 2: fotos reales | Julen | 1:10 | mAP 0,350; errores silenciosos 13 %; 2/23 correctas; 6↔9 en 0 |
 | 13 | Curva callar o equivocarse | Julen | 0:40 | El umbral solo cambia cómo falla; nos quedamos en 0,25 |
-| 14 | Lo que no funcionó | Dani | 1:00 | R5 desactivada, TTA descartado, mejora 3 en curso **[pendiente]** |
-| 15 | Lógica del juego | Dani | 0:50 | Monte Carlo, estrategia básica contrastada, Hi-Lo, 77 tests |
-| 16 | La app | Dani | 0:50 | Móvil (PWA) + portátil sin internet; "¿Por qué?", tabla de jugadas, voz |
-| 17 | Demo en directo | Julen y Dani | 2:30 | Póker, explicación y tabla, blackjack; plan B: vídeo y capturas |
+| 14 | Lo que no funcionó | Dani | 1:10 | R5, TTA, giros (mejora 4) y 1280, cada uno con su lección; mejora 3 elegida hasta ahora; mejora 5 en curso **[pendiente]** |
+| 15 | Lógica del juego | Dani | 0:40 | Monte Carlo, estrategia básica contrastada, Hi-Lo, 91 tests |
+| 16 | La app | Dani | 0:50 | Webcam del Pixel por USB (o móvil por wifi) + portátil sin internet; lobby de casino, blackjack que resuelve la mano (S17), "¿Por qué?", voz |
+| 17 | Demo en directo | Julen y Dani | 2:30 | Póker con la webcam del Pixel por USB, explicación y tabla, blackjack con resolución; plan B: móvil por wifi con https y, si falla todo, vídeo y capturas |
 | 18 | Vídeo: acierto y fallo | Dani | 0:50 | El fallo acaba en "vuelve a enfocar" |
-| 19 | Test final y FPS | Julen | 1:10 | Una sola vez **[pendiente]**; FPS mejora 2: 15,5 / 14,1 / 10,5 |
+| 19 | Test final y FPS | Julen | 1:10 | Una sola vez **[pendiente]**, con el ganador entre mejora 3 y mejora 5; FPS mejora 3: 15,8 (mejora 2: ONNX 14,1, OpenVINO 10,5) |
 | 20 | Riesgo mínimo según el RIA | Dani | 0:40 | Riesgo mínimo; 3 medidas |
 | 21 | Lo que hemos aprendido | Julen | 0:50 | Datos reales · callar antes que mentir · test una vez |
-| | **Total** | | **~18:30** | Deja 1-1:30 de margen sobre 20 min |
+| | **Total** | | **~18:20** | Deja ~1:40 de margen sobre 20 min |
 
-**Reparto aproximado:** Julen ~9:45 (diapositivas 1-4, 9-13, 19, 21 y la mitad de la demo), Dani ~8:45 (5-8, 14-16, 18, 20 y la otra mitad de la demo). En palabras de notas: Julen ~1.290, Dani ~1.130 (~2.420 en total, ~18:35 a 130 ppm).
+**Reparto aproximado:** Julen ~9:45 (diapositivas 1-4, 9-13, 19, 21 y la mitad de la demo), Dani ~8:35 (5-8, 14-16, 18, 20 y la otra mitad de la demo). En palabras de notas: ~2.400 en total (~18:25 a 130 ppm).
 
 **Relevo:** Julen 1-4 → Dani 5-8 → Julen 9-13 → Dani 14-16 → Julen y Dani 17 → Dani 18 → Julen 19 → Dani 20 → Julen 21. Cada uno debe poder contar también las diapositivas del otro (el profesor puede preguntar a cualquiera).
 
@@ -67,17 +67,23 @@ Lo medimos: 0,038 a 640, 0,179 a 960 y 0,176 a 1280, y a 1280 cae la val públic
 **Si la mejora 1 sube el mAP, ¿por qué decís que no mejora?**
 Sube el mAP (0,179 → 0,194), pero las fotos totalmente correctas siguen en 0 y los errores silenciosos con reglas suben del 30 % al 39 %. Está más segura de sí misma: salta menos veces una regla y responde más, sin acertar más. El mAP mide cajas; al jugador le importa la foto entera. Por eso fijamos la medida del caso de uso antes de entrenar.
 
-**¿Por qué elegís la mejora 1 entonces?**
+**¿Por qué se eligió la mejora 1 en su momento?** (después la superaron la mejora 2 y la mejora 3, elegida hasta ahora)
 Porque el criterio lo fijamos **antes** de ver los resultados (mAP50-95 en val propia, luego val pública aumentada, luego FPS). Cambiarlo después sería ajustar el criterio al resultado. Lo contamos con honestidad y la mejora 2 se compara también con el caso de uso.
 
 **¿Qué es la mejora 2?**
-Ajuste fino desde la mejora 1 con las sintéticas más 60-100 fotos reales nuevas (s05+, fondos y luces distintas, muchos 6 y 9), en Colab con GPU. Solo cambian los datos, para que la comparación sea limpia.
+Ajuste fino desde la mejora 1 con las sintéticas más 126 fotos reales nuevas (s05-s10, fondos y luces distintas, muchos 6 y 9), en Colab con GPU. Solo cambian los datos, para que la comparación sea limpia.
+
+**¿Por qué girar las fotos (mejora 4) empeoró el modelo?**
+Al girar, Ultralytics gira la caja y la vuelve a enderezar, y queda más grande que la esquina real. El modelo encuentra las cartas igual (mAP50 0,9998) pero con cajas holgadas, y el mAP50-95 cae (0,362 → 0,340). Por eso la mejora 5 no usa giros ni perspectiva.
+
+**¿Y predecir a 1280 px sin reentrenar?**
+Empata en mAP (0,365 frente a 0,362) y va a 10,6 FPS. En el caso de uso se calla menos pero los errores silenciosos pasan del 13 % al 35 %, y ese es el error que más nos importa. Descartado.
 
 **¿Por qué el test solo una vez?**
 Si miras el test para decidir, dejas de medir cómo funciona con fotos nuevas: el test se convierte en otra validación y el resultado sale optimista. Elegimos con la validación (s04) y el test se mira una vez al final.
 
 **¿Cuánto tarda en CPU? ¿Llega a tiempo real?**
-La inferencia de la mejora 1 a 960 px son 69 ms (14,5 FPS) con la CPU libre; el objetivo era ≥ 3 FPS. Probamos ONNX y OpenVINO: misma precisión, pero en nuestra máquina no son más rápidos que PyTorch (13,1 y 9,8 FPS).
+La inferencia del modelo actual (mejora 3) a 960 px son 63 ms (15,8 FPS) en PyTorch con la CPU libre; el objetivo era ≥ 3 FPS. Con la mejora 1 probamos ONNX y OpenVINO: misma precisión, pero en nuestra máquina no son más rápidos que PyTorch (13,1 y 9,8 FPS frente a 14,5).
 
 ### Lógica y producto
 **¿Qué hacen las reglas R1-R4?**
@@ -87,7 +93,7 @@ Usan que una baraja no tiene cartas repetidas: si la misma esquina tiene dos cla
 El error de mayor impacto es una recomendación equivocada dicha con seguridad: el usuario no puede saber que está mal. Una abstención molesta, pero no engaña.
 
 **¿Cómo sabéis que la lógica de póker y blackjack está bien?**
-Con probabilidades conocidas (AK del mismo palo gana ~67 % contra una mano al azar), la tabla de estrategia básica contrastada celda a celda con BlackjackInfo, y 77 tests automáticos.
+Con probabilidades conocidas (AK del mismo palo gana ~67 % contra una mano al azar), la tabla de estrategia básica contrastada celda a celda con BlackjackInfo, y 91 tests automáticos.
 
 **¿Cómo calculáis la probabilidad de ganar sin ver las cartas de los rivales?**
 No las vemos: las simulamos (Monte Carlo). Quitamos de la baraja las cartas que se ven, repartimos al azar 2 cartas a cada rival y completamos la mesa, y miramos quién gana (un empate cuenta como media victoria). Lo repetimos 2.000 veces: el porcentaje de victorias es la probabilidad (la *equity* de las calculadoras de póker). Ejemplo: AK del mismo palo contra 1 rival, ~67 %, como en las tablas. Con más rivales baja, porque hay más manos que pueden ganarte. Error con 2.000 simulaciones: ~±1 %. **Límite:** supone que los rivales tienen cualquier mano; no interpreta sus apuestas ni ve las cartas de quien se retira.
@@ -97,7 +103,7 @@ Una carta o un aviso solo cuenta si aparece en 3 de los últimos 5 fotogramas. E
 
 ### Ética y riesgo
 **¿Qué nivel de riesgo tiene según el RIA?**
-Riesgo mínimo: no es práctica prohibida, no está en el anexo III y no entra en las obligaciones de transparencia. Como desarrollo sin comercializar queda fuera del reglamento (art. 2.8). Aun así: no recomendar con dudas, sin dinero real y solo para mayores de edad.
+Riesgo mínimo: no es práctica prohibida, no está en el anexo III y no entra en las obligaciones de transparencia. Como desarrollo sin comercializar queda fuera del reglamento (art. 2.8). Aun así: no recomendar con dudas, aviso de que la IA puede equivocarse, sin dinero real y solo para mayores de edad; todo ello ya se ve en la app (insignias "+18" y "Sin dinero real" y aviso al pie).
 
 **¿No es una herramienta para hacer trampas?**
 Está pensada para aprender probabilidades y como ayuda de accesibilidad, no para casinos: no usamos dinero real y la app es solo para mayores de edad. Usarla en un casino iría contra sus normas, igual que contar cartas de cabeza.

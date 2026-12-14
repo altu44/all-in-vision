@@ -18,8 +18,13 @@ const RESULTADOS = {
   mejora1: { valPropia960: 0.194, valPublicaAum960: 0.774 },
   // Mejora 2 (126 fotos reales s05-s10): valPropia960 y valPublicaAum960 de las tablas de la mejora 2
   mejora2: { valPropia960: 0.350, valPublicaAum960: 0.788 },
-  // Mejora 3 (960 px en Colab): pendiente, se muestra en lila con valor()
-  mejora3: { valPropia960: null, valPublicaAum960: null },
+  // Mejora 3 (960 px en Colab), ELEGIDA hasta ahora: mejora3_960_val_elegir_960.csv y caso_uso_mejora3_val_propia_orig_resumen.csv
+  mejora3: { valPropia960: 0.362, valPublicaAum960: 0.793, correctas: "5/23", abstencion: 65.2, silenciosos: 13.0, fps: "15,8" },
+  // Mejora 4 (giros y perspectiva, descartada) y mejora 3 predicha a 1280 px (descartada)
+  mejora4: { valPropia960: 0.340, valPublicaAum960: 0.755, correctas: "2/23", silenciosos: 26.1 },
+  m3_1280: { valPropia960: 0.365, valPublicaAum960: 0.791, correctas: "6/23", silenciosos: 34.8, fps: "10,6" },
+  // Mejora 5 (aumento offline de las fotos propias, Colab): en curso, se muestra en lila con valor()
+  mejora5: { valPropia960: null },
   // Caso de uso en val propia, 23 originales (caso_uso_baseline_val_propia_orig_resumen.csv), en %
   casoUso: {
     etiqueta: "Baseline",
@@ -28,7 +33,7 @@ const RESULTADOS = {
   },
   // Test final (84 fotos originales), se ejecuta una sola vez
   test: { precision: null, recall: null, mAP50: null, fotosCorrectas: null /* % */, confusiones69: null, fps: null },
-  fpsProvisional: "15,5", // PyTorch de la mejora 2 en CPU (fps_formatos.csv); ONNX 14,1 y OpenVINO 10,5
+  fpsProvisional: "15,8", // PyTorch de la mejora 3 en CPU (fps_formatos_mejora3.csv); de la mejora 2: ONNX 14,1 y OpenVINO 10,5
 };
 
 // ───────────────────────── Estilo ─────────────────────────
@@ -302,7 +307,7 @@ const nueva = (master, seccion) => {
     const herr = [
       [fa.FaDocker, "Docker", "Ultralytics 8.4.230 en CPU, JupyterLab y MLflow: el mismo entorno en cualquier máquina"],
       [fa.FaChartLine, "MLflow", "Registra cada run con sus parámetros y métricas para comparar baseline y mejoras"],
-      [fa.FaCloud, "Colab con GPU T4", "Para entrenar las mejoras 2 y 3, que en CPU tardarían demasiado"],
+      [fa.FaCloud, "Colab con GPU T4", "Para entrenar las mejoras 2 a 5, que en CPU tardarían demasiado"],
       [fa.FaGithub, "Git y GitHub", "Código, informes y scripts versionados, con un commit por cada paso"],
     ];
     const w = 2.85, g = 0.2433;
@@ -429,7 +434,7 @@ const nueva = (master, seccion) => {
     // Val pública y elección
     tarjeta(s, 5.9, 5.55, 6.83, 1.05, CLARO);
     T(s, [{ text: "Val pública aumentada: ", options: { bold: true } }, { text: `${num(b.valPublicaAum960)} → ${num(m1.valPublicaAum960)} → ${num(m2.valPublicaAum960)}`, options: { breakLine: true } },
-      { text: "Elegida: mejora 2 ", options: { bold: true } }, { text: "(val propia, luego val pública aumentada, luego FPS)" }],
+      { text: "Mejora 3 (960 px): ", options: { bold: true } }, { text: `${num(RESULTADOS.mejora3.valPropia960)} en val propia, la elegida hasta ahora` }],
       { x: 6.15, y: 5.55, w: 6.4, h: 1.05, fontSize: 13, valign: "middle", paraSpaceAfter: 4 });
   }
 
@@ -450,25 +455,35 @@ const nueva = (master, seccion) => {
 
   // ─── 14. Lo que no funcionó ───
   {
-    const m3 = RESULTADOS.mejora3;
+    const m3 = RESULTADOS.mejora3, m4 = RESULTADOS.mejora4, g = RESULTADOS.m3_1280, m5 = RESULTADOS.mejora5;
     const s = nueva("CONTENIDO", "Resultados");
     s.addText("Lo que no funcionó, y lo que viene", { placeholder: "title" });
     const items = [
-      [fa.FaBan, "R5: esquina contradictoria", "2 de 3", "aciertos", "Una esquina AC con confianza alta y la opuesta 4C con baja: se juntan y se queda la clara. Actuó en 3 fotos: 2 bien, y en s04_001 quitó una QH real. Desactivada."],
-      [fa.FaClone, "TTA (promediar versiones)", "7,3 FPS", "más lento", "El mAP baja de 0,436 a 0,422, los FPS de 16,1 a 7,3 y el 100 % de las fotos acaba en abstención. Descartado."],
-      [fa.FaHourglassHalf, "En curso: mejora 3", null, "mAP val propia", "Entrenar a 960 px en Colab, con los mismos datos. Aún no hay resultado."],
+      [fa.FaBan, "R5: esquina contradictoria", "2 de 3", "aciertos", "Quitó una QH real. Lección: no jugarse una carta real por quitar un aviso."],
+      [fa.FaClone, "TTA (promediar versiones)", "7,3 FPS", "más lento", "El 100 % acaba en abstención. Lección: más cajas no es mejor."],
+      [fa.FaSyncAlt, "Mejora 4: giros ±10°", num(m4.valPropia960, 3), "val propia (0,362)", "Cajas más holgadas. Lección: girar agranda las cajas de las esquinas."],
+      [fa.FaExpand, "Predecir a 1280 px", num(g.silenciosos, 1) + " %", "errores silenciosos", "Empate en mAP (0,365) y errores del 13 % al 35 %. Lección: callar menos no compensa."],
     ];
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 4; i++) {
       const [ic, tit, big, et, txt] = items[i];
-      const x = 0.6 + i * 4.143;
-      tarjeta(s, x, 1.8, 3.843, 4.8, i === 2 ? CLARO : BLANCO);
-      await circuloIcono(s, ic, x + 0.25, 2.0, 0.7);
-      T(s, tit, { x: x + 1.15, y: 2.0, w: 2.5, h: 0.7, fontSize: 16, bold: true, valign: "middle" });
-      if (big === null) valor(s, m3.valPropia960, (v) => num(v, 3), x + 0.3, 3.25, 3.0, 0.9, 40);
-      else T(s, big, { x: x + 0.3, y: 3.25, w: 3.3, h: 0.9, fontSize: 40, fontFace: FX, valign: "middle" });
-      marcoDeteccion(s, x + 0.2, 3.2, 3.43, 1.0, et);
-      T(s, txt, { x: x + 0.3, y: 4.5, w: 3.25, h: 2.0, fontSize: 14, color: NEGRO_V });
+      const x = 0.6 + i * 3.077;
+      tarjeta(s, x, 1.8, 2.9, 3.55, BLANCO);
+      await circuloIcono(s, ic, x + 0.2, 1.95, 0.6);
+      T(s, tit, { x: x + 0.9, y: 1.95, w: 1.9, h: 0.6, fontSize: 13, bold: true, valign: "middle" });
+      T(s, big, { x: x + 0.25, y: 2.85, w: 2.5, h: 0.7, fontSize: 32, fontFace: FX, valign: "middle" });
+      marcoDeteccion(s, x + 0.15, 2.8, 2.6, 0.8, et);
+      T(s, txt, { x: x + 0.25, y: 3.8, w: 2.45, h: 1.45, fontSize: 12, color: NEGRO_V });
     }
+    // Mejora 3 elegida y mejora 5 en curso
+    tarjeta(s, 0.6, 5.55, 6.0, 1.05, CLARO);
+    T(s, [{ text: "Elegida hasta ahora: mejora 3 (960 px)", options: { bold: true, breakLine: true } },
+      { text: `val propia ${num(m3.valPropia960, 3)} · ${m3.correctas} fotos correctas · ${m3.fps} FPS` }],
+      { x: 0.85, y: 5.55, w: 5.5, h: 1.05, fontSize: 14, valign: "middle", paraSpaceAfter: 4 });
+    tarjeta(s, 6.73, 5.55, 6.0, 1.05, CLARO);
+    await circuloIcono(s, fa.FaHourglassHalf, 6.95, 5.77, 0.6);
+    T(s, [{ text: "En curso: mejora 5", options: { bold: true, breakLine: true } },
+      { text: "20 variantes por foto propia, sin giros" }], { x: 7.75, y: 5.55, w: 2.9, h: 1.05, fontSize: 13, valign: "middle", paraSpaceAfter: 4 });
+    valor(s, m5.valPropia960, (v) => num(v, 3), 10.7, 5.6, 1.9, 0.95, 24);
   }
 
   // ─── 15. Lógica del juego ───
@@ -494,7 +509,7 @@ const nueva = (master, seccion) => {
     // Franja de cifras
     const franja = [
       ["13 → 8", "avisos «vuelve a enfocar» con votación de 3 de 5 fotogramas", 0.6],
-      ["77", "pruebas automáticas (tests)", 6.815],
+      ["91", "pruebas automáticas (tests)", 6.815],
     ];
     franja.forEach(([n, t, x]) => {
       tarjeta(s, x, 5.15, 5.915, 1.45, CLARO);
@@ -512,25 +527,26 @@ const nueva = (master, seccion) => {
     tarjeta(s, 0.6, 1.95, 5.2, 2.35);
     await circuloIcono(s, fa.FaMobileAlt, 0.9, 2.2, 0.7);
     T(s, "Móvil", { x: 1.8, y: 2.2, w: 3.8, h: 0.7, fontSize: 20, bold: true, valign: "middle" });
-    T(s, "Hace la foto: web instalable (PWA) con la cámara trasera", { x: 0.9, y: 3.15, w: 4.7, h: 1.0, fontSize: 14, color: NEGRO_V });
+    T(s, "Hace la foto: webcam del Pixel por USB, o web instalable (PWA) por wifi", { x: 0.9, y: 3.15, w: 4.7, h: 1.0, fontSize: 14, color: NEGRO_V });
     tarjeta(s, 7.53, 1.95, 5.2, 2.35);
     await circuloIcono(s, fa.FaLaptop, 7.83, 2.2, 0.7);
     T(s, "Portátil", { x: 8.73, y: 2.2, w: 3.8, h: 0.7, fontSize: 20, bold: true, valign: "middle" });
     T(s, "Ejecuta YOLO, las reglas y el juego", { x: 7.83, y: 3.15, w: 4.7, h: 1.0, fontSize: 14, color: NEGRO_V });
     marcoDeteccion(s, 7.43, 1.85, 5.4, 2.55, "sin internet");
-    T(s, "por el wifi del móvil", { x: 5.85, y: 2.45, w: 1.63, h: 0.5, fontSize: 12, bold: true, align: "center", valign: "middle" });
+    T(s, "USB o wifi", { x: 5.85, y: 2.45, w: 1.63, h: 0.5, fontSize: 12, bold: true, align: "center", valign: "middle" });
     s.addShape(pres.ShapeType.rightArrow, { x: 6.2, y: 3.1, w: 0.9, h: 0.35, fill: { color: LILA }, line: { color: LILA, width: 0 } });
     const extra = [
-      [fa.FaQuestionCircle, "«¿Por qué?»", "Probabilidad Monte Carlo, pot odds y outs de la jugada"],
-      [fa.FaTable, "Tabla de jugadas", "Probabilidad de cada jugada al river: exacta en flop y turn, 2.000 repartos en preflop"],
+      [fa.FaDice, "Lobby de casino", "Diseño oscuro, selector de juego y opciones solo de cada juego"],
+      [fa.FaRegClone, "Blackjack resuelve", "Con 2+ cartas del crupier (S17): gana, pierde o empata; natural 3 a 2"],
+      [fa.FaQuestionCircle, "«¿Por qué?» y tabla", "Monte Carlo, pot odds, outs y probabilidad de cada jugada al river"],
       [fa.FaVolumeUp, "Voz del navegador", "Dice la jugada en voz alta, para accesibilidad"],
     ];
-    for (let i = 0; i < 3; i++) {
-      const x = 0.6 + i * 4.143;
-      tarjeta(s, x, 4.65, 3.843, 1.95, CLARO);
-      await circuloIcono(s, extra[i][0], x + 0.25, 4.85, 0.6);
-      T(s, extra[i][1], { x: x + 1.0, y: 4.85, w: 2.7, h: 0.6, fontSize: 16, bold: true, valign: "middle" });
-      T(s, extra[i][2], { x: x + 0.25, y: 5.6, w: 3.35, h: 0.95, fontSize: 13, color: NEGRO_V });
+    for (let i = 0; i < 4; i++) {
+      const x = 0.6 + i * 3.077;
+      tarjeta(s, x, 4.65, 2.9, 1.95, CLARO);
+      await circuloIcono(s, extra[i][0], x + 0.2, 4.8, 0.55);
+      T(s, extra[i][1], { x: x + 0.85, y: 4.8, w: 1.95, h: 0.55, fontSize: 13, bold: true, valign: "middle" });
+      T(s, extra[i][2], { x: x + 0.2, y: 5.45, w: 2.55, h: 1.1, fontSize: 12, color: NEGRO_V });
     }
   }
 
@@ -538,7 +554,7 @@ const nueva = (master, seccion) => {
   {
     const s = nueva("CONTENIDO", "App y demo");
     s.addText("Demo en directo", { placeholder: "title" });
-    const pasos = ["Foto con el móvil de una mano de póker", "Resultado, explicación «¿Por qué?» y tabla de probabilidad", "Una mano de blackjack"];
+    const pasos = ["Foto con la webcam del Pixel (USB) de una mano de póker", "Resultado, explicación «¿Por qué?» y tabla de probabilidad", "Una mano de blackjack: la app resuelve contra el crupier"];
     pasos.forEach((p, i) => {
       const y = 1.9 + i * 1.6;
       tarjeta(s, 0.6, y, 7.4, 1.35);
@@ -549,9 +565,9 @@ const nueva = (master, seccion) => {
     tarjeta(s, 8.4, 1.9, 4.33, 4.55, CLARO);
     await circuloIcono(s, fa.FaFilm, 8.7, 2.2, 0.8);
     T(s, "Plan B", { x: 9.7, y: 2.2, w: 2.8, h: 0.8, fontSize: 28, fontFace: FX, valign: "middle" });
-    T(s, "Vídeo grabado y capturas de la app, por si falla la red, la cámara o el portátil.", { x: 8.7, y: 3.5, w: 3.75, h: 1.6, fontSize: 16, color: NEGRO_V });
+    T(s, "Móvil por wifi con https si falla el USB. Y si falla todo: vídeo grabado y capturas.", { x: 8.7, y: 3.5, w: 3.75, h: 1.6, fontSize: 16, color: NEGRO_V });
     marcoDeteccion(s, 8.6, 5.3, 3.93, 0.8, "si algo falla");
-    T(s, "vídeo + capturas", { x: 8.6, y: 5.3, w: 3.93, h: 0.8, fontSize: 20, bold: true, align: "center", valign: "middle" });
+    T(s, "wifi · vídeo", { x: 8.6, y: 5.3, w: 3.93, h: 0.8, fontSize: 20, bold: true, align: "center", valign: "middle" });
   }
 
   // ─── 18. Vídeo: acierto y fallo ───
@@ -592,7 +608,7 @@ const nueva = (master, seccion) => {
     const grandes = [
       ["FOTOS TOTALMENTE CORRECTAS", t.fotosCorrectas, pct, "objetivo ≥ 80 % de las 84 fotos originales", "todas bien"],
       ["CONFUSIONES 6↔9", t.confusiones69, ent, "el error de mayor impacto", "6↔9"],
-      ["FPS", t.fps, (v) => num(v, 1), "objetivo ≥ 3 · mejora 2 en CPU: PyTorch " + RESULTADOS.fpsProvisional + " · ONNX 14,1 · OpenVINO 10,5 (mismo mAP)", "≥ 3 FPS"],
+      ["FPS", t.fps, (v) => num(v, 1), "objetivo ≥ 3 · mejora 3 en CPU: PyTorch " + RESULTADOS.fpsProvisional + " · mejora 2: ONNX 14,1 · OpenVINO 10,5", "≥ 3 FPS"],
     ];
     grandes.forEach(([n, v, f, nota, et], i) => {
       const x = 0.6 + i * 4.143;
@@ -632,7 +648,7 @@ const nueva = (master, seccion) => {
     const s = nueva("CIERRE", "Cierre");
     s.addText("Lo que hemos aprendido", { placeholder: "title" });
     const ideas = ["El salto de dominio manda y se cura con datos reales: 0,179 → 0,350 con 126 fotos",
-      "Mejor callar que mentir: errores silenciosos del 100 % sin reglas al 13 % con la mejora 2 y reglas",
+      "Mejor callar que mentir: errores silenciosos del 100 % sin reglas al 13 % con la mejora 3 y reglas",
       "Medir con fotos propias por sesiones, y el test una sola vez"];
     ideas.forEach((t, i) => {
       const y = 1.9 + i * 1.1;

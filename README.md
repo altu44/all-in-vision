@@ -21,19 +21,28 @@ YOLO solo hace la visión. Las probabilidades y la estrategia son código aparte
 | Parte | Estado |
 | --- | --- |
 | Hello World con YOLO preentrenado | ✅ Hecho: `notebooks/01_hello_world.ipynb` |
-| Entorno reproducible (Docker + Jupyter) | ✅ Hecho |
-| Dataset (Roboflow Universe + fotos propias como validación y test) | ✅ Hecho: [ficha del dataset](docs/ficha_dataset.md) |
+| Entorno reproducible (Docker + Jupyter + MLflow) | ✅ Hecho |
+| Dataset (Roboflow Universe + fotos propias: s01-s03 test, s04 validación, s05-s10 entrenamiento) | ✅ Hecho: [ficha del dataset](docs/ficha_dataset.md) |
 | Definiciones previas (entrada, objetivo, medida de éxito...) | ✅ Hecho: [definiciones](docs/definiciones.md) |
-| Entrenamiento: baseline con MLflow | ✅ Hecho: `notebooks/02_entrenamiento.ipynb` |
-| Mejora 1: aumento de escala | ✅ Hecho: gana al baseline en validación (val propia 0,179 → 0,194), modelo elegido de momento |
-| Mejora 2: fotos reales nuevas (Colab) | ⏳ Preparada: fotos el 13-dic ([guía](docs/guia_fotos_mejora2.md)) |
-| Comparación YOLO frente a DETR | ✅ Investigación y medida en CPU: [comparación](docs/comparacion_yolo_detr.md) (sin entrenar DETR) |
-| Lógica de póker y blackjack | ✅ Hecho: [lógica del juego](docs/logica_juego.md) |
+| Baseline con MLflow | ✅ Hecho: `notebooks/02_entrenamiento.ipynb` (val propia 0,179) |
+| Mejora 1: aumento de escala | ✅ Medida: val propia 0,179 → 0,194, pero 0 fotos correctas |
+| Mejora 2: 126 fotos reales nuevas (Colab) | ✅ Medida: val propia 0,350, 2/23 fotos correctas |
+| **Mejora 3: ajuste a 960 px (Colab)** | ✅ **Elegida hasta ahora**: val propia 0,362, 5/23 correctas, 13,0 % de errores silenciosos, **15,8 FPS** (PyTorch, CPU) |
+| Mejora 4: giros y perspectiva | ❌ Descartada: las cajas se agrandan al girar y todo empeora (0,362 → 0,340) |
+| Predecir la mejora 3 a 1280 px | ❌ Descartado: mAP en empate, 10,6 FPS y los errores silenciosos suben del 13 % al 35 % |
+| Mejora 5: 20 variantes por foto propia, sin giros (Colab) | ⏳ En curso: `notebooks/06_mejora5_colab.ipynb` |
+| Test final (s01-s03, 84 fotos) | ⏳ Pendiente, **se ejecuta una sola vez** con el ganador entre la mejora 3 y la 5 (`models/03_test_final.ipynb`) |
+| Comparación YOLO frente a DETR | ✅ Medida en CPU: [comparación](docs/comparacion_yolo_detr.md) (sin entrenar DETR) |
+| Lógica de póker y blackjack | ✅ Hecho: [lógica del juego](docs/logica_juego.md) · 91 pruebas |
 | Análisis de riesgo según el RIA | ✅ Hecho: [riesgo mínimo](docs/riesgo_ria.md) |
+
+Cifras y razones en el [informe](docs/informe.md) (apartados 6 a 8).
+
+> **Aviso de uso:** herramienta de aprendizaje, solo para mayores de 18 años y **sin dinero real**. No usarla en partidas con dinero. Las cartas las detecta una IA que puede equivocarse: la recomendación es orientativa.
 
 ## Cómo ejecutarlo
 
-### Opción A: Docker con Jupyter (local)
+### Opción A: Docker con Jupyter (local, vía recomendada)
 
 Requisito: [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
@@ -46,6 +55,7 @@ docker compose logs jupyter      # copia la URL http://127.0.0.1:8888/lab?token=
 
 Abre la URL en el navegador y entra en `notebooks/`. El seguimiento de experimentos está en MLflow: http://127.0.0.1:5000 (experimento `all-in-vision`). Para apagarlo: `docker compose down`.
 
+- `requirements.txt` lista las mismas versiones para quien prefiera un entorno propio de Python, pero la vía recomendada es Docker.
 - La imagen parte de `ultralytics/ultralytics:8.4.230-cpu` (versión fija) y añade JupyterLab, pandas y MLflow.
 - Jupyter y MLflow solo escuchan en `127.0.0.1`, así que no son accesibles desde otros equipos de la red.
 - MLflow guarda los runs en `mlruns/` (SQLite y artefactos), que no va a git.
@@ -90,6 +100,7 @@ Detalle completo en la [ficha del dataset](docs/ficha_dataset.md).
 | val pública | Mismo dataset | 2020 | Validación durante el entrenamiento |
 | val pública aumentada | Una variante transformada de cada imagen de val | 2020 | Elegir modelo (criterio 2) |
 | val propia | Nuestras fotos, sesión s04 (23 originales + 270 variantes) | 293 | Elegir modelo (criterio 1) |
+| train propio | Nuestras fotos, sesiones s05-s10 (126 fotos, Roboflow v4) | 126 | Solo entrenamiento, desde la mejora 2 (en la mejora 5, con 20 variantes por foto) |
 | test | Nuestras fotos, sesiones s01-s03 (84 originales + 1384 variantes) | 1468 | Examen final, **una sola vez** |
 
 Las variantes (rotación, luz, desenfoque...) se generan con `src/aumentar_test.py`. Las variantes de una foto nunca se reparten entre conjuntos. La métrica principal del test son las 84 fotos originales; las variantes miden la robustez.
@@ -97,9 +108,17 @@ Las variantes (rotación, luz, desenfoque...) se generan con `src/aumentar_test.
 ## Datos y pesos
 
 - **Dataset público:** [Playing Cards v3 (`original_raw-images`)](https://universe.roboflow.com/augmented-startups/playing-cards-ow27d/dataset/3), de Roboflow Universe. Se exporta en formato YOLO y va en `data/cartas/` (con su `data.yaml`).
-- **Fotos propias:** la exportación YOLO de nuestro proyecto de Roboflow (v3, sin *Resize*) va en `data/propias/roboflow/`. **No se publican** por privacidad (salen personas y habitaciones), así que `data/propias/` no está en el repositorio.
+- **Fotos propias:** la exportación YOLO de nuestro proyecto de Roboflow (v3, sin *Resize*, para s01-s04; v4 con las sesiones s05-s10) va en `data/propias/roboflow/`. **No se publican** por privacidad (salen personas y habitaciones), así que `data/propias/` no está en el repositorio.
 - **Orden de pasos:** 1) descargar `data/cartas/` y `data/propias/roboflow/`; 2) `python src/aumentar_test.py --entrada data/propias/roboflow --sesiones s01,s02,s03 --min 14 --max 19` genera `data/propias/test_aumentado`, y con `--sesiones s04 --salida data/propias/val_propia` la val propia (ver la cabecera del script); 3) entrenar con `notebooks/02_entrenamiento.ipynb`; 4) evaluar con el mismo notebook.
-- **Pesos:** los `.pt` entrenados no van a git. Se reproducen ejecutando `notebooks/02_entrenamiento.ipynb`.
+
+### Pesos del modelo
+
+Los `.pt` entrenados **no están en git** (pesan y `*.pt` está en `.gitignore`). Hay dos vías:
+
+1. **Reproducirlos en Colab:** `notebooks/03_mejora2_colab.ipynb` → `notebooks/04_mejora3_colab.ipynb` (la mejora 3 parte de la 2). Necesitan una **clave de Roboflow** (`ROBOFLOW_API_KEY`, nunca en git) y acceso a nuestro dataset propio v4, que es privado. Sin esa clave solo se puede reproducir el baseline con `notebooks/02_entrenamiento.ipynb`.
+2. **Descargarlos** de un enlace que se añadirá al publicar la versión final: **[enlace de descarga: pendiente]**.
+
+Los ejemplos de abajo usan los pesos de la mejora 3 en `models/runs/mejora3_960/weights/best.pt` (el baseline queda como referencia, no como modelo de uso).
 
 ## Entrenamiento
 
@@ -132,15 +151,15 @@ docker compose exec jupyter python /proyecto/src/predecir.py --fuente /proyecto/
 docker compose exec jupyter python /proyecto/src/predecir.py --fuente /proyecto/data/propias/demo/clip.mp4 --juego poker --guardar /proyecto/data/propias/demo/salida.mp4
 
 # Curva "callar o equivocarse" (barrido del umbral de confianza; luego src/graficar_barrido.py --csv ..._barrido.csv)
-docker compose exec jupyter python /proyecto/src/caso_de_uso.py --pesos models/runs/baseline/weights/best.pt --carpeta data/propias/val_propia --patron "*_orig*" --imgsz 960 --barrido --salida reports/entrenamiento/caso_uso_baseline_val_propia_orig.csv
+docker compose exec jupyter python /proyecto/src/caso_de_uso.py --pesos models/runs/mejora3_960/weights/best.pt --carpeta data/propias/val_propia --patron "*_orig*" --imgsz 960 --barrido --salida reports/entrenamiento/caso_uso_mejora3_val_propia_orig.csv
 
-# Pruebas de la lógica (no necesitan Docker ni YOLO)
+# Pruebas (91; la lógica no necesita Docker ni YOLO)
 python -m unittest discover -s tests -v
 ```
 
 `--fuente` admite un vídeo, una foto o `0` (webcam), y `--juego` puede ser `poker` o `blackjack`. Si `--guardar` acaba en `.jpg`, se guarda solo el último fotograma. Con `--guardar` se dibuja además un marcador inferior estilo retransmisión (probabilidad de ganar o riesgo de pasarse, y la acción; la barra se mueve con suavizado en vídeo); `--sin-marcador` lo quita.
 
-Ejemplo de salida real (baseline, fotograma 30 de un vídeo nuestro con un 3♦ sobre la mesa):
+Ejemplo de salida real (con el baseline, fotograma 30 de un vídeo nuestro con un 3♦ sobre la mesa):
 
 ```
 --- fotograma 30 ---
@@ -151,12 +170,12 @@ aviso: 3D (0.65) descartada: se solapa con 2D (0.80)
 30 fotogramas | YOLO 230 ms/fot | lógica 0 ms/fot | 4.35 FPS medios
 ```
 
-El modelo confunde el 3♦ con un 2♦ en las dos esquinas, y en una de ellas también ve el 3♦. Las dos clases compiten por la misma esquina, así que la regla R1 da el aviso y la app no da una recomendación equivocada. Los FPS están medidos en CPU con un entrenamiento en marcha.
+El modelo confunde el 3♦ con un 2♦ en las dos esquinas, y en una de ellas también ve el 3♦. Las dos clases compiten por la misma esquina, así que la regla R1 da el aviso y la app no da una recomendación equivocada. Los FPS de este ejemplo están medidos en CPU con un entrenamiento en marcha; con la CPU libre, la mejora 3 va a 15,8 FPS (solo YOLO, PyTorch).
 
 **Entrada y salida de ejemplo** (foto del dataset público, no nuestra): `examples/entrada/carta_publica.jpg` produce `examples/salida/carta_publica_resultado.jpg` (cajas) y `.txt` (texto de la app): jugador 6♦ 8♠ (14) contra un 5♣ del crupier → **plantarse**. Con una foto suelta se usa `--votos 1/1`, porque la votación por defecto (3 de 5) necesita varios fotogramas.
 
 ```bash
-docker compose exec jupyter python /proyecto/src/predecir.py --fuente examples/entrada/carta_publica.jpg --juego blackjack --votos 1/1 --pesos models/runs/baseline/weights/best.pt --guardar examples/salida/carta_publica_resultado.jpg
+docker compose exec jupyter python /proyecto/src/predecir.py --fuente examples/entrada/carta_publica.jpg --juego blackjack --votos 1/1 --pesos models/runs/mejora3_960/weights/best.pt --guardar examples/salida/carta_publica_resultado.jpg
 ```
 
 ## App web (demo en directo)
@@ -170,6 +189,9 @@ docker compose exec jupyter python /proyecto/src/app.py   # y abrir http://127.0
 - **Desde el móvil (misma wifi):** arranca los contenedores con `APP_HOST=0.0.0.0 docker compose up -d` (por defecto el puerto solo se abre en este equipo; con 0.0.0.0 cualquiera de esa red puede usar la app). Busca la IP del PC con `ipconfig` y abre `http://IP-DEL-PC:7860`. En el móvil la webcam del navegador exige HTTPS: con `demo_movil.ps1` la app se sirve por HTTPS con un certificado propio (ver abajo); con http, usa "subir foto", que en el móvil permite hacerla con la cámara.
 - **Demo con el móvil en un comando:** `powershell -ExecutionPolicy Bypass -File demo_movil.ps1` arranca Docker con el puerto abierto a la red, lanza la app y enseña la dirección para el móvil. Al acabar, `demo_fin.ps1` la cierra y vuelve a dejar el puerto solo en este equipo. Al tocar la foto, el móvil abre directamente la cámara trasera. La app va por `https://IP:7860` con un certificado autofirmado (se genera en cada arranque, dura 30 días y no se guarda en el repo): la primera vez Chrome dirá "La conexión no es privada"; pulsa *Configuración avanzada* → *Acceder a IP (sitio no seguro)*. Con eso la pestaña Tiempo real puede usar la cámara; ya no hace falta `chrome://flags`.
 - **Instalarla como app en el móvil:** con la app abierta, en Android (Chrome) menú ⋮ → *Añadir a pantalla de inicio* (o *Instalar app*); en iPhone (Safari) botón Compartir → *Añadir a pantalla de inicio*. Queda el icono de All-In Vision y se abre a pantalla completa. Sin HTTPS, Android puede crear solo un acceso directo que se abre con la barra del navegador; funciona igual. Sin wifi del centro: activa la zona wifi del móvil y conecta el portátil a ella.
+- **HTTPS y móvil:** la cámara del navegador exige HTTPS; `demo_movil.ps1` lo resuelve con el certificado autofirmado .
+- **Webcam del Pixel por USB:** opción principal de la demo en directo: el Pixel como cámara web por cable USB (modo cámara web de Android), que no depende de la red; se elige en la pestaña Tiempo real. El plan B es el móvil por wifi con https.
+- **Al terminar:** `demo_fin.ps1` cierra la app y deja el puerto solo en este equipo.
 - **Voz:** la genera el propio navegador (SpeechSynthesis); no se envía nada a servicios externos. Se desactiva con la casilla "Leer en voz alta".
 
 ## Estructura
@@ -184,7 +206,10 @@ all-in-vision/
 ├── notebooks/
 │   ├── 01_hello_world.ipynb
 │   ├── 02_entrenamiento.ipynb
-│   └── 03_mejora2_colab.ipynb  ← mejora 2 en Google Colab (GPU)
+│   ├── 03_mejora2_colab.ipynb  ← mejora 2 en Google Colab (GPU)
+│   ├── 04_mejora3_colab.ipynb  ← mejora 3 (960 px)
+│   ├── 05_mejora4_colab.ipynb  ← mejora 4 (giros; descartada)
+│   └── 06_mejora5_colab.ipynb  ← mejora 5 (20 variantes por foto, sin giros; en curso)
 ├── src/aumentar_test.py     ← genera las variantes de nuestras fotos (val propia y test)
 ├── src/cartas.py            ← limpia las detecciones de YOLO con las reglas de la baraja
 ├── src/poker.py             ← Texas Hold'em: evaluar manos, probabilidad de ganar y recomendación
@@ -203,8 +228,10 @@ all-in-vision/
 │   ├── entrenamiento/       ← métricas de cada modelo (CSV)
 │   └── figures/             ← figuras para el informe
 ├── data/                    ← imágenes (no va a git)
-├── models/                  ← pesos .pt y runs de entrenamiento (no va a git)
+├── models/*.ipynb           ← notebooks de evaluación (02_evaluar*, 02_mejora1, 02_hasta_validacion) y 03_test_final (test, una sola vez)
+├── models/                  ← el resto (pesos .pt, runs, logs) no va a git
+├── requirements.txt         ← versiones de las librerías (la vía recomendada es Docker)
 └── mlruns/                  ← base de datos y artefactos de MLflow (no va a git)
 ```
 
-`data/`, `models/`, `mlruns/` y los pesos `*.pt` no se suben a git (ver `.gitignore`).
+`data/`, el contenido de `models/` (salvo los notebooks `.ipynb`), `mlruns/` y los pesos `*.pt` no se suben a git (ver `.gitignore`).

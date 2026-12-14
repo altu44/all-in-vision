@@ -53,7 +53,7 @@ class TestApp(unittest.TestCase):
         img, md, frase = app.procesar(entrada, "blackjack", 1, modelo)
         self.assertEqual(img.shape, (720, 1280, 3))
         self.assertEqual(img[100, 100].tolist(), [0, 0, 255])  # BGR azul -> RGB: azul al final
-        self.assertIn("**jugada: pedir**", md)
+        self.assertIn('<b class="reco">Pedir</b>', md)  # acción en la tarjeta blanca
         self.assertIn("Pide", frase)
         self.assertIn("¿Por qué?", md)
         self.assertEqual(modelo.ultimo["imgsz"], 960)
@@ -62,10 +62,11 @@ class TestApp(unittest.TestCase):
         """Con "He doblado" no hay jugada recomendada y se avisa de esperar al crupier."""
         _, md, frase = app.procesar(np.zeros((480, 640, 3), np.uint8), "blackjack", 1, ModeloFalso(), doblado=True)
         self.assertNotIn("jugada:", md)
+        self.assertNotIn("RECOMENDACIÓN</small><b class=\"reco\">Pedir", md)  # sin acción recomendada
         self.assertIn("espera al crupier", frase)
 
     def test_procesar_poker_tabla_de_jugadas(self):
-        """Póker en el flop: el markdown trae la tabla de probabilidades de jugadas."""
+        """Póker en el flop: el HTML trae la tarjeta con las probabilidades de jugadas."""
         class Flop(ResultadoFalso):
             names = {0: "AH", 1: "KH", 2: "2H", 3: "7H", 4: "9C"}
 
@@ -80,9 +81,9 @@ class TestApp(unittest.TestCase):
                 return [Flop()]
 
         _, md, _ = app.procesar(np.zeros((480, 640, 3), np.uint8), "poker", 1, Modelo())
-        self.assertIn("**Probabilidad de cada jugada al river**", md)
-        self.assertIn("| Jugada | Probabilidad |", md)
-        self.assertIn("| color |", md)
+        self.assertIn("Probabilidad de cada jugada al river", md)
+        self.assertIn("<span>color</span>", md)
+        self.assertIn("de ganar</span>", md)  # píldora con la probabilidad de ganar
 
     def test_transmitir_vota_y_reinicia(self):
         """Tiempo real: la carta solo cuenta tras 3 fotogramas; reiniciar vacía el estado."""
@@ -99,6 +100,14 @@ class TestApp(unittest.TestCase):
         _, md, estado = app.transmitir(entrada, "blackjack", 1, modelo, 0, 0, estado)
         self.assertIn("jugador: - | crupier: -", md)  # vuelve a empezar la votación
         self.assertIsNone(app.transmitir(None, "poker", 1, modelo, 0, 0, estado)[0])
+
+    def test_html_escapa_texto(self):
+        """Los textos del análisis se escapan: una clase con HTML no puede inyectar etiquetas."""
+        datos = {"lineas": ["<script>x</script>"], "estado": "esperando", "prob": None, "riesgo": None,
+                 "accion": None, "frase": "", "porque": [], "jugadas": []}
+        out = app._resultado_html(datos)
+        self.assertNotIn("<script>", out)
+        self.assertIn("&lt;script&gt;", out)
 
     def test_sin_imagen(self):
         img, md, frase = app.procesar(None, "poker", 1, ModeloFalso())

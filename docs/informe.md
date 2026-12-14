@@ -3,7 +3,7 @@
 **Detección de cartas con YOLO para póker y blackjack**
 Julen Altuna Torres y Daniel Magariño Baranda · Especialización en IA y Big Data · SAA, Unidad 5 · CEBANC · Diciembre de 2026
 
-> **Borrador.** Este archivo es el contenido del informe. La versión final se maqueta en PDF con la imagen de All-In Vision (portada, índice y paginación). Los huecos **[pendiente]** dependen de la mejora 3, del test final y del vídeo de demo.
+> **Borrador.** Este archivo es el contenido del informe. La versión final se maqueta en PDF con la imagen de All-In Vision (portada, índice y paginación). Los huecos **[pendiente]** dependen de la mejora 5 (en curso), del test final y del vídeo de demo.
 
 ---
 
@@ -213,10 +213,10 @@ Ataca el salto de dominio directamente. Parte de los pesos de la mejora 1 y se a
 
 **FPS (CPU, 960 px):** PyTorch 64,7 ms (15,5 FPS), ONNX 14,1 FPS y OpenVINO 10,5 FPS, con el mismo mAP. Sigue ganando PyTorch.
 
-**Elección: mejora 2.** Gana en los dos primeros criterios (val propia +0,156, casi el doble; val pública aumentada +0,014) y no pierde velocidad. Además es la primera que acierta fotos enteras y **reduce los errores silenciosos a menos de la mitad**. Las abstenciones suben: el modelo se equivoca menos sin avisar y, cuando duda, la app lo dice. Es lo que queríamos según las definiciones previas.
+**Elección: mejora 2** (después superada por la mejora 3, apartado 6.7). Gana en los dos primeros criterios (val propia +0,156, casi el doble; val pública aumentada +0,014) y no pierde velocidad. Además es la primera que acierta fotos enteras y **reduce los errores silenciosos a menos de la mitad**. Las abstenciones suben: el modelo se equivoca menos sin avisar y, cuando duda, la app lo dice. Es lo que queríamos según las definiciones previas.
 
 ### 6.6 Experimentos descartados
-Dos ideas para bajar las abstenciones, medidas sobre la mejora 2 en las 23 originales de la val propia (umbral 0,25). Ninguna se queda.
+Cuatro ideas que no se quedan. Las dos primeras (R5 y TTA) se midieron sobre la mejora 2 y las dos últimas (giros y 1280 px) sobre la mejora 3 (apartado 6.7), siempre en las 23 originales de la val propia (umbral 0,25).
 
 | Variante | Correctas | Errores silenciosos | Abstenciones | mAP50-95 (23 orig.) | FPS (PyTorch) |
 |---|---|---|---|---|---|
@@ -231,13 +231,52 @@ Dos ideas para bajar las abstenciones, medidas sobre la mejora 2 en las 23 origi
 
 **Conclusión:** las abstenciones vienen de cajas contradictorias del modelo (R1, R3 y 6/9 dudoso), no de las reglas. Para bajarlas hay que mejorar el modelo.
 
-### 6.7 Mejora 3: entrenar a 960 px
-*Código: `notebooks/04_mejora3_colab.ipynb`.*
+**Mejora 4 y 1280 px, medidas frente a la mejora 3** (960 px, umbral 0,25, con reglas):
 
-La app y la evaluación predicen a 960 px, pero los modelos se entrenan a 640, y las esquinas de las cartas son pequeñas. La mejora 3 parte de la mejora 2 y la ajusta 10 épocas **a 960 px**, con los mismos datos (v4). Solo cambia la resolución y el tamaño del lote, que se ajusta solo a la memoria de la GPU. **[pendiente: resultados y elección entre mejora 2 y mejora 3]**
+| Variante | mAP50-95 val propia (293) | mAP50-95 23 orig. | mAP50-95 val pública aum. | Correctas | Abstenciones | Errores silenciosos | FPS (PyTorch) |
+|---|---|---|---|---|---|---|---|
+| **Mejora 3 (960 px)** | **0,362** | 0,433 | **0,793** | 5/23 | 65,2 % | **13,0 %** | **15,8** |
+| Mejora 4 (giros ±10° y perspectiva) | 0,340 | 0,389 | 0,755 | 2/23 | 65,2 % | 26,1 % | 14,8 * |
+| Mejora 3 predicha a 1280 px | 0,365 | 0,446 | 0,791 | 6/23 | 39,1 % | 34,8 % | 10,6 |
+
+*\* medido con la CPU compartida con otra tarea.* *Datos: `reports/entrenamiento/caso_uso_mejora{3,4}_val_propia_orig_resumen.csv`, `caso_uso_mejora3_1280_val_propia_orig_resumen.csv`, `mejora4_giros_val_elegir_960.csv`, `mejora3_960_val_elegir_1280.csv` y `fps_formatos_mejora{3,4}.csv`; notebook `notebooks/05_mejora4_colab.ipynb`.*
+
+- **Mejora 4: giros y perspectiva.** Ajuste fino desde la mejora 3 añadiendo giros de ±10° y perspectiva 0,0005 en el aumento, para que el modelo viera cartas inclinadas. Empeora en todo: val propia 0,362 → 0,340, 23 originales 0,433 → 0,389 y val pública aumentada 0,793 → 0,755. En la val pública sin aumentar baja de 0,950 a 0,793 **con el mismo mAP50 (0,9998)**: encuentra las cartas igual, pero con **cajas más holgadas**. Explicación probable: al girar una imagen, Ultralytics gira también la caja y la vuelve a enderezar, y queda más grande que la esquina real; el modelo aprende entonces cajas grandes, y el mAP50-95 (que exige cajas ajustadas) cae. En el caso de uso acierta 2 fotos de 23 (frente a 5) y los errores silenciosos suben al 26,1 %. **Lección:** un aumento geométrico no es gratis cuando el objeto que se detecta es pequeño y la caja es ajustada. Se descarta y la mejora 5 evita giros y perspectiva.
+- **1280 px sin reentrenar.** Se predice con la mejora 3 a 1280 px por si ver las esquinas más grandes ayudaba. El mAP queda en empate (val propia 0,365 frente a 0,362; 23 originales 0,446 frente a 0,433; val pública aumentada 0,791 frente a 0,793) y la velocidad cae de 15,8 a 10,6 FPS. En el caso de uso la app se calla menos (abstenciones del 65,2 % al 39,1 %) y acierta una foto más (6/23), pero **se equivoca sin avisar casi el triple** (errores silenciosos del 13,0 % al 34,8 %). Como el error de mayor impacto es el silencioso (apartado 3), no compensa. **Lección:** más resolución al predecir no es lo mismo que entrenar con ella; se descarta y se queda 960 px.
+
+### 6.7 Mejora 3 (elegida): entrenar a 960 px
+*Código: `notebooks/04_mejora3_colab.ipynb`. Datos: `reports/entrenamiento/mejora3_960_val_elegir_960.csv`, `caso_uso_mejora3_val_propia_orig_resumen.csv` y `fps_formatos_mejora3.csv`.*
+
+La app y la evaluación predicen a 960 px, pero los modelos se entrenan a 640, y las esquinas de las cartas son pequeñas. La mejora 3 parte de la mejora 2 y la ajusta 10 épocas **a 960 px**, con los mismos datos (v4). Solo cambia la resolución y el tamaño del lote, que se ajusta solo a la memoria de la GPU.
+
+| Conjunto (a 960) | Mejora 2 mAP50-95 | Mejora 3 mAP50-95 |
+|---|---|---|
+| Val propia (293 imágenes) | 0,350 | **0,362** |
+| Val propia, solo originales (23) | 0,436 | 0,433 |
+| Val pública aumentada | 0,788 | **0,793** |
+| Val pública | 0,958 | 0,950 |
+
+**Caso de uso (23 originales, umbral 0,25, con reglas):** 5 fotos totalmente correctas (frente a 2 de la mejora 2), 65,2 % de abstenciones (15/23) y **13,0 % de errores silenciosos** (3/23). **Velocidad:** 15,8 FPS en PyTorch (CPU, 960 px).
+
+**Elección: mejora 3, de momento.** Con el criterio fijado antes de entrenar gana en los dos primeros puntos (val propia 0,350 → 0,362 y val pública aumentada 0,788 → 0,793) y mantiene la velocidad. La subida es pequeña, pero en el caso de uso pasa de 2 a 5 fotos correctas sin subir los errores silenciosos. Sigue lejos del objetivo del 80 % de fotos correctas. Es la elegida **hasta que se mida la mejora 5**; el ganador entre las dos es el que se evalúa en el test.
+
+### 6.8 Mejora 5: aumento de las fotos propias
+*Código: `notebooks/06_mejora5_colab.ipynb` y `src/aumentar_test.py --sin-giros`. Estado: **en curso**.*
+
+En la mejora 2 cada foto propia se repetía 5 veces **idéntica**, así que el modelo veía las mismas fotos una y otra vez. La mejora 5 parte de la mejora 3 y se ajusta 10 épocas a 960 px, pero cambia esas 5 copias por **la original más 20 variantes generadas antes de entrenar** (desenfoque, ruido, compresión JPEG, sombras, gamma, brillo y contraste, tono, escala y traslación). Se generan con `src/aumentar_test.py --sin-giros`, **sin rotación ni perspectiva**, por la lección de la mejora 4 (apartado 6.6). Con esto las fotos propias pasan de ~8 % a ~25-30 % del entrenamiento (porcentaje exacto **[pendiente]**). Las sesiones s01-s04 siguen fuera, con una comprobación (`assert`) en el notebook. Se entrena en Colab con otra cuenta, porque se agotó la cuota de GPU de la primera.
+
+| Conjunto (a 960) | Mejora 3 | Mejora 5 |
+|---|---|---|
+| Val propia (293 imágenes) mAP50-95 | 0,362 | **[pendiente]** |
+| Val propia, 23 originales, mAP50-95 | 0,433 | **[pendiente]** |
+| Val pública aumentada mAP50-95 | 0,793 | **[pendiente]** |
+| Caso de uso: fotos correctas / abstenciones / errores silenciosos | 5/23 · 65,2 % · 13,0 % | **[pendiente]** |
+| FPS (PyTorch) | 15,8 | **[pendiente]** |
+
+**[pendiente: elección entre mejora 3 y mejora 5 con el criterio de siempre; el ganador pasa al test]**
 
 ## 7. Evaluación en el test reservado
-**[pendiente: se ejecuta una sola vez con el modelo elegido]**
+**[pendiente: se ejecuta una sola vez con el ganador entre la mejora 3 y la mejora 5]**
 
 | Medida | Test, 84 originales | Test, variantes |
 |---|---|---|
@@ -273,10 +312,12 @@ Texas Hold'em con una baraja. Evaluador de la mejor mano de 5 entre 7 cartas, fa
 ### 8.3 Blackjack
 Estrategia básica para 6 barajas, el crupier se planta con 17 blando, doblar con 2 cartas y tras separar, sin rendición. **Tabla contrastada con BlackjackInfo: coinciden todas las celdas.** Contador Hi-Lo con cuenta real.
 
+**Resolución de la mano.** Cuando el crupier tiene 2 o más cartas, la app ya no recomienda una jugada: **resuelve la mano** con la regla S17 (el crupier pide con menos de 17 y se planta con 17 o más, también con 17 blando) y dice si el jugador **gana, pierde, empata** o si "el crupier debe pedir". Un blackjack natural paga 3 a 2, las manos separadas se resuelven una a una y una mano doblada paga el doble.
+
 ### 8.4 Vídeo en tiempo real
 `src/predecir.py` recibe un vídeo, una foto o la webcam y hace YOLO → reglas → juego en cada fotograma. Guarda en caché el Monte Carlo (las mismas cartas se repiten muchos fotogramas) y aplica una **votación entre fotogramas**: una carta o un aviso solo cuenta si aparece en 3 de los últimos 5 fotogramas. En 40 fotogramas de un vídeo nuestro (baseline), la votación reduce los cambios de salida de 23 a 15 y los "vuelve a enfocar" de 13 a 8. A cambio, una carta nueva tarda 3 fotogramas en aparecer (~0,7 s a 4 FPS). Con `--guardar` genera el vídeo anotado de la demo.
 
-**FPS:** con la CPU libre, la inferencia de la mejora 1 a 960 px tarda **69 ms por imagen (14,5 FPS)** en PyTorch. Con la app completa (`predecir.py`, YOLO + reglas + juego + dibujar) medimos ~4 FPS, pero con un entrenamiento en marcha. Las dos cifras superan el objetivo de 3 FPS.
+**FPS:** con la CPU libre, la inferencia del modelo actual (mejora 3) a 960 px tarda **63 ms por imagen (15,8 FPS)** en PyTorch (`fps_formatos_mejora3.csv`); la tabla de formatos de abajo es de la mejora 1 (69 ms, 14,5 FPS). Con la app completa (`predecir.py`, YOLO + reglas + juego + dibujar) medimos ~4 FPS, pero con un entrenamiento en marcha. Las dos cifras superan el objetivo de 3 FPS.
 
 **Formatos de exportación:** `src/medir_formatos.py` exporta la mejora 1 y mide cada formato en CPU (Intel i7-13620H, dentro de Docker, 960 px, mediana de 69 medidas sobre la val pública) y comprueba con la validación que no pierde precisión.
 
@@ -291,23 +332,25 @@ Estrategia básica para 6 barajas, el crupier se planta con 17 blando, doblar co
 ### 8.5 App web, voz y marcador
 *Código: `src/app.py` (interfaz) y `src/predecir.py` (`analizar_datos`, `dibujar_marcador`).*
 
-Para la demo en directo, `src/app.py` monta una app web con **Gradio**: se sube una foto (o se usa la webcam), se elige póker o blackjack y el número de rivales, y la app devuelve la imagen con las cajas, un **marcador** y la recomendación por escrito. Usa el mismo recorrido que el vídeo (YOLO → reglas R1-R4 → juego), sin votación porque es una sola foto.
+Para la demo en directo, `src/app.py` monta una app web con **Gradio**: se sube una foto (o se usa la webcam), se elige el juego y sus opciones, y la app devuelve la imagen con las cajas, un **marcador** y la recomendación por escrito. Usa el mismo recorrido que el vídeo (YOLO → reglas R1-R4 → juego), sin votación porque es una sola foto.
 
 <figure>
 <img src="../reports/figures/app_web.png" alt="App web de All-In Vision">
 <figcaption>App web con una imagen del dataset público: jugador 6♦ 8♠ (14) contra un 5♣ → plantarse, con un 46 % de riesgo de pasarse si pide.</figcaption>
 </figure>
 
+- **Interfaz "lobby de casino":** diseño oscuro con la paleta de All-In Vision y un selector de juego con tarjetas. Las opciones dependen del juego: en póker, rivales, bote y cantidad a pagar; en blackjack, "he doblado". Cada juego solo enseña sus opciones. Las fotos se limitan al 60 % de la altura de la pantalla.
 - **Marcador estilo retransmisión:** franja inferior con una barra. En póker muestra la **probabilidad de ganar** (Monte Carlo); en blackjack, el **riesgo de pasarse si pides** (`blackjack.prob_pasarse`: cartas que pasan de 21 entre 13 rangos, suponiendo baraja infinita, un error pequeño con 6 barajas). En vídeo (`predecir.py --guardar`) la barra sube poco a poco hacia el valor real (25 % del camino por fotograma). Si una regla salta, la franja dice "VUELVE A ENFOCAR" y no hay barra.
 - **Explicación "¿Por qué?":** debajo de la recomendación, la app explica el cálculo: probabilidad de ganar con Monte Carlo, reparto justo, *pot odds* y outs. Añade también una tabla con la **probabilidad de terminar con cada jugada al river** (pareja, trío, escalera, color, full…), con `poker.prob_jugadas`. En el flop y el turn es exacta, porque se recorren todas las cartas que pueden salir (1081 y 46 combinaciones). En el preflop se estima con 2000 repartos. Esta tabla es la probabilidad de *tener* esa jugada, no la de ganar con ella.
 - **Legible en cualquier móvil:** en las pruebas, con el móvil en modo oscuro las letras de la explicación casi no se veían, porque salían en un color claro sobre las tarjetas blancas. Ahora la app fuerza el tema claro, usa texto oscuro de alto contraste y pone la explicación en un recuadro propio.
 - **Voz:** la app lee la jugada en voz alta ("Sumas 14 contra un 5. Plántate.") con la síntesis de voz del **navegador**: no se envía nada a servicios externos y funciona sin internet. Se puede desactivar.
 - **Instalable en el móvil (PWA):** se añade a la pantalla de inicio con el icono de All-In Vision y se abre a pantalla completa. Es una arquitectura cliente-servidor: el móvil hace la foto y el portátil ejecuta YOLO y la lógica. Si no hay wifi común, el portátil se conecta a la zona wifi del móvil.
+- **Cámara en la demo:** la opción principal es la **webcam del Pixel por USB** (modo cámara web de Android), que no depende de la red. El plan B es el móvil por wifi con https.
 - **Imagen de marca y sin internet:** colores de All-In Vision, logo y Montserrat servida por la propia app (licencia OFL).
 - **Seguridad:** por defecto solo se abre en el propio equipo (`127.0.0.1`). Para usarla desde el móvil se publica en la red local a propósito (`APP_HOST=0.0.0.0`) solo durante la demo; fotos limitadas a 10 MB y rivales acotados a 1-5. Revisado con un análisis de seguridad sin hallazgos graves.
 
 ### 8.6 Pruebas
-77 pruebas unitarias y de integración: categorías de póker, as bajo, desempates, probabilidades conocidas, probabilidad de cada jugada (suma 1 y casos exactos), regla R5, tablas de blackjack, riesgo de pasarse, Hi-Lo, reglas R1-R4, votación, el recorrido completo con detecciones simuladas, el marcador, la app con un modelo simulado, la medida del caso de uso y la preparación de las fotos de la mejora 2 (que nunca entren s01-s04).
+91 pruebas unitarias y de integración: categorías de póker, as bajo, desempates, probabilidades conocidas, probabilidad de cada jugada (suma 1 y casos exactos), regla R5, tablas de blackjack, riesgo de pasarse, Hi-Lo, reglas R1-R4, votación, el recorrido completo con detecciones simuladas, el marcador, la app con un modelo simulado, la medida del caso de uso la resolución del blackjack (S17, natural, manos separadas y dobladas) y la preparación de las fotos de la mejora 2 (que nunca entren s01-s04).
 
 ## 9. Demo
 **[pendiente: enlace al vídeo]** con un **acierto** y un **fallo**. Fallo candidato: un 3♦ que el baseline ve como 2♦ en las dos esquinas. R1 descarta la detección buena (3D, 0,65) porque la equivocada tiene más confianza, pero la app no da una recomendación equivocada: dice "vuelve a enfocar".
@@ -315,7 +358,7 @@ Para la demo en directo, `src/app.py` monta una app web con **Gradio**: se sube 
 ## 10. Riesgo según el RIA
 *Detalle: `docs/riesgo_ria.md`.*
 
-**Riesgo mínimo.** No es una práctica prohibida (art. 5), no está en el anexo III (art. 6) y no está en los casos obligatorios de transparencia (art. 50). Hoy queda fuera del RIA como desarrollo sin comercializar (art. 2(8)). Medidas: reglas R1-R4, explicación de cada recomendación, aviso voluntario de IA, sin dinero real, solo mayores de edad y no usar en partidas con dinero. El riesgo principal es técnico: una carta mal reconocida.
+**Riesgo mínimo.** No es una práctica prohibida (art. 5), no está en el anexo III (art. 6) y no está en los casos obligatorios de transparencia (art. 50). Hoy queda fuera del RIA como desarrollo sin comercializar (art. 2(8)). Medidas: reglas R1-R4, explicación de cada recomendación, aviso voluntario de IA, sin dinero real, solo mayores de edad y no usar en partidas con dinero (todo ya visible en la app: insignias "+18" y "Sin dinero real" y aviso al pie; falta solo un enlace de ayuda al juego). El riesgo principal es técnico: una carta mal reconocida.
 
 ## 11. Limitaciones y trabajo futuro
 - **Salto de dominio:** se entrena con cartas sintéticas y se prueba con fotos reales. Siguiente paso: añadir al entrenamiento fotos reales de otras sesiones, sin tocar el test.
@@ -323,8 +366,9 @@ Para la demo en directo, `src/app.py` monta una app web con **Gradio**: se sube 
 - **Velocidad en CPU:** exportar a TFLite o CoreML para el móvil.
 - **App móvil nativa:** hoy la app web (apartado 8.5) se usa desde el navegador del móvil, pero el modelo corre en el portátil. Trabajo futuro: modelo dentro del móvil (TFLite o CoreML), vídeo continuo con la cámara y corrección por el usuario (aprendizaje activo).
 - **RT-DETR** entrenado en GPU, para completar la comparación.
-- **Más fotos reales:** la mejora 2 casi dobló el mAP en nuestras fotos con solo 126 fotos nuevas (apartado 6.5). Es la vía con más margen. El test se ejecuta **una sola vez**, con el modelo elegido en validación.
-- **Abstenciones altas (78 %):** vienen de cajas contradictorias del modelo. Emparejar las esquinas de una carta (R5) necesitaría el contorno de la carta para ser fiable; un modelo de segmentación o de detección de la carta entera lo permitiría.
+- **Más fotos reales:** la mejora 2 casi dobló el mAP en nuestras fotos con solo 126 fotos nuevas (apartado 6.5). Es la vía con más margen, y la mejora 5 prueba una variante barata: multiplicar con variantes las fotos que ya tenemos (apartado 6.8). El test se ejecuta **una sola vez**, con el modelo elegido en validación.
+- **Aumentos geométricos:** los giros y la perspectiva empeoraron el modelo (mejora 4, apartado 6.6) porque agrandan las cajas. Habría que corregir las cajas tras girar, o girar solo las fotos antes de etiquetarlas.
+- **Abstenciones altas (65 % con la mejora 3):** vienen de cajas contradictorias del modelo. Emparejar las esquinas de una carta (R5) necesitaría el contorno de la carta para ser fiable; un modelo de segmentación o de detección de la carta entera lo permitiría.
 
 
 ---
@@ -341,7 +385,8 @@ Para la demo en directo, `src/app.py` monta una app web con **Gradio**: se sube 
 | Comparación de dos enfoques | YOLO frente a DETR, con medida | `docs/comparacion_yolo_detr.md` · apartado 4 |
 | Dataset: origen, permisos, reglas, ejemplos por clase | Ficha del dataset | `docs/ficha_dataset.md` · apartado 5 |
 | Particiones por sesión | s04 para validación, s01-s03 para test | apartado 5.3 |
-| Baseline y mejora en validación | Tabla comparativa | apartado 6.2 |
+| Baseline y mejora en validación | Tabla comparativa | apartados 6.2, 6.5, 6.7 y 6.8 |
+| Experimentos descartados con su lección | R5, TTA, giros (mejora 4) y 1280 px | apartado 6.6 |
 | Test con precisión, recall, mAP y medida del caso de uso | Tabla y errores ilustrados | apartado 7 **[pendiente]** |
 | Medida del caso de uso (baseline) | Correctas, abstenciones y errores silenciosos, sin y con reglas | `src/caso_de_uso.py` · apartado 6.3 |
 | Curva callar o equivocarse | Barrido de umbrales | `src/graficar_barrido.py`, `reports/figures/curva_callar_equivocarse.png` · apartado 6.4 |

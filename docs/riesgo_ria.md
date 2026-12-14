@@ -82,10 +82,10 @@ Aunque el RIA no lo exija para el riesgo mínimo, analizamos los riesgos reales 
 | **M1** Reglas de la baraja R1-R4 | Si dos clases compiten por la misma esquina, si salen más esquinas de las posibles, si una carta se repite o si un 6/9 sale con poca confianza, la app **no recomienda nada** y dice "vuelve a enfocar" (`src/cartas.py`, `docs/logica_juego.md`) | ✅ Hecho |
 | **M2** Mostrar el motivo | Cada recomendación va con su porqué (probabilidad, reparto justo, pot odds) | ✅ Hecho |
 | **M3** Mostrar qué cartas ha visto | La pantalla siempre muestra las cartas detectadas, para que el usuario pueda detectar un error | ✅ Hecho (`predecir.py`) |
-| **M4** Aviso de IA (art. 50(1), voluntario) | "Las cartas las detecta un modelo de IA que puede equivocarse. Es orientativo." | ⏳ En la app |
+| **M4** Aviso de IA (art. 50(1), voluntario) | "Las cartas las detecta una IA que puede equivocarse: la recomendación es orientativa." | ✅ En la app (aviso al pie, `src/app.py`) |
 | **M5** Sin dinero real | La app no admite apuestas ni pagos, ni enlaza a casas de apuestas | ✅ Por diseño |
-| **M6** Solo mayores de edad y uso formativo | Aviso de edad y de juego responsable, con enlace a ayuda (por ejemplo, [jugarbien.es](https://www.jugarbien.es/)) | ⏳ En la app |
-| **M7** No usar en partidas reales con dinero | Las normas de los casinos y la regulación del juego quedan fuera del RIA y **no las hemos analizado**. Lo indicamos como condición de uso | ⏳ En la app y el README |
+| **M6** Solo mayores de edad y uso formativo | Aviso de edad y de uso formativo: insignias "+18" y "Sin dinero real" y el aviso "Solo mayores de 18 · sin dinero real" (`src/app.py`). El enlace a ayuda (por ejemplo, [jugarbien.es](https://www.jugarbien.es/)) **no está** en la app | ✅ En la app (sin enlace de ayuda) |
+| **M7** No usar en partidas reales con dinero | Las normas de los casinos y la regulación del juego quedan fuera del RIA y **no las hemos analizado**. Lo indicamos como condición de uso | ✅ En la app ("Sin dinero real") y en el README |
 | **M8** Procesar en el momento, sin guardar | El vídeo se analiza fotograma a fotograma. `--guardar` solo existe para hacer la demo, y no se graban caras | ✅ Por diseño |
 | **M9** Medir con fotos reales nuestras | Validación y test con nuestras fotos (sesiones separadas) y con variantes de luz y ángulo; se informa del resultado, aunque sea malo | ✅ Hecho / test al final |
 | **M10** Accesibilidad con doble confirmación | Leer en voz alta también la confianza, y no leer ninguna recomendación si hay avisos | 💡 Trabajo futuro |
