@@ -73,6 +73,22 @@ class TestApp(unittest.TestCase):
         self.assertIn("| Jugada | Probabilidad |", md)
         self.assertIn("| color |", md)
 
+    def test_transmitir_vota_y_reinicia(self):
+        """Tiempo real: la carta solo cuenta tras 3 fotogramas; reiniciar vacía el estado."""
+        modelo, entrada, estado = ModeloFalso(), np.zeros((480, 640, 3), np.uint8), None
+        for _ in range(2):
+            _, md, estado = app.transmitir(entrada, "blackjack", 1, modelo, 0, 0, estado)
+            self.assertIn("jugador: - | crupier: -", md)  # aún sin cartas estables
+        img, md, estado = app.transmitir(entrada, "blackjack", 1, modelo, 0, 0, estado)
+        self.assertIn("jugador: 10H 6C | crupier: KD", md)
+        self.assertEqual(img.shape, (720, 1280, 3))
+        self.assertIsNotNone(estado["valor"])
+        img, md, estado = app.reiniciar()
+        self.assertIsNone(estado)
+        _, md, estado = app.transmitir(entrada, "blackjack", 1, modelo, 0, 0, estado)
+        self.assertIn("jugador: - | crupier: -", md)  # vuelve a empezar la votación
+        self.assertIsNone(app.transmitir(None, "poker", 1, modelo, 0, 0, estado)[0])
+
     def test_sin_imagen(self):
         img, md, frase = app.procesar(None, "poker", 1, ModeloFalso())
         self.assertIsNone(img)

@@ -28,6 +28,12 @@ def _probabilidad(mano, mesa, rivales, simulaciones, semilla):
     return poker.probabilidad_ganar(list(mano), list(mesa), rivales, simulaciones, semilla)
 
 
+@lru_cache(maxsize=64)
+def _jugadas(mano, mesa, simulaciones, semilla):
+    """Tabla de jugadas en caché (es lo más lento de analizar_datos): en tiempo real las mismas cartas se repiten."""
+    return poker.prob_jugadas(list(mano), list(mesa), simulaciones, semilla)
+
+
 # Acción en infinitivo -> imperativo, para la frase que se lee en voz alta
 _IMPERATIVO = {"pedir": "Pide", "plantarse": "Plántate", "doblar": "Dobla", "separar": "Separa",
                "subir": "Sube", "pasar": "Pasa", "igualar": "Iguala", "retirarse": "Retírate"}
@@ -98,7 +104,7 @@ def analizar_datos(detecciones, juego, rivales=1, simulaciones=2000, semilla=Non
         else:
             porque.append("Outs: ninguna carta mejora tu jugada.")
         jugadas = [(poker.NOMBRES[i], p) for i, p in reversed(list(enumerate(
-            poker.prob_jugadas(mano, otras, simulaciones, semilla or 0)))) if p > 0]
+            _jugadas(tuple(mano), tuple(otras), simulaciones, semilla or 0)))) if p > 0]
         return {**datos, "estado": "ok", "prob": prob, "accion": accion, "frase": frase, "porque": porque,
                 "jugadas": jugadas}
 

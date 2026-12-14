@@ -10,3 +10,5 @@ const raiz = path.join(__dirname, "..");
   const f = "s04_001_jpg.rf.5dbf117983d2263a71117e40b66ff54e_orig.jpg";
   await sharp(path.join(dir, f)).rotate().extract({ left: 0, top: 371, width: 720, height: 550 }).resize({ width: 1000 }) /* recorte a la mesa: sin manos ni personas */.jpeg({ quality: 85 }).toFile(path.join(__dirname, "assets/foto_s04_001.jpg"));
 })();
+// La curva callar/equivocarse se copia tal cual desde los informes
+fs.copyFileSync(path.join(raiz, "reports/figures/curva_callar_equivocarse.png"), path.join(__dirname, "assets/curva_callar_equivocarse.png"));

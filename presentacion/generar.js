@@ -8,6 +8,7 @@ const ReactDOMServer = require("react-dom/server");
 const fa = require("react-icons/fa");
 const gi = require("react-icons/gi");
 const { applyTheme } = require("./apply_theme.js");
+const NOTAS = require("./notas.js");
 
 // ───────────────────────── DATOS (null = pendiente) ─────────────────────────
 const RESULTADOS = {
@@ -15,6 +16,10 @@ const RESULTADOS = {
   baseline: { valPublica640: 0.959, valPropia640: 0.038, valPropia960: 0.179, valPublicaAum960: 0.765 },
   // Mejora 1 (scale 0,9): reports/entrenamiento/mejora1_escala_val_elegir_960.csv
   mejora1: { valPropia960: 0.194, valPublicaAum960: 0.774 },
+  // Mejora 2 (126 fotos reales s05-s10): valPropia960 y valPublicaAum960 de las tablas de la mejora 2
+  mejora2: { valPropia960: 0.350, valPublicaAum960: 0.788 },
+  // Mejora 3 (960 px en Colab): pendiente, se muestra en lila con valor()
+  mejora3: { valPropia960: null, valPublicaAum960: null },
   // Caso de uso en val propia, 23 originales (caso_uso_baseline_val_propia_orig_resumen.csv), en %
   casoUso: {
     etiqueta: "Baseline",
@@ -23,7 +28,7 @@ const RESULTADOS = {
   },
   // Test final (84 fotos originales), se ejecuta una sola vez
   test: { precision: null, recall: null, mAP50: null, fotosCorrectas: null /* % */, confusiones69: null, fps: null },
-  fpsProvisional: "14,5", // inferencia de la mejora 1 con la CPU libre (fps_formatos.csv)
+  fpsProvisional: "15,5", // PyTorch de la mejora 2 en CPU (fps_formatos.csv); ONNX 14,1 y OpenVINO 10,5
 };
 
 // ───────────────────────── Estilo ─────────────────────────
@@ -115,22 +120,23 @@ pres.defineSlideMaster({
 });
 
 let ordenNotas = 0;
-const nueva = (master, seccion, notas) => {
+// Las notas del orador están en notas.js, en el mismo orden que las diapositivas
+const nueva = (master, seccion) => {
   const s = pres.addSlide({ masterName: master, sectionTitle: seccion });
-  s.addNotes(notas);
+  if (!NOTAS[ordenNotas]) throw new Error("Falta la nota de la diapositiva " + (ordenNotas + 1));
+  s.addNotes(NOTAS[ordenNotas]);
   ordenNotas++;
   return s;
 };
 
 (async () => {
   // Secciones del índice de PowerPoint
-  ["Introducción", "Datos y enfoque", "Resultados", "Lógica, demo y riesgo", "Cierre"].forEach((t) => pres.addSection({ title: t }));
+  ["Introducción", "Datos y enfoque", "Resultados", "App y demo", "Cierre"].forEach((t) => pres.addSection({ title: t }));
   // (las secciones se declaran arriba; cada diapositiva indica la suya con sectionTitle)
 
   // ─── 1. Portada ───
   {
-    const s = nueva("PORTADA_CIERRE", "Introducción",
-      "Julen: Buenas, somos Julen y Dani y presentamos All-In Vision. Es una app que reconoce las cartas de una mesa con YOLO desde la cámara del móvil y ayuda a jugar mejor al póker y al blackjack. Vamos a contar cómo lo hemos hecho, qué ha funcionado y qué no.");
+    const s = nueva("PORTADA_CIERRE", "Introducción");
     tarjeta(s, 0.6, 0.6, 5.6, 2.1, SALVIA);
     s.addImage({ path: A("logo-horizontal.png"), x: 0.75, y: 0.72, w: 5.3, h: 1.914 });
     s.addText("Detectar cartas con YOLO para jugar mejor al póker y al blackjack", { placeholder: "title" });
@@ -139,10 +145,33 @@ const nueva = (master, seccion, notas) => {
     T(s, "Especialización en IA y Big Data · SAA, Unidad 5 · CEBANC · Diciembre de 2026", { x: 0.6, y: 6.3, w: 11.5, h: 0.35, fontSize: 14, color: GRIS_V });
   }
 
-  // ─── 2. El problema ───
+  // ─── 2. Índice ───
   {
-    const s = nueva("CONTENIDO", "Introducción",
-      "Julen: Estás en una partida y tienes que saber qué probabilidad hay de ganar con esta mano, con muchas cartas a la vista. De cabeza es difícil y lento. La app lo hace por ti a partir del vídeo del móvil, y además sirve para aprender probabilidades y como ayuda de accesibilidad. Esta es una foto real nuestra, y cada esquina es un objeto que YOLO tiene que reconocer.");
+    const s = nueva("CONTENIDO", "Introducción");
+    s.addText("Del laboratorio a una mesa real", { placeholder: "title" });
+    const bloques = [
+      [fa.FaQuestion, "Problema", "Qué queremos y cómo funciona", "3-4"],
+      [fa.FaDatabase, "Datos y enfoque", "Definiciones, datos, YOLO frente a DETR y cómo trabajamos", "5-8"],
+      [fa.FaChartBar, "Resultados", "Baseline, tres mejoras y lo que no funcionó", "9-14"],
+      [fa.FaMobileAlt, "App y demo", "Lógica, app, demo en directo, vídeo y test final", "15-19"],
+      [fa.FaFlagCheckered, "Cierre", "Riesgo según el RIA y conclusiones", "20-21"],
+    ];
+    const cw = 2.2, gap = 0.2825;
+    for (let i = 0; i < 5; i++) {
+      const x = 0.6 + i * (cw + gap);
+      tarjeta(s, x, 2.0, cw, 3.9);
+      await circuloIcono(s, bloques[i][0], x + 0.25, 2.3, 0.7);
+      T(s, String(i + 1), { x: x + 1.2, y: 2.3, w: 0.75, h: 0.7, fontSize: 36, fontFace: FX, color: GRIS_V, align: "right", valign: "middle" });
+      T(s, bloques[i][1], { x: x + 0.25, y: 3.3, w: cw - 0.4, h: 0.65, fontSize: 18, bold: true });
+      T(s, bloques[i][2], { x: x + 0.25, y: 4.05, w: cw - 0.4, h: 1.2, fontSize: 14, color: NEGRO_V });
+      T(s, "Diapositivas " + bloques[i][3], { x: x + 0.25, y: 5.4, w: cw - 0.4, h: 0.3, fontSize: 12, bold: true, color: MEDIO });
+    }
+    marcoDeteccion(s, 0.5, 1.9, cw + 0.2, 4.1, "empezamos");
+  }
+
+  // ─── 3. El problema ───
+  {
+    const s = nueva("CONTENIDO", "Introducción");
     s.addText("¿Qué probabilidad tienes de ganar con esta mano?", { placeholder: "title" });
     const filas = [
       [fa.FaBrain, "Calcularlo de cabeza es difícil", "Muchas cartas a la vista y poco tiempo para decidir."],
@@ -159,10 +188,9 @@ const nueva = (master, seccion, notas) => {
     marcoDeteccion(s, 6.8, 1.9, 5.9, 4.555, "4C 4D QH 7C JC");
   }
 
-  // ─── 3. Cómo funciona ───
+  // ─── 4. Cómo funciona ───
   {
-    const s = nueva("CONTENIDO", "Introducción",
-      "Julen: El flujo tiene cinco pasos. La cámara da vídeo en tiempo real y YOLO26n detecta las 52 cartas, con una caja por cada esquina visible. Después unas reglas de la baraja descartan detecciones imposibles y la lógica de póker o blackjack calcula la recomendación. Lo importante: YOLO solo ve, y todo lo demás es código aparte, sin IA.");
+    const s = nueva("CONTENIDO", "Introducción");
     s.addText("El móvil ve, el código decide", { placeholder: "title" });
     const pasos = [
       [fa.FaVideo, "Cámara", "Vídeo en tiempo real del móvil"],
@@ -186,10 +214,9 @@ const nueva = (master, seccion, notas) => {
       { x: 0.9, y: 5.65, w: 11.5, h: 0.9, fontSize: 16, valign: "middle" });
   }
 
-  // ─── 4. Definiciones previas ───
+  // ─── 5. Definiciones previas ───
   {
-    const s = nueva("CONTENIDO", "Datos y enfoque",
-      "Dani: Antes de entrenar fijamos seis definiciones. La entrada es vídeo en tiempo real; el objetivo, las 52 cartas y su posición; las condiciones, luz de interior y cartas solapadas. El error que más nos importa es confundir una carta con otra, sobre todo 6 y 9, porque da un cálculo equivocado con total seguridad. Y el éxito se mide con fotos totalmente correctas, al menos un 80 %, y al menos 3 FPS.");
+    const s = nueva("CONTENIDO", "Datos y enfoque");
     s.addText("Antes de entrenar, fijamos qué es acertar", { placeholder: "title" });
     const defs = [
       ["ENTRADA", "Vídeo en tiempo real de la cámara del móvil, fotograma a fotograma"],
@@ -209,10 +236,9 @@ const nueva = (master, seccion, notas) => {
     marcoDeteccion(s, 0.6 + (w + g) - 0.1, 4.4 - 0.1, w + 0.2, 2.4, "6↔9");
   }
 
-  // ─── 5. Datos ───
+  // ─── 6. Datos ───
   {
-    const s = nueva("CONTENIDO", "Datos y enfoque",
-      "Dani: Entrenamos con 10.100 imágenes sintéticas del dataset público de Roboflow, con las 52 clases, y medimos con 107 fotos nuestras de dos barajas y cuatro sesiones. Las particiones van por sesión: la s04 sirve para elegir modelo y las s01 a s03 son el test, que se usa una sola vez. De cada foto sacamos variantes giradas, con poca luz o desenfocadas, pero no cuentan como fotos nuevas: solo miden la robustez, y la métrica principal usa las originales. Quitamos el GPS, no hay personas identificables y no usamos volteos en espejo porque una carta reflejada no existe.");
+    const s = nueva("CONTENIDO", "Datos y enfoque");
     s.addText("Entrenamos con cartas sintéticas y medimos con las nuestras", { placeholder: "title" });
     const col = [
       [0.6, "10.100", "ENTRENAR", "imágenes sintéticas", "Roboflow · 52 clases · dominio público"],
@@ -233,18 +259,21 @@ const nueva = (master, seccion, notas) => {
     ];
     chips.forEach(([a, b, c, f], i) => {
       const x = 0.6 + i * 4.1;
-      tarjeta(s, x, 4.8, 3.93, 1.45, f);
-      T(s, a, { x: x + 0.25, y: 4.95, w: 3.5, h: 0.35, fontSize: 16, bold: true });
-      T(s, b, { x: x + 0.25, y: 5.4, w: 3.5, h: 0.3, fontSize: 14, color: NEGRO_V });
-      T(s, c, { x: x + 0.25, y: 5.75, w: 3.5, h: 0.3, fontSize: 14, color: NEGRO_V, italic: true });
+      tarjeta(s, x, 4.7, 3.93, 1.3, f);
+      T(s, a, { x: x + 0.25, y: 4.82, w: 3.5, h: 0.35, fontSize: 16, bold: true });
+      T(s, b, { x: x + 0.25, y: 5.25, w: 3.5, h: 0.3, fontSize: 14, color: NEGRO_V });
+      T(s, c, { x: x + 0.25, y: 5.6, w: 3.5, h: 0.3, fontSize: 14, color: NEGRO_V, italic: true });
     });
-    T(s, "Variantes = la misma foto girada, oscurecida o desenfocada: la métrica principal usa solo las originales", { x: 0.6, y: 6.45, w: 11.4, h: 0.3, fontSize: 12, color: NEGRO_V });
+    // Mejora 2: fotos reales nuevas en el entrenamiento, de sesiones distintas a las de medir
+    tarjeta(s, 0.6, 6.15, 12.13, 0.5, BOSQUE);
+    T(s, [{ text: "Mejora 2: ", options: { bold: true } }, { text: "+126 fotos reales nuevas (sesiones s05-s10) en el entrenamiento, nunca s01-s04" }],
+      { x: 0.85, y: 6.15, w: 11.6, h: 0.5, fontSize: 14, color: SALVIA, valign: "middle" });
+    T(s, "Variantes = la misma foto girada, oscurecida o desenfocada: la métrica principal usa solo las originales", { x: 0.6, y: 6.8, w: 11.2, h: 0.25, fontSize: 11, color: NEGRO_V });
   }
 
-  // ─── 6. YOLO frente a DETR ───
+  // ─── 7. YOLO frente a DETR ───
   {
-    const s = nueva("CONTENIDO", "Datos y enfoque",
-      "Dani: Comparamos YOLO con DETR, que usa transformers. Medido en nuestra CPU con modelos preentrenados, YOLO26n tarda 71 milisegundos por imagen y RT-DETR-l 654, unas nueve veces más, con trece veces más parámetros. Como la entrada es vídeo en tiempo real y no tenemos GPU, elegimos YOLO. RT-DETR queda como trabajo futuro en GPU.");
+    const s = nueva("CONTENIDO", "Datos y enfoque");
     s.addText("YOLO es 9 veces más rápido que DETR", { placeholder: "title" });
     const mods = [
       [0.6, "YOLO26n", "71 ms", "2,6 M parámetros · 6,2 GFLOPs", "~14 FPS"],
@@ -266,11 +295,34 @@ const nueva = (master, seccion, notas) => {
       { x: 0.9, y: 5.85, w: 11.5, h: 0.75, fontSize: 16, valign: "middle" });
   }
 
-  // ─── 7. Baseline: salto de dominio ───
+  // ─── 8. Cómo trabajamos ───
+  {
+    const s = nueva("CONTENIDO", "Datos y enfoque");
+    s.addText("Cómo trabajamos: todo se puede repetir", { placeholder: "title" });
+    const herr = [
+      [fa.FaDocker, "Docker", "Ultralytics 8.4.230 en CPU, JupyterLab y MLflow: el mismo entorno en cualquier máquina"],
+      [fa.FaChartLine, "MLflow", "Registra cada run con sus parámetros y métricas para comparar baseline y mejoras"],
+      [fa.FaCloud, "Colab con GPU T4", "Para entrenar las mejoras 2 y 3, que en CPU tardarían demasiado"],
+      [fa.FaGithub, "Git y GitHub", "Código, informes y scripts versionados, con un commit por cada paso"],
+    ];
+    const w = 2.85, g = 0.2433;
+    for (let i = 0; i < 4; i++) {
+      const x = 0.6 + i * (w + g);
+      tarjeta(s, x, 1.8, w, 2.95);
+      await circuloIcono(s, herr[i][0], x + 0.25, 2.0, 0.7);
+      T(s, herr[i][1], { x: x + 0.25, y: 2.85, w: w - 0.4, h: 0.4, fontSize: 18, bold: true });
+      T(s, herr[i][2], { x: x + 0.25, y: 3.35, w: w - 0.45, h: 1.3, fontSize: 14, color: NEGRO_V });
+    }
+    // Recuadro para que lo rellenen ellos
+    tarjeta(s, 0.6, 5.05, 12.13, 1.55, NEGRO_V);
+    T(s, "REPARTO DEL TRABAJO", { x: 0.9, y: 5.25, w: 11.5, h: 0.3, fontSize: 12, bold: true, color: GRIS_V });
+    T(s, "[pendiente: quién hizo qué]", { x: 0.9, y: 5.75, w: 11.5, h: 0.6, fontSize: 24, bold: true, color: LILA, valign: "middle" });
+  }
+
+  // ─── 9. Baseline: salto de dominio ───
   {
     const b = RESULTADOS.baseline;
-    const s = nueva("CONTENIDO", "Resultados",
-      "Julen: Este es el baseline. En el dataset público el mAP50-95 es 0,959, casi perfecto. Con nuestras fotos, evaluadas a 640 píxeles, baja a 0,038. No es un fallo de etiquetas: nuestras fotos son de 720 por 1280 y a 640 las esquinas quedan muy pequeñas. Solo con evaluar a 960 píxeles el resultado se multiplica por cinco, hasta 0,179. Es el salto de dominio: de cartas sintéticas a fotos reales.");
+    const s = nueva("CONTENIDO", "Resultados");
     s.addText("Casi perfecto en el dataset público, perdido con nuestras fotos", { placeholder: "title" });
     tarjeta(s, 0.6, 1.8, 7.7, 4.8);
     s.addChart(pres.charts.BAR, [{ name: "mAP50-95", labels: ["Val pública (640)", "Val propia (640)", "Val propia (960)"],
@@ -287,13 +339,11 @@ const nueva = (master, seccion, notas) => {
       { x: 8.85, y: 4.4, w: 3.88, h: 1.5, fontSize: 14, color: NEGRO_V });
   }
 
-  // ─── 8. Mejora 1 ───
+  // ─── 10. Mejora 1 ───
   {
     const b = RESULTADOS.baseline, m = RESULTADOS.mejora1;
     const hayMejora = m.valPropia960 !== null && m.valPublicaAum960 !== null;
-    const s = nueva("CONTENIDO", "Resultados",
-      "Julen: Cambiamos una sola cosa: el zoom aleatorio, de 0,5 a 0,9, para que el modelo vea cartas pequeñas. " +
-      (hayMejora ? "Gana en las dos validaciones, de 0,179 a 0,194 en nuestras fotos, así que es el modelo elegido según el criterio que fijamos antes. Pero no gana ninguna foto correcta: está más segura de sí misma, se calla menos y se equivoca algo más. Por eso medimos también el caso de uso, y por eso la mejora 2 son fotos reales." : "Los resultados de la mejora todavía están pendientes."));
+    const s = nueva("CONTENIDO", "Resultados");
     s.addText("Mejora 1: más mAP, no más aciertos", { placeholder: "title" });
     tarjeta(s, 0.6, 1.8, 4.7, 4.8);
     T(s, "0,5 → 0,9", { x: 1.1, y: 2.4, w: 3.9, h: 1.1, fontSize: 54, fontFace: FX, valign: "middle" });
@@ -319,11 +369,10 @@ const nueva = (master, seccion, notas) => {
     }
   }
 
-  // ─── 9. Mejor callar que mentir ───
+  // ─── 11. Mejor callar que mentir ───
   {
     const c = RESULTADOS.casoUso;
-    const s = nueva("CONTENIDO", "Resultados",
-      "Julen: Aquí medimos lo que importa en el caso de uso, con las 23 fotos originales de la validación propia. Sin reglas, todas las fotos acaban con algún error que el usuario no ve: 100 % de errores silenciosos. Con las reglas de la baraja, la app prefiere decir vuelve a enfocar en el 70 % de los casos y los errores silenciosos bajan al 30 %. Mejor callar que mentir. Todavía no son fotos correctas: eso depende de mejorar el modelo.");
+    const s = nueva("CONTENIDO", "Resultados");
     s.addText("Mejor callar que mentir", { placeholder: "title" });
     tarjeta(s, 0.6, 1.8, 7.2, 4.8);
     s.addChart(pres.charts.BAR, [
@@ -347,10 +396,84 @@ const nueva = (master, seccion, notas) => {
       { x: 8.3, y: 3.8, w: 4.2, h: 2.6, fontSize: 16, paraSpaceAfter: 10 });
   }
 
-  // ─── 10. Lógica del juego ───
+  // ─── 12. Mejora 2: fotos reales ───
   {
-    const s = nueva("CONTENIDO", "Lógica, demo y riesgo",
-      "Dani: La lógica del juego es código aparte, sin IA. En póker calculamos la probabilidad de ganar por Monte Carlo: AK del mismo palo gana un 67 % contra una mano al azar, como esperábamos, y la recomendación compara con las pot odds. En blackjack usamos estrategia básica, contrastada celda a celda con BlackjackInfo, y la cuenta Hi-Lo. Además votamos entre fotogramas, que baja los avisos de 13 a 8, y tenemos 51 pruebas automáticas.");
+    const b = RESULTADOS.baseline, m1 = RESULTADOS.mejora1, m2 = RESULTADOS.mejora2;
+    const s = nueva("CONTENIDO", "Resultados");
+    s.addText("Mejora 2: fotos reales, casi el doble", { placeholder: "title" });
+    tarjeta(s, 0.6, 1.8, 5.0, 4.8);
+    s.addChart(pres.charts.BAR, [{ name: "mAP50-95", labels: ["Baseline", "Mejora 1", "Mejora 2"],
+      values: [b.valPropia960, m1.valPropia960, m2.valPropia960] }], {
+      ...opcionesGrafico("mAP50-95 · val propia (960)"), x: 0.7, y: 1.95, w: 4.8, h: 4.5, barDir: "col", barGapWidthPct: 50,
+      chartColors: [GRIS_V, GRIS_V, BOSQUE], showLegend: false, showValue: true, dataLabelPosition: "outEnd",
+      dataLabelColor: BOSQUE, dataLabelFormatCode: "0.000", valAxisMaxVal: 0.5, valAxisMinVal: 0, valAxisMajorUnit: 0.1,
+      valAxisLabelFormatCode: "0.0",
+    });
+    // Tabla del caso de uso (23 originales de val propia, con reglas, umbral 0,25)
+    tarjeta(s, 5.9, 1.8, 6.83, 3.55);
+    T(s, "Caso de uso · 23 fotos · con reglas · umbral 0,25", { x: 6.15, y: 1.95, w: 6.4, h: 0.3, fontSize: 12, bold: true, color: MEDIO });
+    const cx = [9.0, 10.15, 11.3]; // columnas de baseline, mejora 1 y mejora 2
+    ["Baseline", "Mejora 1"].forEach((h, i) => T(s, h, { x: cx[i], y: 2.4, w: 1.1, h: 0.27, fontSize: 12, bold: true, color: MEDIO, align: "center", valign: "middle" }));
+    const filas = [
+      ["Fotos correctas", ["0/23", "0/23", "2/23"]],
+      ["Errores silenciosos", ["30,4 %", "39,1 %", "13,0 %"]],
+      ["Abstenciones", ["69,6 %", "60,9 %", "78,3 %"]],
+      ["Confusiones 6↔9 (cajas)", ["5", "4", "0"]],
+    ];
+    filas.forEach(([n, v], r) => {
+      const y = 2.75 + r * 0.6;
+      T(s, n, { x: 6.15, y, w: 2.8, h: 0.5, fontSize: 13, bold: true, valign: "middle" });
+      v.forEach((c, i) => T(s, c, { x: cx[i], y, w: 1.1, h: 0.5, fontSize: 16, bold: i === 2, fontFace: i === 2 ? FX : F, align: "center", valign: "middle" }));
+    });
+    marcoDeteccion(s, cx[2] - 0.05, 2.7, 1.2, 2.5, "mejora 2");
+    // Val pública y elección
+    tarjeta(s, 5.9, 5.55, 6.83, 1.05, CLARO);
+    T(s, [{ text: "Val pública aumentada: ", options: { bold: true } }, { text: `${num(b.valPublicaAum960)} → ${num(m1.valPublicaAum960)} → ${num(m2.valPublicaAum960)}`, options: { breakLine: true } },
+      { text: "Elegida: mejora 2 ", options: { bold: true } }, { text: "(val propia, luego val pública aumentada, luego FPS)" }],
+      { x: 6.15, y: 5.55, w: 6.4, h: 1.05, fontSize: 13, valign: "middle", paraSpaceAfter: 4 });
+  }
+
+  // ─── 13. Curva callar o equivocarse ───
+  {
+    const s = nueva("CONTENIDO", "Resultados");
+    s.addText("El umbral solo cambia cómo falla", { placeholder: "title" });
+    const ih = 4.7, iw = ih * 1800 / 1100; // la figura mide 1800 x 1100 px
+    tarjeta(s, 0.6, 1.8, iw + 0.2, ih + 0.2, BLANCO);
+    s.addImage({ path: A("curva_callar_equivocarse.png"), x: 0.7, y: 1.9, w: iw, h: ih,
+      altText: "Curva del efecto del umbral de confianza en errores silenciosos, abstenciones y fotos correctas de los tres modelos" });
+    const x0 = 0.6 + iw + 0.2 + 0.35, w0 = 12.73 - x0;
+    T(s, "0,25", { x: x0 + 0.15, y: 2.05, w: w0 - 0.3, h: 1.0, fontSize: 54, fontFace: FX, valign: "middle" });
+    marcoDeteccion(s, x0, 2.0, w0, 1.1, "umbral elegido");
+    T(s, "Subir el umbral da más fotos correctas, pero también más errores silenciosos.", { x: x0, y: 3.5, w: w0, h: 1.2, fontSize: 14, color: NEGRO_V });
+    T(s, "Bajarlo calla más y miente menos. Nos quedamos en 0,25.", { x: x0, y: 4.8, w: w0, h: 0.9, fontSize: 14, bold: true });
+  }
+
+  // ─── 14. Lo que no funcionó ───
+  {
+    const m3 = RESULTADOS.mejora3;
+    const s = nueva("CONTENIDO", "Resultados");
+    s.addText("Lo que no funcionó, y lo que viene", { placeholder: "title" });
+    const items = [
+      [fa.FaBan, "R5: esquina contradictoria", "2 de 3", "aciertos", "Una esquina AC con confianza alta y la opuesta 4C con baja: se juntan y se queda la clara. Actuó en 3 fotos: 2 bien, y en s04_001 quitó una QH real. Desactivada."],
+      [fa.FaClone, "TTA (promediar versiones)", "7,3 FPS", "más lento", "El mAP baja de 0,436 a 0,422, los FPS de 16,1 a 7,3 y el 100 % de las fotos acaba en abstención. Descartado."],
+      [fa.FaHourglassHalf, "En curso: mejora 3", null, "mAP val propia", "Entrenar a 960 px en Colab, con los mismos datos. Aún no hay resultado."],
+    ];
+    for (let i = 0; i < 3; i++) {
+      const [ic, tit, big, et, txt] = items[i];
+      const x = 0.6 + i * 4.143;
+      tarjeta(s, x, 1.8, 3.843, 4.8, i === 2 ? CLARO : BLANCO);
+      await circuloIcono(s, ic, x + 0.25, 2.0, 0.7);
+      T(s, tit, { x: x + 1.15, y: 2.0, w: 2.5, h: 0.7, fontSize: 16, bold: true, valign: "middle" });
+      if (big === null) valor(s, m3.valPropia960, (v) => num(v, 3), x + 0.3, 3.25, 3.0, 0.9, 40);
+      else T(s, big, { x: x + 0.3, y: 3.25, w: 3.3, h: 0.9, fontSize: 40, fontFace: FX, valign: "middle" });
+      marcoDeteccion(s, x + 0.2, 3.2, 3.43, 1.0, et);
+      T(s, txt, { x: x + 0.3, y: 4.5, w: 3.25, h: 2.0, fontSize: 14, color: NEGRO_V });
+    }
+  }
+
+  // ─── 15. Lógica del juego ───
+  {
+    const s = nueva("CONTENIDO", "App y demo");
     s.addText("La lógica del juego es código contrastado, no IA", { placeholder: "title" });
     // Póker
     tarjeta(s, 0.6, 1.8, 5.915, 3.0);
@@ -371,7 +494,7 @@ const nueva = (master, seccion, notas) => {
     // Franja de cifras
     const franja = [
       ["13 → 8", "avisos «vuelve a enfocar» con votación de 3 de 5 fotogramas", 0.6],
-      ["51", "pruebas automáticas (tests)", 6.815],
+      ["77", "pruebas automáticas (tests)", 6.815],
     ];
     franja.forEach(([n, t, x]) => {
       tarjeta(s, x, 5.15, 5.915, 1.45, CLARO);
@@ -382,11 +505,59 @@ const nueva = (master, seccion, notas) => {
     marcoDeteccion(s, 7.215, 5.3, 2.6, 1.15, "tests");
   }
 
-  // ─── 11. Demo ───
+  // ─── 16. La app ───
   {
-    const s = nueva("CONTENIDO", "Lógica, demo y riesgo",
-      "Dani: Primero, la app web en directo: subimos una foto y en un par de segundos vemos las cartas, el marcador con el riesgo de pasarse o la probabilidad de ganar, y la jugada, que además lo dice en voz alta. Funciona sin internet, en el portátil. Después, el vídeo del fallo. En el fallo, el baseline ve un 3 de diamantes como 2 de diamantes, pero la app no da una recomendación equivocada: dice vuelve a enfocar. Si el vídeo no se reproduce, tenemos una captura de reserva de cada caso.");
-    s.addText("Demo: un acierto y un fallo", { placeholder: "title" });
+    const s = nueva("CONTENIDO", "App y demo");
+    s.addText("El móvil ve, el portátil decide, sin internet", { placeholder: "title" });
+    tarjeta(s, 0.6, 1.95, 5.2, 2.35);
+    await circuloIcono(s, fa.FaMobileAlt, 0.9, 2.2, 0.7);
+    T(s, "Móvil", { x: 1.8, y: 2.2, w: 3.8, h: 0.7, fontSize: 20, bold: true, valign: "middle" });
+    T(s, "Hace la foto: web instalable (PWA) con la cámara trasera", { x: 0.9, y: 3.15, w: 4.7, h: 1.0, fontSize: 14, color: NEGRO_V });
+    tarjeta(s, 7.53, 1.95, 5.2, 2.35);
+    await circuloIcono(s, fa.FaLaptop, 7.83, 2.2, 0.7);
+    T(s, "Portátil", { x: 8.73, y: 2.2, w: 3.8, h: 0.7, fontSize: 20, bold: true, valign: "middle" });
+    T(s, "Ejecuta YOLO, las reglas y el juego", { x: 7.83, y: 3.15, w: 4.7, h: 1.0, fontSize: 14, color: NEGRO_V });
+    marcoDeteccion(s, 7.43, 1.85, 5.4, 2.55, "sin internet");
+    T(s, "por el wifi del móvil", { x: 5.85, y: 2.45, w: 1.63, h: 0.5, fontSize: 12, bold: true, align: "center", valign: "middle" });
+    s.addShape(pres.ShapeType.rightArrow, { x: 6.2, y: 3.1, w: 0.9, h: 0.35, fill: { color: LILA }, line: { color: LILA, width: 0 } });
+    const extra = [
+      [fa.FaQuestionCircle, "«¿Por qué?»", "Probabilidad Monte Carlo, pot odds y outs de la jugada"],
+      [fa.FaTable, "Tabla de jugadas", "Probabilidad de cada jugada al river: exacta en flop y turn, 2.000 repartos en preflop"],
+      [fa.FaVolumeUp, "Voz del navegador", "Dice la jugada en voz alta, para accesibilidad"],
+    ];
+    for (let i = 0; i < 3; i++) {
+      const x = 0.6 + i * 4.143;
+      tarjeta(s, x, 4.65, 3.843, 1.95, CLARO);
+      await circuloIcono(s, extra[i][0], x + 0.25, 4.85, 0.6);
+      T(s, extra[i][1], { x: x + 1.0, y: 4.85, w: 2.7, h: 0.6, fontSize: 16, bold: true, valign: "middle" });
+      T(s, extra[i][2], { x: x + 0.25, y: 5.6, w: 3.35, h: 0.95, fontSize: 13, color: NEGRO_V });
+    }
+  }
+
+  // ─── 17. Demo en directo ───
+  {
+    const s = nueva("CONTENIDO", "App y demo");
+    s.addText("Demo en directo", { placeholder: "title" });
+    const pasos = ["Foto con el móvil de una mano de póker", "Resultado, explicación «¿Por qué?» y tabla de probabilidad", "Una mano de blackjack"];
+    pasos.forEach((p, i) => {
+      const y = 1.9 + i * 1.6;
+      tarjeta(s, 0.6, y, 7.4, 1.35);
+      s.addShape(pres.ShapeType.ellipse, { x: 0.9, y: y + 0.325, w: 0.7, h: 0.7, fill: { color: BOSQUE }, line: { color: BOSQUE, width: 0 } });
+      T(s, String(i + 1), { x: 0.9, y: y + 0.325, w: 0.7, h: 0.7, fontSize: 24, bold: true, color: SALVIA, align: "center", valign: "middle" });
+      T(s, p, { x: 1.9, y, w: 5.9, h: 1.35, fontSize: 18, bold: true, valign: "middle" });
+    });
+    tarjeta(s, 8.4, 1.9, 4.33, 4.55, CLARO);
+    await circuloIcono(s, fa.FaFilm, 8.7, 2.2, 0.8);
+    T(s, "Plan B", { x: 9.7, y: 2.2, w: 2.8, h: 0.8, fontSize: 28, fontFace: FX, valign: "middle" });
+    T(s, "Vídeo grabado y capturas de la app, por si falla la red, la cámara o el portátil.", { x: 8.7, y: 3.5, w: 3.75, h: 1.6, fontSize: 16, color: NEGRO_V });
+    marcoDeteccion(s, 8.6, 5.3, 3.93, 0.8, "si algo falla");
+    T(s, "vídeo + capturas", { x: 8.6, y: 5.3, w: 3.93, h: 0.8, fontSize: 20, bold: true, align: "center", valign: "middle" });
+  }
+
+  // ─── 18. Vídeo: acierto y fallo ───
+  {
+    const s = nueva("CONTENIDO", "App y demo");
+    s.addText("Vídeo: un acierto y un fallo", { placeholder: "title" });
     [[0.7, "acierto", "Acierto: la app web lee las cartas, enseña el marcador y dice la jugada en voz alta"],
      [6.93, "fallo", "Fallo: un 3♦ visto como 2♦; la app no recomienda y pide volver a enfocar"]].forEach(([x, et, pie]) => {
       tarjeta(s, x, 2.2, 5.7, 3.2, CLARO);
@@ -405,39 +576,37 @@ const nueva = (master, seccion, notas) => {
     T(s, "vídeo pendiente", { x, y: 2.2, w: 5.7, h: 3.2, fontSize: 24, bold: true, color: LILA, align: "center", valign: "middle" });
   }
 
-  // ─── 12. Test final y FPS ───
+  // ─── 19. Test final y FPS ───
   {
     const t = RESULTADOS.test;
-    const s = nueva("CONTENIDO", "Resultados",
-      "Dani: El test se ejecuta una sola vez, con las 84 fotos originales de las sesiones s01 a s03 y el modelo elegido. Medimos precisión, recall y mAP50, y sobre todo las dos medidas del caso de uso: fotos totalmente correctas, con objetivo de al menos 80 %, y confusiones entre 6 y 9. También los FPS, con objetivo de al menos 3. Estos datos están pendientes.");
+    const s = nueva("CONTENIDO", "App y demo");
     s.addText("Test final: el examen se hace una sola vez", { placeholder: "title" });
     const pct = (v) => num(v, 1) + " %", dec = (v) => num(v, 3), ent = (v) => String(v);
     const pequenas = [["PRECISIÓN", t.precision, dec], ["RECALL", t.recall, dec], ["mAP50", t.mAP50, dec]];
     pequenas.forEach(([n, v, f], i) => {
       const x = 0.6 + i * 4.143;
-      tarjeta(s, x, 1.8, 3.843, 1.7);
-      T(s, n, { x: x + 0.3, y: 2.0, w: 3.2, h: 0.3, fontSize: 12, bold: true, color: MEDIO });
-      valor(s, v, f, x + 0.3, 2.4, 3.2, 0.9, 40);
+      tarjeta(s, x, 1.8, 3.843, 1.5);
+      T(s, n, { x: x + 0.3, y: 1.95, w: 3.2, h: 0.3, fontSize: 12, bold: true, color: MEDIO });
+      valor(s, v, f, x + 0.3, 2.3, 3.2, 0.85, 40);
     });
     const grandes = [
       ["FOTOS TOTALMENTE CORRECTAS", t.fotosCorrectas, pct, "objetivo ≥ 80 % de las 84 fotos originales", "todas bien"],
       ["CONFUSIONES 6↔9", t.confusiones69, ent, "el error de mayor impacto", "6↔9"],
-      ["FPS", t.fps, (v) => num(v, 1), "objetivo ≥ 3 · en validación ~" + RESULTADOS.fpsProvisional + " (solo el modelo)", "≥ 3 FPS"],
+      ["FPS", t.fps, (v) => num(v, 1), "objetivo ≥ 3 · mejora 2 en CPU: PyTorch " + RESULTADOS.fpsProvisional + " · ONNX 14,1 · OpenVINO 10,5 (mismo mAP)", "≥ 3 FPS"],
     ];
     grandes.forEach(([n, v, f, nota, et], i) => {
       const x = 0.6 + i * 4.143;
-      tarjeta(s, x, 3.8, 3.843, 2.8);
-      T(s, n, { x: x + 0.3, y: 4.05, w: 3.3, h: 0.5, fontSize: 12, bold: true, color: MEDIO });
-      valor(s, v, f, x + 0.45, 4.75, 3.0, 1.0, 54);
-      T(s, nota, { x: x + 0.3, y: 5.9, w: 3.3, h: 0.55, fontSize: 12, color: NEGRO_V });
-      marcoDeteccion(s, x + 0.3, 4.7, 3.2, 1.1, et);
+      tarjeta(s, x, 3.5, 3.843, 3.1);
+      T(s, n, { x: x + 0.3, y: 3.7, w: 3.3, h: 0.3, fontSize: 12, bold: true, color: MEDIO });
+      valor(s, v, f, x + 0.45, 4.4, 3.0, 0.95, 54);
+      marcoDeteccion(s, x + 0.3, 4.35, 3.2, 1.05, et);
+      T(s, nota, { x: x + 0.3, y: 5.6, w: 3.3, h: 0.9, fontSize: 12, color: NEGRO_V });
     });
   }
 
-  // ─── 13. Riesgo RIA ───
+  // ─── 20. Riesgo RIA ───
   {
-    const s = nueva("CONTENIDO", "Lógica, demo y riesgo",
-      "Dani: Según el Reglamento de IA europeo, All-In Vision es de riesgo mínimo: no es una práctica prohibida, no está en el anexo III de alto riesgo y no entra en los casos obligatorios de transparencia. De momento queda fuera del RIA porque es un desarrollo sin comercializar, artículo 2.8. Aun así aplicamos tres medidas: no recomendar si hay dudas, sin dinero real y solo para mayores de edad.");
+    const s = nueva("CONTENIDO", "Cierre");
     s.addText("Riesgo mínimo según el RIA", { placeholder: "title" });
     const niveles = [["Prohibido · art. 5", 3.2, BOSQUE, SALVIA], ["Alto riesgo · anexo III", 4.2, MEDIO, BLANCO],
       ["Transparencia · art. 50", 5.2, GRIS_V, BOSQUE], ["Mínimo", 6.2, BLANCO, BOSQUE]];
@@ -458,14 +627,13 @@ const nueva = (master, seccion, notas) => {
     T(s, "Hoy queda fuera del RIA: desarrollo sin comercializar (art. 2(8))", { x: 8.35, y: 5.6, w: 4.15, h: 0.9, fontSize: 14, valign: "middle" });
   }
 
-  // ─── 14. Cierre ───
+  // ─── 21. Cierre ───
   {
-    const s = nueva("CIERRE", "Cierre",
-      "Julen: Nos llevamos tres ideas. Primera: el salto de dominio manda, de 0,959 en el dataset público a 0,038 con nuestras fotos. Segunda: mejor callar que mentir, con las reglas los errores silenciosos bajan del 100 % al 30 %. Tercera: medir con fotos propias y por sesiones, y tocar el test una sola vez. Lo siguiente es meter fotos reales en el entrenamiento y hacer la app móvil. Gracias, ¿alguna pregunta?");
+    const s = nueva("CIERRE", "Cierre");
     s.addText("Lo que hemos aprendido", { placeholder: "title" });
-    const ideas = ["El salto de dominio manda: 0,959 en el dataset público, 0,038 en nuestras fotos",
-      "Mejor callar que mentir: los errores silenciosos bajan del 100 % al 30 %",
-      "Medir con fotos propias y por sesiones, y el test una sola vez"];
+    const ideas = ["El salto de dominio manda y se cura con datos reales: 0,179 → 0,350 con 126 fotos",
+      "Mejor callar que mentir: errores silenciosos del 100 % sin reglas al 13 % con la mejora 2 y reglas",
+      "Medir con fotos propias por sesiones, y el test una sola vez"];
     ideas.forEach((t, i) => {
       const y = 1.9 + i * 1.1;
       s.addShape(pres.ShapeType.ellipse, { x: 0.6, y, w: 0.6, h: 0.6, fill: { color: SALVIA }, line: { color: SALVIA, width: 0 } });
@@ -474,7 +642,7 @@ const nueva = (master, seccion, notas) => {
     });
     tarjeta(s, 0.6, 5.35, 7.2, 1.25, NEGRO_V);
     T(s, "SIGUIENTE PASO", { x: 0.9, y: 5.55, w: 6.6, h: 0.3, fontSize: 12, bold: true, color: GRIS_V });
-    T(s, "Fotos reales en el entrenamiento y app móvil", { x: 0.9, y: 5.95, w: 6.6, h: 0.4, fontSize: 18, bold: true, color: SALVIA });
+    T(s, "Más fotos reales y el modelo dentro del móvil", { x: 0.9, y: 5.95, w: 6.6, h: 0.4, fontSize: 18, bold: true, color: SALVIA });
     tarjeta(s, 8.3, 1.9, 4.43, 4.7, SALVIA);
     s.addImage({ path: A("logo-horizontal.png"), x: 8.5, y: 2.2, w: 4.03, h: 1.455 });
     T(s, "Gracias", { x: 8.8, y: 4.55, w: 3.8, h: 0.6, fontSize: 32, fontFace: FX });

@@ -1,34 +1,43 @@
 # Defensa: guion y preguntas probables
 
-> **Borrador (12-dic).** Lo marcado **[pendiente]** depende de la mejora 2 y del test. Material para ensayar, no para entregar.
+> **Borrador (14-dic).** Lo marcado **[pendiente]** depende de la mejora 3 y del test. Material para ensayar, no para entregar.
 
-Presentación: 10 min + 5 de preguntas. Ritmo: ~150 palabras por minuto. Las notas completas de cada diapositiva están en el pptx (notas del orador).
+Presentación: 15-20 min (objetivo ~18:30) + preguntas. Ritmo: ~130 palabras por minuto. Las notas completas de cada diapositiva están en el pptx (notas del orador) y en `presentacion/notas.js`.
 
-## 1. Guion cronometrado
+## 1. Guion cronometrado (21 diapositivas)
 
-| # | Diapositiva | Habla | Tiempo | Idea que tiene que quedar |
+Hilo: "de un modelo casi perfecto en el laboratorio a uno que funciona en una mesa real".
+
+| # | Diapositiva | Habla | Tiempo | Idea clave |
 |---|---|---|---|---|
 | 1 | Portada | Julen | 0:20 | Quiénes somos y qué es All-In Vision |
-| 2 | ¿Qué probabilidad tienes de ganar? | Julen | 0:30 | El problema: calcularlo de cabeza es difícil y lento |
-| 3 | El móvil ve, el código decide | Julen | 0:30 | YOLO solo detecta; reglas y juego son código sin IA |
-| 4 | Antes de entrenar, fijamos qué es acertar | Dani | 0:35 | Éxito = ≥ 80 % de fotos totalmente correctas y ≥ 3 FPS; el peor error es 6↔9 |
-| 5 | Sintéticas para entrenar, nuestras para medir | Dani | 0:45 | Particiones por sesión: s04 elige modelo, s01-s03 es el test (una vez) |
-| 6 | YOLO 9 veces más rápido que DETR | Dani | 0:30 | 71 ms frente a 654 ms en CPU: tiempo real → YOLO |
-| 7 | Casi perfecto en público, perdido con lo nuestro | Julen | 0:35 | Salto de dominio: 0,959 → 0,038; a 960 px sube a 0,179 |
-| 8 | Mejora 1: más mAP, no más aciertos | Julen | 0:45 | Solo cambia `scale`; 0,179 → 0,194, pero 0 fotos correctas igual |
-| 9 | Mejor callar que mentir | Julen | 0:40 | Con reglas, errores silenciosos 100 % → 30 % |
-| 10 | La lógica es código contrastado | Dani | 0:35 | Monte Carlo, estrategia básica contrastada, Hi-Lo, 51 tests |
-| 11 | Demo | Dani | 1:30 | Vídeo: un acierto y un fallo que acaba en "vuelve a enfocar" |
-| 12 | Test final | Dani | 0:35 | Se hace una vez: **[pendiente]** resultados |
-| 13 | Riesgo mínimo según el RIA | Dani | 0:35 | Riesgo mínimo; 3 medidas: no recomendar con dudas, sin dinero, +18 |
-| 14 | Lo que hemos aprendido | Julen | 0:35 | Dominio manda · mejor callar · test una sola vez |
-| | **Total** | | **~8:40** | Deja ~1 min de margen |
+| 2 | Índice | Julen | 0:20 | Cinco bloques: problema, datos y enfoque, resultados, app y demo, cierre |
+| 3 | ¿Qué probabilidad tienes de ganar? | Julen | 0:50 | Calcularlo de cabeza es difícil; el móvil lo hace |
+| 4 | El móvil ve, el código decide | Julen | 0:50 | YOLO solo ve; reglas R1-R4 y juego son código sin IA |
+| 5 | Antes de entrenar, fijamos qué es acertar | Dani | 0:50 | Éxito = >= 80 % de fotos correctas y >= 3 FPS; peor error 6↔9 |
+| 6 | Datos: sintéticas y nuestras | Dani | 1:00 | Particiones por sesión; la mejora 2 metió 126 fotos reales s05-s10, nunca s01-s04 |
+| 7 | YOLO frente a DETR | Dani | 0:40 | 71 ms frente a 654 ms en CPU: tiempo real, YOLO |
+| 8 | Cómo trabajamos | Dani | 0:50 | Docker, MLflow, Colab T4, Git/GitHub; reparto del trabajo **[pendiente]** |
+| 9 | Baseline | Julen | 0:50 | Salto de dominio: 0,959 → 0,038; a 960 px, 0,179 |
+| 10 | Mejora 1 | Julen | 0:40 | Solo `scale`; 0,179 → 0,194 pero 0 fotos correctas |
+| 11 | Mejor callar que mentir | Julen | 0:50 | Con reglas, errores silenciosos 100 % → 30 % |
+| 12 | Mejora 2: fotos reales | Julen | 1:10 | mAP 0,350; errores silenciosos 13 %; 2/23 correctas; 6↔9 en 0 |
+| 13 | Curva callar o equivocarse | Julen | 0:40 | El umbral solo cambia cómo falla; nos quedamos en 0,25 |
+| 14 | Lo que no funcionó | Dani | 1:00 | R5 desactivada, TTA descartado, mejora 3 en curso **[pendiente]** |
+| 15 | Lógica del juego | Dani | 0:50 | Monte Carlo, estrategia básica contrastada, Hi-Lo, 77 tests |
+| 16 | La app | Dani | 0:50 | Móvil (PWA) + portátil sin internet; "¿Por qué?", tabla de jugadas, voz |
+| 17 | Demo en directo | Julen y Dani | 2:30 | Póker, explicación y tabla, blackjack; plan B: vídeo y capturas |
+| 18 | Vídeo: acierto y fallo | Dani | 0:50 | El fallo acaba en "vuelve a enfocar" |
+| 19 | Test final y FPS | Julen | 1:10 | Una sola vez **[pendiente]**; FPS mejora 2: 15,5 / 14,1 / 10,5 |
+| 20 | Riesgo mínimo según el RIA | Dani | 0:40 | Riesgo mínimo; 3 medidas |
+| 21 | Lo que hemos aprendido | Julen | 0:50 | Datos reales · callar antes que mentir · test una vez |
+| | **Total** | | **~18:30** | Deja 1-1:30 de margen sobre 20 min |
 
-**Diapositiva 8, versión corta (45 s):** "Cambiamos una sola cosa: el zoom aleatorio, de 0,5 a 0,9, para que vea cartas pequeñas. Gana en las dos validaciones, de 0,179 a 0,194 en nuestras fotos, así que es el modelo elegido según el criterio que fijamos antes. Pero no gana ninguna foto correcta: está más segura de sí misma, se calla menos y se equivoca algo más. Por eso medimos también el caso de uso, y por eso la mejora 2 son fotos reales."
+**Reparto aproximado:** Julen ~9:45 (diapositivas 1-4, 9-13, 19, 21 y la mitad de la demo), Dani ~8:45 (5-8, 14-16, 18, 20 y la otra mitad de la demo). En palabras de notas: Julen ~1.290, Dani ~1.130 (~2.420 en total, ~18:35 a 130 ppm).
 
-**Relevo:** Julen 1-3 → Dani 4-6 → Julen 7-9 → Dani 10-13 → Julen 14. Cada uno debe poder contar también las diapositivas del otro (el profesor puede preguntar a cualquiera).
+**Relevo:** Julen 1-4 → Dani 5-8 → Julen 9-13 → Dani 14-16 → Julen y Dani 17 → Dani 18 → Julen 19 → Dani 20 → Julen 21. Cada uno debe poder contar también las diapositivas del otro (el profesor puede preguntar a cualquiera).
 
-**Ensayo:** cronometrar 2 veces entera. Si pasa de 9:30, recortar primero la 5 y la 10, nunca la 9 ni la demo.
+**Ensayo:** cronometrar 2 veces entera. Si pasa de 20 min, recortar primero la 8, la 14 y la 15, nunca la 11, la 12 ni la demo.
 
 ## 2. Preguntas probables
 
@@ -39,7 +48,7 @@ Etiquetar 52 clases a mano lleva mucho tiempo: el dataset público trae 10.100 i
 **¿Cómo evitáis fugas de datos entre entrenamiento y test?**
 Las particiones van **por sesión**: una sesión es el mismo sitio, fondo y luz. Las variantes de una foto (girada, oscura, desenfocada) nunca se reparten entre conjuntos. s04 sirve para elegir modelo y s01-s03 es el test. El script de la mejora 2 descarta cualquier foto de s01-s04, y hay un test automático que lo comprueba.
 
-**¿Qué son las "variantes" de la diapositiva 5?**
+**¿Qué son las "variantes" de la diapositiva 6?**
 La misma foto girada, oscurecida o desenfocada. Miden la robustez, pero no son fotos nuevas: la métrica principal usa solo las originales (23 de val y 84 de test).
 
 **¿Por qué no voltear las imágenes al entrenar?**
@@ -61,7 +70,7 @@ Sube el mAP (0,179 → 0,194), pero las fotos totalmente correctas siguen en 0 y
 **¿Por qué elegís la mejora 1 entonces?**
 Porque el criterio lo fijamos **antes** de ver los resultados (mAP50-95 en val propia, luego val pública aumentada, luego FPS). Cambiarlo después sería ajustar el criterio al resultado. Lo contamos con honestidad y la mejora 2 se compara también con el caso de uso.
 
-**¿Qué es la mejora 2? [pendiente resultados]**
+**¿Qué es la mejora 2?**
 Ajuste fino desde la mejora 1 con las sintéticas más 60-100 fotos reales nuevas (s05+, fondos y luces distintas, muchos 6 y 9), en Colab con GPU. Solo cambian los datos, para que la comparación sea limpia.
 
 **¿Por qué el test solo una vez?**
@@ -78,7 +87,7 @@ Usan que una baraja no tiene cartas repetidas: si la misma esquina tiene dos cla
 El error de mayor impacto es una recomendación equivocada dicha con seguridad: el usuario no puede saber que está mal. Una abstención molesta, pero no engaña.
 
 **¿Cómo sabéis que la lógica de póker y blackjack está bien?**
-Con probabilidades conocidas (AK del mismo palo gana ~67 % contra una mano al azar), la tabla de estrategia básica contrastada celda a celda con BlackjackInfo, y 51 tests automáticos.
+Con probabilidades conocidas (AK del mismo palo gana ~67 % contra una mano al azar), la tabla de estrategia básica contrastada celda a celda con BlackjackInfo, y 77 tests automáticos.
 
 **¿Cómo calculáis la probabilidad de ganar sin ver las cartas de los rivales?**
 No las vemos: las simulamos (Monte Carlo). Quitamos de la baraja las cartas que se ven, repartimos al azar 2 cartas a cada rival y completamos la mesa, y miramos quién gana (un empate cuenta como media victoria). Lo repetimos 2.000 veces: el porcentaje de victorias es la probabilidad (la *equity* de las calculadoras de póker). Ejemplo: AK del mismo palo contra 1 rival, ~67 %, como en las tablas. Con más rivales baja, porque hay más manos que pueden ganarte. Error con 2.000 simulaciones: ~±1 %. **Límite:** supone que los rivales tienen cualquier mano; no interpreta sus apuestas ni ve las cartas de quien se retira.

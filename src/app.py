@@ -16,19 +16,19 @@ AYUDA = ("Abajo de la foto, las cartas del jugador; arriba, la mesa (póker) o e
          "La voz la genera tu navegador: no se envía nada a servicios externos.")
 
 
-def procesar(imagen_rgb, juego, rivales, modelo, bote=0, a_pagar=0):
-    """Devuelve (imagen_rgb_anotada, markdown, frase). Sin gradio, para poder probarla."""
-    if imagen_rgb is None:
-        return None, "Sube o haz una foto de la mesa primero.", ""
+def _analizar(imagen_rgb, juego, rivales, modelo, bote, a_pagar, votacion=None, valor_previo=None):
+    """Parte común de Foto y Tiempo real. Devuelve (imagen_rgb_anotada, markdown, datos, valor_mostrado)."""
     bgr = np.ascontiguousarray(imagen_rgb[:, :, ::-1])  # Gradio da RGB; YOLO y cv2 usan BGR
     resultado = modelo.predict(source=bgr, imgsz=960, device="cpu", verbose=False)[0]
-    # Una foto suelta: sin votación, semilla fija y 2000 simulaciones
+    # Semilla fija y 2000 simulaciones; con votación (tiempo real) solo cuentan las cartas estables
     datos = predecir.analizar_datos(cartas.desde_yolo(resultado), juego, max(1, min(5, int(rivales))), 2000,  # acotado: la API de Gradio acepta cualquier número
-                                    semilla=0, votacion=None,
+                                    semilla=0, votacion=votacion,
                                     bote=max(0.0, float(bote or 0)), a_pagar=max(0.0, float(a_pagar or 0)))  # idem: nunca negativos
     anotada = np.ascontiguousarray(resultado.plot())
     objetivo = datos["prob"] if datos["prob"] is not None else datos["riesgo"]
-    predecir.dibujar_marcador(anotada, datos, objetivo)
+    # Barra suave como en el vídeo (sube un 25 % hacia el valor real); sin estado previo, salta directa
+    valor = objetivo if valor_previo is None or objetivo is None else valor_previo + 0.25 * (objetivo - valor_previo)
+    predecir.dibujar_marcador(anotada, datos, valor)
     lineas = [f"**{l}**" if l.startswith(("recomendación", "jugada")) else l for l in datos["lineas"]]
     md = "\n".join(f"- {l}" for l in lineas)
     if datos["porque"]:
@@ -39,7 +39,35 @@ def procesar(imagen_rgb, juego, rivales, modelo, bote=0, a_pagar=0):
             pct = "<0,1 %" if p < 0.001 else f"{p * 100:.1f} %".replace(".", ",")
             filas.append(f"| {nombre} | {pct} |")
         md += "\n\n**Probabilidad de cada jugada al river**\n\n" + "\n".join(filas)
-    return anotada[:, :, ::-1], md, datos["frase"]
+    return anotada[:, :, ::-1], md, datos, valor
+
+
+def procesar(imagen_rgb, juego, rivales, modelo, bote=0, a_pagar=0):
+    """Devuelve (imagen_rgb_anotada, markdown, frase). Sin gradio, para poder probarla."""
+    if imagen_rgb is None:
+        return None, "Sube o haz una foto de la mesa primero.", ""
+    img, md, datos, _ = _analizar(imagen_rgb, juego, rivales, modelo, bote, a_pagar)
+    return img, md, datos["frase"]
+
+
+def transmitir(imagen_rgb, juego, rivales, modelo, bote, a_pagar, estado):
+    """Un fotograma de la cámara en directo. Devuelve (imagen, markdown, estado).
+
+    El estado (por usuario) guarda la votación 3 de 5 y el valor de la barra; el Monte Carlo
+    y la tabla de jugadas se recalculan solo si cambian las cartas estables (caché en predecir).
+    """
+    if imagen_rgb is None:
+        return None, "Esperando la cámara…", estado
+    if estado is None:
+        estado = {"votacion": cartas.Votacion(5, 3), "valor": None}
+    img, md, datos, estado["valor"] = _analizar(imagen_rgb, juego, rivales, modelo, bote, a_pagar,
+                                                estado["votacion"], estado["valor"])
+    return img, md, estado
+
+
+def reiniciar():
+    """Nueva mano: borra la votación y la barra (estado a None) y limpia la salida."""
+    return None, "", None
 
 
 # Habla en el navegador (SpeechSynthesis): recibe [frase, casilla]
@@ -94,23 +122,46 @@ def construir(modelo):
     with gr.Blocks(title="All-In Vision") as demo:
         # El logo ya lleva el nombre y el subtítulo "YOLO · Visión Artificial · CEBANC"
         gr.HTML(f'<img src="{URL}/logo-horizontal.png" alt="All-In Vision"><p>{AYUDA}</p>', elem_id="cabecera")
-        with gr.Row():
-            with gr.Column():
-                foto = gr.Image(sources=["upload", "webcam"], type="numpy", label="Foto de la mesa")
-                juego = gr.Radio([("Póker", "poker"), ("Blackjack", "blackjack")],
-                                 value="poker", label="Juego")
-                rivales = gr.Slider(1, 5, value=1, step=1, label="Rivales (solo póker)")
-                bote = gr.Number(value=0, minimum=0, label="Bote (solo póker)")
-                a_pagar = gr.Number(value=0, minimum=0, label="A pagar (solo póker)")
-                voz = gr.Checkbox(value=True, label="Leer en voz alta")
-                boton = gr.Button("Analizar", variant="primary")
-            with gr.Column():
-                salida = gr.Image(label="Resultado", type="numpy")
-                texto = gr.Markdown(elem_id="explicacion")
-        frase = gr.Textbox(visible=False)
-        boton.click(lambda i, j, r, b, a: procesar(i, j, r, modelo, b, a),
-                    [foto, juego, rivales, bote, a_pagar],
-                    [salida, texto, frase]).then(None, [frase, voz], None, js=JS_VOZ)
+        with gr.Tabs():
+          with gr.Tab("Foto"):
+            with gr.Row():
+                with gr.Column():
+                    foto = gr.Image(sources=["upload", "webcam"], type="numpy", label="Foto de la mesa")
+                    juego = gr.Radio([("Póker", "poker"), ("Blackjack", "blackjack")],
+                                     value="poker", label="Juego")
+                    rivales = gr.Slider(1, 5, value=1, step=1, label="Rivales (solo póker)")
+                    bote = gr.Number(value=0, minimum=0, label="Bote (solo póker)")
+                    a_pagar = gr.Number(value=0, minimum=0, label="A pagar (solo póker)")
+                    voz = gr.Checkbox(value=True, label="Leer en voz alta")
+                    boton = gr.Button("Analizar", variant="primary")
+                with gr.Column():
+                    salida = gr.Image(label="Resultado", type="numpy")
+                    texto = gr.Markdown(elem_id="explicacion")
+            frase = gr.Textbox(visible=False)
+            boton.click(lambda i, j, r, b, a: procesar(i, j, r, modelo, b, a),
+                        [foto, juego, rivales, bote, a_pagar],
+                        [salida, texto, frase]).then(None, [frase, voz], None, js=JS_VOZ)
+          with gr.Tab("Tiempo real"):
+            # La cámara del navegador manda ~3 fotogramas/s; sin voz (se repetiría en cada fotograma)
+            with gr.Row():
+                with gr.Column():
+                    # Cámara trasera del móvil y sin espejo (el texto de las cartas no debe invertirse)
+                    cam = gr.Image(sources=["webcam"], streaming=True, type="numpy", label="Cámara",
+                                   webcam_options=gr.WebcamOptions(mirror=False, constraints={"video": {"facingMode": "environment"}}))
+                    juego_t = gr.Radio([("Póker", "poker"), ("Blackjack", "blackjack")],
+                                       value="poker", label="Juego")
+                    rivales_t = gr.Slider(1, 5, value=1, step=1, label="Rivales (solo póker)")
+                    bote_t = gr.Number(value=0, minimum=0, label="Bote (solo póker)")
+                    a_pagar_t = gr.Number(value=0, minimum=0, label="A pagar (solo póker)")
+                    reiniciar_t = gr.Button("Reiniciar (nueva mano)")
+                with gr.Column():
+                    salida_t = gr.Image(label="Resultado", type="numpy")
+                    texto_t = gr.Markdown(elem_id="explicacion")
+            estado = gr.State(None)  # votación y barra de ESTE usuario
+            cam.stream(lambda i, j, r, b, a, s: transmitir(i, j, r, modelo, b, a, s),
+                       [cam, juego_t, rivales_t, bote_t, a_pagar_t, estado], [salida_t, texto_t, estado],
+                       stream_every=0.33, time_limit=120, concurrency_limit=1, show_progress="hidden")
+            reiniciar_t.click(reiniciar, None, [salida_t, texto_t, estado])
     return demo, tema, _css()
 
 
