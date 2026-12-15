@@ -136,53 +136,64 @@ def _barra_html():
 
 
 def _ilustracion():
-    """Tapete ovalado con 3 fichas y el abanico J♣ Q♦ K♥ A♠ con dos cajas de detección (estilo YOLO)."""
+    """Hero animado: el abanico J♣ Q♦ K♥ A♠ se reparte sobre el tapete, YOLO dibuja sus cajas y un haz lila
+    barre la mesa. Todo es CSS (sin JS): con prefers-reduced-motion se ve directamente la escena final."""
     cartas_svg = ""
-    for ang, ind, palo, color in ((-24, "J", "♣", "#204232"), (-8, "Q", "♦", "#665493"),
-                                  (8, "K", "♥", "#665493"), (24, "A", "♠", "#204232")):
-        cartas_svg += (f'<g transform="rotate({ang})"><rect x="-42" y="-140" width="84" height="118" rx="10" fill="#fff" stroke="#88B0A7"/>'
+    for i, (ang, ind, palo, color) in enumerate(((-24, "J", "♣", "#204232"), (-8, "Q", "♦", "#665493"),
+                                                 (8, "K", "♥", "#665493"), (24, "A", "♠", "#204232"))):
+        cartas_svg += (f'<g transform="rotate({ang})"><g class="carta" style="--i:{i}">'
+                       f'<rect x="-42" y="-140" width="84" height="118" rx="10" fill="#fff" stroke="#88B0A7"/>'
                        f'<text x="-33" y="-118" font-size="18" font-weight="700" fill="{color}">{ind}</text>'
                        f'<text x="-33" y="-100" font-size="16" fill="{color}">{palo}</text>'
-                       f'<text x="0" y="-62" font-size="40" text-anchor="middle" fill="{color}">{palo}</text></g>')
-    for ang, etiqueta, dx in ((8, "KH 0.94", -14), (24, "AS 0.97", 40)):  # caja lila + etiqueta sobre la carta detectada
-        cartas_svg += (f'<g transform="rotate({ang})"><rect x="-46" y="-144" width="92" height="126" rx="6" fill="none" stroke="#9882CA" stroke-width="3"/>'
-                       f'<rect x="{-46 + dx}" y="-160" width="62" height="16" rx="3" fill="#665493"/>'
-                       f'<text x="{-41 + dx}" y="-148" font-size="10" font-weight="700" fill="#fff">{etiqueta}</text></g>')
+                       f'<text x="0" y="-62" font-size="40" text-anchor="middle" fill="{color}">{palo}</text></g></g>')
+    for i, (ang, etiqueta, dx) in enumerate(((8, "KH 0.94", -14), (24, "AS 0.97", 40))):  # caja lila + etiqueta sobre la carta detectada
+        cartas_svg += (f'<g transform="rotate({ang})"><g class="deteccion" style="--i:{i}">'
+                       f'<rect class="caja-yolo" x="-46" y="-144" width="92" height="126" rx="6" pathLength="1" fill="none" stroke="#9882CA" stroke-width="3"/>'
+                       f'<g class="etiqueta"><rect x="{-46 + dx}" y="-160" width="62" height="16" rx="3" fill="#665493"/>'
+                       f'<text x="{-41 + dx}" y="-148" font-size="10" font-weight="700" fill="#fff">{etiqueta}</text></g></g></g>')
 
-    def ficha(cx, cy, r, color, trazo="#D4DED6"):
-        return (f'<ellipse cx="{cx}" cy="{cy + r * .25}" rx="{r}" ry="{r * .8}" fill="#0b2a20" opacity=".5"/>'
+    def ficha(cx, cy, r, color, i, trazo="#D4DED6"):
+        return (f'<g class="ficha" style="--i:{i}"><ellipse cx="{cx}" cy="{cy + r * .25}" rx="{r}" ry="{r * .8}" fill="#0b2a20" opacity=".5"/>'
                 f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{color}"/>'
-                f'<circle cx="{cx}" cy="{cy}" r="{r - 7}" fill="none" stroke="{trazo}" stroke-width="3" stroke-dasharray="9 7"/>'
-                f'<circle cx="{cx}" cy="{cy}" r="{r - 20}" fill="none" stroke="{trazo}" stroke-opacity=".6" stroke-width="2"/>')
+                f'<circle class="canto" cx="{cx}" cy="{cy}" r="{r - 7}" fill="none" stroke="{trazo}" stroke-width="3" stroke-dasharray="9 7"/>'
+                f'<circle cx="{cx}" cy="{cy}" r="{r - 20}" fill="none" stroke="{trazo}" stroke-opacity=".6" stroke-width="2"/></g>')
     return ('<svg class="ilustracion" viewBox="0 0 520 380" aria-hidden="true"><defs>'
             '<radialGradient id="tapete" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#2F6B50"/><stop offset="1" stop-color="#1B3A2D"/></radialGradient>'
+            '<linearGradient id="haz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9882CA" stop-opacity="0"/>'
+            '<stop offset=".85" stop-color="#9882CA" stop-opacity=".28"/><stop offset="1" stop-color="#C9BDF0" stop-opacity=".95"/></linearGradient>'
             '<filter id="brillo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs>'
-            '<ellipse cx="260" cy="250" rx="240" ry="112" fill="none" stroke="#9882CA" stroke-width="6" opacity=".55" filter="url(#brillo)"/>'
+            '<ellipse class="halo" cx="260" cy="250" rx="240" ry="112" fill="none" stroke="#9882CA" stroke-width="6" opacity=".55" filter="url(#brillo)"/>'
             '<ellipse cx="260" cy="250" rx="240" ry="112" fill="url(#tapete)" stroke="#9882CA" stroke-width="2.5"/>'
-            '<ellipse cx="260" cy="250" rx="205" ry="88" fill="none" stroke="#D4DED6" stroke-opacity=".4" stroke-dasharray="6 6"/>'
-            f'<g class="cartas"><g transform="translate(270 272) scale(1.3)">{cartas_svg}</g></g>'
-            + ficha(75, 290, 34, "#665493") + ficha(128, 318, 24, "#10495A") + ficha(440, 300, 32, "#88B0A7")
-            + '</svg>')
+            '<ellipse class="costura" cx="260" cy="250" rx="205" ry="88" fill="none" stroke="#D4DED6" stroke-opacity=".4" stroke-dasharray="6 6"/>'
+            f'<g class="capa-cartas"><g class="cartas"><g transform="translate(270 272) scale(1.3)">{cartas_svg}</g></g></g>'
+            '<g class="escaner"><rect x="140" y="-46" width="260" height="46" fill="url(#haz)"/><rect x="140" y="-2" width="260" height="2" fill="#E4DCFF"/></g>'
+            '<g class="capa-fichas">' + ficha(75, 290, 34, "#665493", 0) + ficha(128, 318, 24, "#10495A", 1)
+            + ficha(440, 300, 32, "#88B0A7", 2) + '</g></svg>')
 
 
 def _cabecera_html():
-    """Hero en dos columnas y marcador de 4 tarjetas."""
+    """Hero animado en dos columnas, marcador de 4 tarjetas (cuentan hacia arriba) y cinta de rasgos."""
     datos = (("52", "cartas distintas"), ("15,8", "FPS en un portátil"),
              ("2.000", "partidas simuladas por jugada"), ("92", "pruebas automáticas"))
-    marcador = "".join(f'<div class="dato"><b>{n}</b><span>{t}</span></div>' for n, t in datos)
+    marcador = "".join(f'<div class="dato"><b data-num="{n}">{n}</b><span>{t}</span></div>' for n, t in datos)
+    rasgos = ("YOLO26n", "52 cartas", "Póker Texas Hold'em", "Blackjack S17", "Monte Carlo · 2.000 manos",
+              "Cámara en directo", "Voz en el navegador", "Funciona sin internet")
+    cinta = "".join(f'<span>{r}</span><i>♠</i>' for r in rasgos)
     ir = "document.getElementById('zona-trabajo').scrollIntoView({behavior:'smooth'});"
     # Pulsa la pestaña Tiempo real si existe; en cualquier caso hace scroll a la zona de trabajo
     tiempo = ("[...document.querySelectorAll('button[role=tab]')].find(b=>b.textContent.includes('Tiempo'))?.click();" + ir)
     return ('<section class="hero"><div class="hero-txt"><span class="antetitulo"><i></i>YOLO26n · 52 CARTAS · TODO EN TU PORTÁTIL</span>'
-            '<h1 class="titular">Tu mesa,<br>leída por <em>YOLO</em></h1>'
+            '<h1 class="titular"><span class="linea"><span>Tu mesa,</span></span>'
+            '<span class="linea"><span>leída por <em>YOLO</em></span></span></h1>'
             '<p class="subtitulo">Haz una foto de la mesa: el modelo lee cada carta y te dice la probabilidad de ganar '
             'y la mejor jugada, en póker y en blackjack.</p>'
             '<div class="chips-movil"><span class="ins lila">+18</span><span class="ins">Sin dinero real</span>'
             '<span class="ins">Funciona sin internet</span></div>'
             f'<div class="botones"><button type="button" class="btn-ficha" onclick="{ir}">ANALIZAR UNA FOTO</button>'
             f'<button type="button" class="btn-contorno" onclick="{tiempo}">Modo tiempo real</button></div></div>'
-            f'<div class="hero-arte">{_ilustracion()}</div></section>'
-            f'<div class="marcador-stats">{marcador}</div>')
+            f'<div class="hero-arte"><span class="hud"><i></i>DETECTANDO · 2 CARTAS · 0,97</span>{_ilustracion()}</div></section>'
+            f'<div class="marcador-stats">{marcador}</div>'
+            f'<div class="cinta" aria-hidden="true"><div class="cinta-pista">{cinta}{cinta}</div></div>')
 
 
 def visibilidad(juego):
@@ -256,17 +267,86 @@ def _css():
     .btn-ficha{background:#10495A;color:#D4DED6;border:2px solid #9882CA;font-weight:800;letter-spacing:.16em;box-shadow:0 0 22px rgba(152,130,202,.45)}
     .btn-contorno{background:transparent;color:#D4DED6;border:1.5px solid rgba(212,222,214,.6);font-weight:600}
     .botones button:hover{transform:translateY(-2px);box-shadow:0 0 22px rgba(152,130,202,.5)}
-    .hero-arte{flex:1 1 44%;min-width:0}
-    .ilustracion{width:100%;height:auto;display:block}
-    .ilustracion .cartas{animation:flotar 6s ease-in-out infinite}
+    .hero-arte{flex:1 1 44%;min-width:0;position:relative}
+    .ilustracion{width:100%;height:auto;display:block;overflow:visible}
     .ilustracion text{font-family:Montserrat,'Segoe UI Symbol',sans-serif}
-    @keyframes flotar{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 
-    /* --- 3. Marcador: 4 tarjetas petróleo --- */
+    /* --- 2b. Hero animado ---
+       Entrada: titular por líneas con máscara, cartas repartidas en abanico, fichas que caen, cajas YOLO que se dibujan.
+       Después: haz lila que barre la mesa (lo que hace el modelo) y parallax con el puntero (--mx/--my, de -1 a 1, los pone el JS). */
+    .hero{position:relative;isolation:isolate;--mx:0;--my:0;--px:70%;--py:40%}
+    /* Los degradados se apagan antes del borde (closest-side) para que no se vea el corte del recuadro */
+    .hero::before{content:"";position:absolute;inset:-40px 0 0;z-index:-1;pointer-events:none;
+      background:radial-gradient(380px circle at var(--px) var(--py),rgba(152,130,202,.18),transparent 70%),
+                 radial-gradient(closest-side at 74% 58%,rgba(16,73,90,.6),transparent)}
+    h1.titular{font-size:clamp(2.6rem,6.2vw,5.6rem);letter-spacing:-.02em}
+    h1.titular .linea{display:block;overflow:hidden;padding:0 .12em .06em 0}
+    h1.titular .linea,h1.titular .linea>span{color:#D4DED6 !important}
+    h1.titular .linea>span{display:inline-block;animation:subir 1s cubic-bezier(.2,.8,.2,1) both}
+    h1.titular .linea:nth-child(2)>span{animation-delay:.12s}
+    h1.titular em{font-style:italic;position:relative;padding-right:.1em;  /* la cursiva sobresale: sin este hueco el degradado no la cubre */
+      background:linear-gradient(90deg,#9882CA,#C9BDF0,#9882CA);background-size:200% 100%;
+      -webkit-background-clip:text;background-clip:text;color:transparent !important;animation:brillo-texto 6s ease-in-out 1.2s infinite}
+    h1.titular em::after{content:"";position:absolute;left:0;right:.1em;bottom:.04em;height:.07em;border-radius:9px;background:#9882CA;
+      transform-origin:left;animation:trazo .8s cubic-bezier(.2,.8,.2,1) .9s both}
+    .antetitulo,p.subtitulo,.hero .chips-movil,.botones{animation:aparecer .8s cubic-bezier(.2,.8,.2,1) both}
+    .antetitulo{animation-delay:0s}
+    p.subtitulo{animation-delay:.3s}
+    .botones{animation-delay:.45s}
+    .antetitulo i{animation:latido 2s ease-in-out infinite}
+    .hud{position:absolute;top:6%;right:4%;z-index:2;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;
+      background:rgba(16,73,90,.8);border:1px solid rgba(152,130,202,.6);font-size:.62rem;font-weight:700;letter-spacing:.14em;color:#D4DED6 !important;
+      backdrop-filter:blur(6px);animation:aparecer .6s ease 1.9s both}
+    .hud i{width:7px;height:7px;border-radius:50%;background:#C9BDF0;box-shadow:0 0 10px #9882CA;animation:latido 1.2s ease-in-out infinite}
+    .ilustracion .capa-cartas{transform:translate(calc(var(--mx) * 12px),calc(var(--my) * 8px));transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+    .ilustracion .capa-fichas{transform:translate(calc(var(--mx) * -8px),calc(var(--my) * -5px));transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+    .ilustracion .cartas{animation:flotar 6s ease-in-out 1.6s infinite}
+    .ilustracion .carta{animation:repartir .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.35s + var(--i) * .13s)}
+    .ilustracion .ficha{animation:caer .8s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(.2s + var(--i) * .15s)}
+    .ilustracion .canto{transform-box:fill-box;transform-origin:center;animation:girar 14s linear infinite}
+    .ilustracion .caja-yolo{stroke-dasharray:1;stroke-dashoffset:1;animation:dibujar .7s ease-out both;animation-delay:calc(1.25s + var(--i) * .25s)}
+    .ilustracion .etiqueta{animation:aparecer .4s ease-out both;animation-delay:calc(1.75s + var(--i) * .25s)}
+    .ilustracion .halo{animation:respirar 4s ease-in-out infinite}
+    .ilustracion .escaner{opacity:0;animation:barrer 4.5s cubic-bezier(.45,0,.55,1) 2.2s infinite}
+    @keyframes subir{from{transform:translateY(105%)}to{transform:none}}
+    @keyframes aparecer{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+    @keyframes trazo{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+    @keyframes brillo-texto{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+    @keyframes latido{0%,100%{opacity:1}50%{opacity:.35}}
+    @keyframes flotar{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    @keyframes repartir{from{opacity:0;transform:translateY(150px)}to{opacity:1;transform:none}}
+    @keyframes caer{from{opacity:0;transform:translateY(-70px)}to{opacity:1;transform:none}}
+    @keyframes girar{to{transform:rotate(360deg)}}
+    @keyframes dibujar{to{stroke-dashoffset:0}}
+    @keyframes respirar{0%,100%{opacity:.35}50%{opacity:.8}}
+    @keyframes barrer{0%{opacity:0;transform:translateY(40px)}12%{opacity:1}75%{opacity:1}90%,100%{opacity:0;transform:translateY(330px)}}
+
+    /* Barra de progreso de lectura (la crea el JS) */
+    #progreso{position:fixed;top:0;left:0;z-index:80;height:2px;width:100%;transform-origin:left;transform:scaleX(0);
+      background:linear-gradient(90deg,#88B0A7,#9882CA);pointer-events:none}
+
+    /* --- 3. Marcador: 4 tarjetas petróleo con luz que sigue al puntero (--lx/--ly) --- */
     .marcador-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:8px 0 8px}
-    .dato{background:#10495A;border:1px solid rgba(212,222,214,.18);border-radius:16px;padding:18px 10px;text-align:center}
-    .dato b{display:block;font-size:1.9rem;font-weight:800;color:#D4DED6}
-    .dato span{font-size:.78rem;color:#D0E3D0;font-weight:500}
+    .dato{position:relative;overflow:hidden;background:#10495A;border:1px solid rgba(212,222,214,.18);border-radius:16px;padding:18px 10px;text-align:center;
+      transition:border-color .25s,transform .25s;animation:aparecer .7s cubic-bezier(.2,.8,.2,1) both}
+    .dato:nth-child(1){animation-delay:.55s}.dato:nth-child(2){animation-delay:.65s}.dato:nth-child(3){animation-delay:.75s}.dato:nth-child(4){animation-delay:.85s}
+    .dato::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;
+      background:radial-gradient(220px circle at var(--lx,50%) var(--ly,50%),rgba(152,130,202,.30),transparent 65%)}
+    .dato:hover{border-color:rgba(152,130,202,.7);transform:translateY(-2px)}
+    .dato:hover::before{opacity:1}
+    .dato b{position:relative;display:block;font-size:1.9rem;font-weight:800;color:#D4DED6;font-variant-numeric:tabular-nums}
+    .dato span{position:relative;font-size:.78rem;color:#D0E3D0;font-weight:500}
+
+    /* Cinta de rasgos (marquesina): se para al pasar el ratón */
+    /* La pista va en absolute: si no, su ancho (max-content) ensancha toda la página en el móvil */
+    .cinta{position:relative;height:44px;overflow:hidden;margin:18px -8px 4px;border-top:1px solid rgba(212,222,214,.14);border-bottom:1px solid rgba(212,222,214,.14);
+      -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+    .cinta-pista{position:absolute;top:0;bottom:0;left:0;display:flex;width:max-content;align-items:center;gap:22px;animation:desplazar 38s linear infinite}
+    .cinta:hover .cinta-pista{animation-play-state:paused}
+    .cinta span{font-size:.74rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#D0E3D0 !important;white-space:nowrap}
+    .cinta i{font-style:normal;color:#9882CA;font-size:.9rem}
+    @keyframes desplazar{to{transform:translateX(-50%)}}
+
 
     /* --- 4. Elige tu mesa: dos tarjetas con icono, título, subtítulo y chip ELEGIDO --- */
     .seccion{font-size:.72rem;font-weight:700;letter-spacing:.2em;color:#D0E3D0;margin:28px 0 4px}
@@ -296,6 +376,8 @@ def _css():
     .caja,.tarjeta-resultado{background:rgba(212,222,214,.07) !important;border:1px solid rgba(212,222,214,.16) !important;border-radius:20px !important;
       padding:20px !important;gap:12px !important}
     .tarjeta-resultado{padding:0 0 20px !important;overflow:hidden}
+    /* Luz que sigue al puntero (--lx/--ly las pone el JS); va después del fondo para no ser pisada */
+    .caja,.tarjeta-resultado{background-image:radial-gradient(420px circle at var(--lx,-999px) var(--ly,-999px),rgba(152,130,202,.10),transparent 60%) !important}
     .tarjeta-resultado>*:not(.marcador-caja){margin-left:16px;margin-right:16px;width:auto !important}
     .gradio-container .caja .titulo-panel{font-size:.7rem;font-weight:700;letter-spacing:.2em;color:#D0E3D0}
     .caja .block:has(.image-container),.caja .block:has(.upload-container){border:2px dashed rgba(212,222,214,.5) !important;border-radius:16px !important;
@@ -344,7 +426,10 @@ def _css():
 
     @media (prefers-reduced-motion:reduce){
       *,*::before,*::after{animation:none !important;transition:none !important}
-      .fichas label:hover,.botones button:hover,button.primary:hover{transform:none}
+      .fichas label:hover,.botones button:hover,button.primary:hover,.dato:hover{transform:none}
+      .ilustracion .caja-yolo{stroke-dashoffset:0}
+      .ilustracion .escaner,#progreso{display:none}
+      .ilustracion .capa-cartas,.ilustracion .capa-fichas{transform:none}
     }
     @media (max-width:900px){
       .barra-sup .insignias{display:none}
@@ -359,7 +444,9 @@ def _css():
       /* Pestañas debajo del marcador, fijas bajo la barra, centradas */
       .tab-wrapper{top:62px;margin:0;width:fit-content !important;background:rgba(16,73,90,.95) !important}  /* sigue fixed y centrada; opaca para leerse sobre el contenido */
       .hero{flex-direction:column;padding:28px 0 12px;gap:8px}
-      .hero-arte{display:none}
+      .hero-arte{width:100%;max-width:420px;margin:4px auto 0}
+      .hud{font-size:.55rem;top:0;right:0}
+      .cinta{margin:14px 0 4px}
       h1.titular{font-size:clamp(2.2rem,11vw,3rem)}
       .marcador-stats{grid-template-columns:1fr 1fr;gap:10px}
       .dato b{font-size:1.5rem}
@@ -498,7 +585,7 @@ def main():
     demo, tema, css = construir(YOLO(args.pesos))
     demo.launch(server_name="0.0.0.0", server_port=args.puerto, theme=tema, css=css, footer_links=[], **ssl,
                 max_file_size="10mb",  # una foto de móvil ocupa menos; evita que una subida enorme tumbe la demo
-                pwa=True, favicon_path=str(ESTATICO / "icono.png"), head=CABECERA_MOVIL)  # instalable en el móvil
+                pwa=True, favicon_path=str(ESTATICO / "icono.png"), head=CABECERA_MOVIL + JS_HERO)  # instalable en el móvil
 
 
 # Para que, añadida a la pantalla de inicio, se abra a pantalla completa y con los colores de la marca
@@ -521,6 +608,74 @@ CABECERA_MOVIL = f"""
 </script>
 """
 
+
+# Interacción del hero (solo presentación, no toca la detección): barra de progreso, parallax y luz con el puntero
+# y marcador que cuenta hacia arriba. Gradio monta la página después del <head>, así que espera a que exista .hero.
+# Sin JS o con prefers-reduced-motion todo se ve igual, solo que quieto.
+JS_HERO = """
+<script>
+(() => {
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const formato = (v, dec) => {  // 2000 -> "2.000", 15.8 -> "15,8"
+    const [ent, fr] = v.toFixed(dec).split('.');
+    return ent.replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.') + (fr ? ',' + fr : '');
+  };
+  const contar = (b) => {
+    const txt = b.dataset.num, dec = (txt.split(',')[1] || '').length;
+    const fin = parseFloat(txt.replace(/\\./g, '').replace(',', '.'));
+    const t0 = performance.now(), dur = 1400;
+    const paso = (t) => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      b.textContent = formato(fin * e, dec);
+      if (k < 1) requestAnimationFrame(paso); else b.textContent = txt;
+    };
+    requestAnimationFrame(paso);
+  };
+  const iniciar = (hero) => {
+    const barra = document.createElement('div');
+    barra.id = 'progreso';
+    document.body.appendChild(barra);
+    const alScroll = () => {
+      const h = document.documentElement.scrollHeight - innerHeight;
+      barra.style.transform = 'scaleX(' + (h > 0 ? scrollY / h : 0) + ')';
+    };
+    addEventListener('scroll', alScroll, { passive: true });
+    alScroll();
+    if (quieto) return;
+    let pendiente = null;
+    addEventListener('pointermove', (ev) => {
+      pendiente = ev;
+      requestAnimationFrame(() => {
+        if (!pendiente) return;
+        const { clientX: x, clientY: y } = pendiente; pendiente = null;
+        const r = hero.getBoundingClientRect();
+        if (y < r.bottom + 80) {
+          hero.style.setProperty('--mx', ((x - r.left) / r.width * 2 - 1).toFixed(3));
+          hero.style.setProperty('--my', ((y - r.top) / r.height * 2 - 1).toFixed(3));
+          hero.style.setProperty('--px', (x - r.left) + 'px');
+          hero.style.setProperty('--py', (y - r.top) + 'px');
+        }
+        const el = document.elementFromPoint(x, y)?.closest('.dato,.caja,.tarjeta-resultado');
+        if (el) {
+          const c = el.getBoundingClientRect();
+          el.style.setProperty('--lx', (x - c.left) + 'px');
+          el.style.setProperty('--ly', (y - c.top) + 'px');
+        }
+      });
+    }, { passive: true });
+    const nums = document.querySelectorAll('.dato b[data-num]');
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { contar(e.target); io.unobserve(e.target); }
+    }), { threshold: .6 });
+    nums.forEach((b) => io.observe(b));
+  };
+  const esperar = setInterval(() => {
+    const hero = document.querySelector('.hero');
+    if (hero) { clearInterval(esperar); iniciar(hero); }
+  }, 150);
+})();
+</script>
+"""
 
 if __name__ == "__main__":
     main()
