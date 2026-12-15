@@ -115,7 +115,7 @@ Un recorte real de cada clase, sacado de nuestras fotos:
 
 **Dificultad que se ve en los ejemplos:** el 6 y el 9 girados 180° se parecen mucho (comparar `6S` con `9S`). El modelo tiene que fijarse en la posición del índice dentro de la carta.
 
-### 4.6 Problema pendiente
+### 4.6 Problema resuelto: fotos estiradas al exportar
 
 Roboflow exportó las fotos **redimensionadas a 512 × 512 estirándolas** (opción *Resize* activada por defecto). Como las fotos del móvil no son cuadradas, las cartas salían algo deformadas. **Resuelto:** se creó la versión 3 sin *Resize*, se exportó otra vez y se regeneraron los conjuntos aumentados (las imágenes se reducen a 1280 px de lado mayor sin deformarlas).
 

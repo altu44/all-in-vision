@@ -145,7 +145,7 @@ YOLO solo detecta las esquinas de las cartas. `src/predecir.py` lleva cada fotog
 docker compose exec jupyter python /proyecto/src/predecir.py --fuente /proyecto/data/propias/demo/clip.mp4 --juego poker
 
 # Lo mismo, guardando el vídeo con las cajas y el texto de la app (vídeo de demo)
-docker compose exec jupyter python /proyecto/src/predecir.py --fuente /proyecto/data/propias/demo/clip.mp4 --juego poker --guardar /proyecto/data/propias/demo/salida.mp4
+docker compose exec jupyter python /proyecto/src/predecir.py --fuente /proyecto/data/propias/demo/clip.mp4 --juego poker --guardar /proyecto/data/propias/demo/salida.webm
 
 # Curva "callar o equivocarse" (barrido del umbral de confianza; luego src/graficar_barrido.py --csv ..._barrido.csv)
 docker compose exec jupyter python /proyecto/src/caso_de_uso.py --pesos models/runs/mejora5_aumento/weights/best.pt --carpeta data/propias/val_propia --patron "*_orig*" --imgsz 960 --barrido --salida reports/entrenamiento/caso_uso_mejora5_val_propia_orig.csv

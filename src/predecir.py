@@ -305,7 +305,8 @@ def main():
     ap.add_argument("--votos", default="5/3",
                     help="N/K: una carta cuenta si sale en K de los últimos N fotogramas (1/1 = sin votación)")
     ap.add_argument("--guardar", default=None,
-                    help="salida .mp4 anotado, o .jpg/.png con solo el último fotograma")
+                    help="salida .webm anotado (se ve en navegador, Drive y YouTube), .mp4 (mp4v: "
+                         "no se ve en navegadores), o .jpg/.png con solo el último fotograma")
     ap.add_argument("--sin-marcador", action="store_true",
                     help="con --guardar, no dibuja el marcador inferior (probabilidad/riesgo y acción)")
     args = ap.parse_args()
@@ -358,7 +359,7 @@ def main():
                 dibujar_marcador(imagen, datos, valor_mostrado)
             if not es_foto and escritor is None:
                 fps = cv2.VideoCapture(fuente).get(cv2.CAP_PROP_FPS) if isinstance(fuente, str) else 0
-                escritor = cv2.VideoWriter(args.guardar, cv2.VideoWriter_fourcc(*"mp4v"),
+                escritor = cv2.VideoWriter(args.guardar, cv2.VideoWriter_fourcc(*("VP80" if args.guardar.endswith(".webm") else "mp4v")),
                                            fps if fps and fps > 0 else 30,
                                            (imagen.shape[1], imagen.shape[0]))
             if escritor:

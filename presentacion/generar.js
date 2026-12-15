@@ -575,22 +575,24 @@ const nueva = (master, seccion) => {
   {
     const s = nueva("CONTENIDO", "App y demo");
     s.addText("Vídeo: un acierto y un fallo", { placeholder: "title" });
-    [[0.7, "acierto", "Acierto: la app web lee las cartas, enseña el marcador y dice la jugada en voz alta"],
-     [6.93, "fallo", "Fallo: un 3♦ visto como 2♦; la app no recomienda y pide volver a enfocar"]].forEach(([x, et, pie]) => {
+    // Fotograma de cada vídeo (vertical, sin deformar) a la izquierda y enlace a YouTube a la derecha
+    [[0.7, "acierto", "video_acierto.jpg", 1080 / 1120, "https://youtube.com/shorts/EI-VAAr92N4",
+      "Acierto: lee las 7 cartas de flop, turn y river y recomienda pasar (34 %)",
+      "Fotograma final del vídeo de acierto: mano KC QH, mesa 8H AC 5D 7C JD, marcador con 34 % y PASAR"],
+     [6.93, "fallo", "video_fallo.jpg", 1080 / 1470, "https://youtube.com/shorts/89AHG1ZHd48",
+      "Fallo: cartas en abanico; el modelo ve 3 esquinas de A♦ y la regla R3 pide volver a enfocar",
+      "Fotograma del vídeo de fallo: tres cajas AD, un 6/9 dudoso y el marcador VUELVE A ENFOCAR"]]
+      .forEach(([x, et, img, aspecto, url, pie, alt]) => {
       tarjeta(s, x, 2.2, 5.7, 3.2, CLARO);
-      if (et === "acierto") {
-        // Captura de la app web con una imagen pública (1240x655): se encaja en la tarjeta sin deformarla
-        s.addImage({ path: A("app_web_demo.png"), x, y: 2.2 + (3.2 - 5.7 * 655 / 1240) / 2, w: 5.7, h: 5.7 * 655 / 1240,
-          altText: "App web: foto de tres cartas, cajas de YOLO y marcador con 46 % de riesgo de pasarse y la jugada plantarse" });
-      } else {
-        await_placeholder(s, x);
-      }
+      const w = 3.2 * aspecto;
+      s.addImage({ path: A(img), x, y: 2.2, w, h: 3.2, altText: alt });
+      T(s, "Ver vídeo", { x: x + w + 0.2, y: 3.3, w: 5.5 - w, h: 0.5, fontSize: 20, bold: true, color: BOSQUE,
+        hyperlink: { url, tooltip: "Abrir en YouTube" } });
+      T(s, url.replace("https://", ""), { x: x + w + 0.2, y: 3.8, w: 5.5 - w, h: 0.6, fontSize: 11, color: MEDIO,
+        hyperlink: { url } });
       marcoDeteccion(s, x - 0.1, 2.1, 5.9, 3.4, et);
       T(s, pie, { x: x - 0.1, y: 5.8, w: 5.9, h: 0.8, fontSize: 14, color: NEGRO_V });
     });
-  }
-  function await_placeholder(s, x) {
-    T(s, "vídeo pendiente", { x, y: 2.2, w: 5.7, h: 3.2, fontSize: 24, bold: true, color: LILA, align: "center", valign: "middle" });
   }
 
   // ─── 19. Test final y FPS ───

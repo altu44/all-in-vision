@@ -3,8 +3,6 @@
 **Detección de cartas con YOLO para póker y blackjack**
 Julen Altuna Torres y Daniel Magariño Baranda · Especialización en IA y Big Data · SAA, Unidad 5 · CEBANC · Diciembre de 2026
 
-> **Borrador.** Este archivo es el contenido del informe. La versión final se maqueta en PDF con la imagen de All-In Vision (portada, índice y paginación). Los huecos **[pendiente]** dependen del vídeo de demo.
-
 ---
 
 ## 1. Introducción
@@ -382,7 +380,12 @@ Para la demo en directo, `src/app.py` monta una app web con **Gradio**: se sube 
 92 pruebas unitarias y de integración: categorías de póker, as bajo, desempates, probabilidades conocidas, probabilidad de cada jugada (suma 1 y casos exactos), regla R5, tablas de blackjack, riesgo de pasarse, Hi-Lo, reglas R1-R4, votación, el recorrido completo con detecciones simuladas, el marcador, la app con un modelo simulado, la medida del caso de uso la resolución del blackjack (S17, natural, manos separadas y dobladas) y la preparación de las fotos de la mejora 2 (que nunca entren s01-s04).
 
 ## 9. Demo
-**[pendiente: enlace al vídeo]** con un **acierto** y un **fallo**. Fallo candidato: un 3♦ que el baseline ve como 2♦ en las dos esquinas. R1 descarta la detección buena (3D, 0,65) porque la equivocada tiene más confianza, pero la app no da una recomendación equivocada: dice "vuelve a enfocar".
+Dos vídeos grabados con el Pixel y procesados con `predecir.py --guardar` (modelo de la mejora 5, votación 3 de 5, marcador inferior). Los procesados están en `reports/demo/` (no van a git por tamaño).
+
+- **Acierto** ([youtube.com/shorts/EI-VAAr92N4](https://youtube.com/shorts/EI-VAAr92N4), 41 s): mano de póker puesta carta a carta. El modelo lee las 7 cartas (jugador K♣ Q♥; mesa 8♥ A♣ J♦ 5♦ 7♣), sigue flop, turn y river y termina con un 34 % de ganar y la recomendación de pasar. Hay avisos breves mientras se colocan las cartas (K♦ y J♦ en la misma esquina), que la votación y las reglas no dejan pasar como recomendación.
+- **Fallo** ([youtube.com/shorts/89AHG1ZHd48](https://youtube.com/shorts/89AHG1ZHd48), 29 s): cartas en abanico, tapándose unas a otras. El modelo ve 3 esquinas de A♦ (una carta enseña como mucho 2) y duda entre 6 y 9. R3 y R4 lo detectan y la app no da una recomendación equivocada: dice "vuelve a enfocar" durante casi todo el vídeo.
+
+**Lección de la grabación:** en la primera toma del acierto la mitad de arriba del encuadre era pared, todas las cartas caían en la mitad de abajo y la app las contaba como del jugador (la separación jugador/mesa es la mitad de la imagen). Se recortó esa franja sin tocar los fotogramas. Es una limitación de uso: la mesa tiene que quedar en la mitad de arriba.
 
 ## 10. Riesgo según el RIA
 *Detalle: `docs/riesgo_ria.md`.*
@@ -404,25 +407,29 @@ Para la demo en directo, `src/app.py` monta una app web con **Gradio**: se sube 
 
 ## Anexo: correspondencia con la rúbrica
 
-| Apartado de la rúbrica | Evidencia | Dónde |
-|---|---|---|
-| Hello World: se ejecuta | Notebook ejecutado | `notebooks/01_hello_world.ipynb` |
-| Hello World: imágenes y datos | Imágenes con cajas, CSV y JSON | `reports/hello_world/` · apartado 2 |
-| Hello World: dos umbrales | 0,25 frente a 0,50 | apartado 2 |
-| Hello World: fallo explicado | Reina de picas como *book* | apartado 2 |
-| Definiciones previas | Entrada, objetivo, condiciones, decisión, error, éxito | `docs/definiciones.md` · apartado 3 |
-| Comparación de dos enfoques | YOLO frente a DETR, con medida | `docs/comparacion_yolo_detr.md` · apartado 4 |
-| Dataset: origen, permisos, reglas, ejemplos por clase | Ficha del dataset | `docs/ficha_dataset.md` · apartado 5 |
-| Particiones por sesión | s04 para validación, s01-s03 para test | apartado 5.3 |
-| Baseline y mejora en validación | Tabla comparativa | apartados 6.2, 6.5, 6.7 y 6.8 |
-| Experimentos descartados con su lección | R5, TTA, giros (mejora 4) y 1280 px | apartado 6.6 |
-| Test con precisión, recall, mAP y medida del caso de uso | Tabla y errores ilustrados | apartado 7 |
-| Medida del caso de uso (baseline) | Correctas, abstenciones y errores silenciosos, sin y con reglas | `src/caso_de_uso.py` · apartado 6.3 |
-| Curva callar o equivocarse | Barrido de umbrales | `src/graficar_barrido.py`, `reports/figures/curva_callar_equivocarse.png` · apartado 6.4 |
-| Formatos de exportación (ONNX/OpenVINO) | Tabla de FPS, tamaño y mAP | `src/medir_formatos.py` · apartado 8.4 |
-| MLflow | Runs exportados (`reports/entrenamiento/mlflow_runs.csv`) y captura | apartado 6.2 |
-| Repositorio reproducible | README, Dockerfile, `configs/data.yaml`, ejemplo de entrada y salida | `README.md` |
-| Riesgo RIA | Riesgo mínimo | `docs/riesgo_ria.md` · apartado 10 |
-| Demo en directo | App web con marcador y voz | `src/app.py` · apartado 8.5 |
-| Vídeo de demo con un acierto y un fallo | Vídeo | apartado 9 **[pendiente]** |
-| Presentación | 10 minutos más 5 de preguntas | `presentacion/generar.js` (genera el pptx) · **[pendiente]** ensayo |
+Las filas y casillas son las de la rúbrica oficial (5 filas × 4 casillas de 0,5 puntos).
+
+| Fila | Casilla | Evidencia | Dónde |
+|---|---|---|---|
+| Hello World | Se puede ejecutar | Notebook ejecutado | `notebooks/01_hello_world.ipynb` |
+| | Entrega imágenes y datos de detección | Imágenes con cajas, CSV y JSON | `reports/hello_world/` · apartado 2 |
+| | Compara dos umbrales | 0,25 frente a 0,50 | apartado 2 |
+| | Explica un fallo real | Reina de picas como *book* | apartado 2 |
+| Recogida y etiquetado | Documenta procedencia y recogida | Dataset público y fotos propias por sesión | `docs/ficha_dataset.md` (4.1) · apartados 5.1 y 5.2 |
+| | Define clases y muestra etiquetas revisadas | 52 clases, reglas de etiquetado, un ejemplo por clase y revisión sin cajas fuera de rango | ficha 4.3, 4.5 y revisión del dataset público |
+| | Incluye casos difíciles o negativos | 6/9 girados, solapes y luces distintas; negativo del Hello World y su limitación | ficha 4.5 y 4.8 |
+| | Justifica las particiones y evita fugas | Sesiones enteras: s04 validación, s01-s03 test, s05-s10 entrenamiento (con prueba) | apartado 5.3 · ficha 4.7 |
+| Pruebas y análisis | Define una medida de éxito | ≥ 80 % de fotos totalmente correctas y ≥ 3 FPS, fijados antes de entrenar | `docs/definiciones.md` · apartado 3 |
+| | Compara referencia y mejora en validación | Baseline frente a mejoras 1-5, más los experimentos descartados; runs en MLflow | apartados 6.1-6.8 · `reports/entrenamiento/mlflow_runs.csv` |
+| | Muestra el resultado en prueba reservada | Test una sola vez: precisión, recall, mAP y caso de uso en 84 fotos | apartado 7 · `models/03_test_final.ipynb` |
+| | Explica un error y su consecuencia | Error silencioso 3♣ → 5♣ (recomendación equivocada) y caso R1 10♣/9♣ (abstención) | apartado 7 · `reports/test/` |
+| Demo y stack tecnológico | Ejecuta el flujo en la demo | App web y `predecir.py` sobre vídeo; vídeos de acierto y fallo | apartados 8.5 y 9 · `src/app.py` |
+| | La salida sirve para una acción | Subir, igualar, pasar o retirarse en póker; pedir, plantarse, doblar o separar en blackjack | apartados 8.2 y 8.3 |
+| | Justifica las herramientas elegidas | YOLO frente a DETR medido; Docker, Roboflow, Colab, MLflow y Gradio | apartado 4 · `docs/comparacion_yolo_detr.md` · `README.md` |
+| | Verifica una decisión técnica con una prueba | Reglas R1-R4 medidas con el caso de uso; FPS por formato (ONNX/OpenVINO); curva de umbrales | apartados 6.3, 6.4 y 8.4 |
+| Presentación y defensa | Explica el problema y la decisión que apoya | Problema y decisión del jugador | apartado 1 · diapositivas 3-5 |
+| | Muestra resultados comprensibles | Tarjetas de cifras y errores ilustrados | apartado 7 · diapositiva 19 |
+| | Expone una limitación concreta | Salto de dominio, abstenciones y mesa en la mitad de arriba | apartados 9 y 11 |
+| | Ambas personas intervienen y justifican una decisión | Reparto por diapositivas y preguntas | `docs/defensa.md` · `presentacion/notas.js` |
+
+**Otros entregables:** repositorio reproducible (`README.md`, `Dockerfile`, `configs/data.yaml`, ejemplo de entrada y salida), riesgo RIA (`docs/riesgo_ria.md` · apartado 10) y presentación (`presentacion/generar.js`).

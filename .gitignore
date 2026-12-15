@@ -31,5 +31,8 @@ presentacion/all-in-vision.pdf
 # Claves (p. ej. ROBOFLOW_API_KEY): nunca a git
 .env
 
+# Vídeos de demo procesados (>100 MB): están en YouTube, enlaces en el informe (apartado 9)
+reports/demo/
+
 # Copias comprimidas de modelos o datos (pesan mucho)
 *.zip
