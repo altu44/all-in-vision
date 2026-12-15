@@ -19,7 +19,7 @@ Hilo: "de un modelo casi perfecto en el laboratorio a uno que funciona en una me
 | 7 | 0,18 → 0,37 | Dataset | Julen | 1:00 | El salto lo dieron 126 fotos reales (m2: 0,19 → 0,35) |
 | 8 | Riesgo mínimo. Y aun así, con cuidado | Riesgos (2 min) | Dani | 1:00 | RIA: riesgo mínimo; +18, sin dinero real, si duda no recomienda |
 | 9 | Nuestras fotos, sin datos de nadie | Riesgos | Dani | 1:00 | RGPD: GPS borrado en 34 fotos, s01_001 excluida, fotos fuera de GitHub |
-| 10 | Cómo trabajamos | Flujo | Dani | 0:50 | Roboflow → Colab → MLflow → Docker → Gradio (la app web); todo en pareja (Colab: m2-m4 Julen, m5 Dani) |
+| 10 | Cómo trabajamos | Flujo | Dani | 0:50 | Roboflow → Colab → MLflow → Docker → Gradio (la app web). Evolución del modelo (mAP50-95 en val propia / fotos bien de 23 / errores silenciosos): baseline 0,179 / 0 / 30,4 %, m1 0,194 / 0 / 39,1 %, m2 0,350 / 2 / 13,0 %, m3 0,362 / 5 / 13,0 %, m4 0,340 descartada, m5 0,370 / 7 / 21,7 % (elegida); test 0,894 mAP50; todo en pareja (Colab: m2-m4 Julen, m5 Dani) |
 | 11 | YOLO ve. El código decide. | Flujo | Julen | 0:50 | Cámara → YOLO → reglas → probabilidad → jugada; R1-R4 activas y R5 probada y desactivada; YOLO 71 ms frente a DETR 654 ms |
 | 12 | Qué hace y qué no | Alcance (4 min) | Dani | 1:00 | ~16 FPS en CPU; no cuenta fichas, no sirve para cualquier baraja, el móvil es solo la cámara |
 | 13 | 1.468 imágenes que nunca había visto | Alcance | Julen | 1:30 | Test una vez con la mejora 5: 84 originales + 1.384 variantes; mAP50 0,894 en las originales (0,839 en las variantes), 51 % de fotos enteras (objetivo 80 %), 11,9 % de errores silenciosos, 0 confusiones 6↔9 |
