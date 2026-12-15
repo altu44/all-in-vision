@@ -427,9 +427,9 @@ Las filas y casillas son las de la rúbrica oficial (5 filas × 4 casillas de 0,
 | | La salida sirve para una acción | Subir, igualar, pasar o retirarse en póker; pedir, plantarse, doblar o separar en blackjack | apartados 8.2 y 8.3 |
 | | Justifica las herramientas elegidas | YOLO frente a DETR medido; Docker, Roboflow, Colab, MLflow y Gradio | apartado 4 · `docs/comparacion_yolo_detr.md` · `README.md` |
 | | Verifica una decisión técnica con una prueba | Reglas R1-R4 medidas con el caso de uso; FPS por formato (ONNX/OpenVINO); curva de umbrales | apartados 6.3, 6.4 y 8.4 |
-| Presentación y defensa | Explica el problema y la decisión que apoya | Problema y decisión del jugador | apartado 1 · diapositivas 3-5 |
-| | Muestra resultados comprensibles | Tarjetas de cifras y errores ilustrados | apartado 7 · diapositiva 19 |
-| | Expone una limitación concreta | Salto de dominio, abstenciones y mesa en la mitad de arriba | apartados 9 y 11 |
-| | Ambas personas intervienen y justifican una decisión | Reparto por diapositivas y preguntas | `docs/defensa.md` · `presentacion/notas.js` |
+| Presentación y defensa | Explica el problema y la decisión que apoya | Resultado primero: vídeo de la mesa y jugada recomendada | apartado 1 · diapositiva 2 |
+| | Muestra resultados comprensibles | Cifras grandes del test y error ilustrado (3♣ leído como 5♣) | apartado 7 · diapositivas 13-14 |
+| | Expone una limitación concreta | Qué hace y qué no; salto de dominio, abstenciones y mesa en la mitad de arriba | apartados 9 y 11 · diapositivas 12 y 14 |
+| | Ambas personas intervienen y justifican una decisión | Reparto por diapositivas y preguntas | `docs/defensa.md` |
 
-**Otros entregables:** repositorio reproducible (`README.md`, `Dockerfile`, `configs/data.yaml`, ejemplo de entrada y salida), riesgo RIA (`docs/riesgo_ria.md` · apartado 10) y presentación (`presentacion/generar.js`).
+**Otros entregables:** repositorio reproducible (`README.md`, `Dockerfile`, `configs/data.yaml`, ejemplo de entrada y salida), riesgo RIA (`docs/riesgo_ria.md` · apartado 10) y presentación (`presentacion/all-in-vision_canva.pdf`, 17 diapositivas hechas en Canva con el guion del profesor: caso de uso, dataset, riesgos, flujo, alcance, demo y reflexión).

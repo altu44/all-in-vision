@@ -2,42 +2,38 @@
 
 > Material para ensayar, no para entregar.
 
-Presentación: 15-20 min (objetivo ~18:30) + preguntas. Ritmo: ~130 palabras por minuto. Las notas completas de cada diapositiva están en el pptx (notas del orador) y en `presentacion/notas.js`.
+Presentación: 15-20 min + preguntas, con el guion del profesor. Diapositivas: `presentacion/all-in-vision_canva.pdf` (Canva, 17 diapositivas). Ritmo: ~130 palabras por minuto. Las notas de `presentacion/notas.js` son de la versión anterior (21 diapositivas): sirven como texto de apoyo.
 
-## 1. Guion cronometrado (21 diapositivas)
+## 1. Guion cronometrado (17 diapositivas)
 
 Hilo: "de un modelo casi perfecto en el laboratorio a uno que funciona en una mesa real".
 
-| # | Diapositiva | Habla | Tiempo | Idea clave |
-|---|---|---|---|---|
-| 1 | Portada | Julen | 0:20 | Quiénes somos y qué es All-In Vision |
-| 2 | Índice | Julen | 0:20 | Cinco bloques: problema, datos y enfoque, resultados, app y demo, cierre |
-| 3 | ¿Qué probabilidad tienes de ganar? | Julen | 0:50 | Calcularlo de cabeza es difícil; el móvil lo hace |
-| 4 | El móvil ve, el código decide | Julen | 0:50 | YOLO solo ve; reglas R1-R4 y juego son código sin IA |
-| 5 | Antes de entrenar, fijamos qué es acertar | Dani | 0:50 | Éxito = >= 80 % de fotos correctas y >= 3 FPS; peor error 6↔9 |
-| 6 | Datos: sintéticas y nuestras | Dani | 1:00 | Particiones por sesión; la mejora 2 metió 126 fotos reales s05-s10, nunca s01-s04 |
-| 7 | YOLO frente a DETR | Dani | 0:40 | 71 ms frente a 654 ms en CPU: tiempo real, YOLO |
-| 8 | Cómo trabajamos | Dani | 0:40 | Docker, MLflow, Colab (mejoras 2 a 5), Git/GitHub; todo en pareja (Colab: m2-m4 Julen, m5 Dani) |
-| 9 | Baseline | Julen | 0:50 | Salto de dominio: 0,959 → 0,038; a 960 px, 0,179 |
-| 10 | Mejora 1 | Julen | 0:40 | Solo `scale`; 0,179 → 0,194 pero 0 fotos correctas |
-| 11 | Mejor callar que mentir | Julen | 0:50 | Con reglas, errores silenciosos 100 % → 30 % |
-| 12 | Mejora 2: fotos reales | Julen | 1:10 | mAP 0,350; errores silenciosos 13 %; 2/23 correctas; 6↔9 en 0 |
-| 13 | Curva callar o equivocarse | Julen | 0:40 | El umbral solo cambia cómo falla; nos quedamos en 0,25 |
-| 14 | Lo que no funcionó | Dani | 1:10 | R5, TTA, giros (mejora 4) y 1280, cada uno con su lección; mejora 5 elegida (val propia 0,370; 7/23 correctas, pero 5 errores silenciosos frente a 3) |
-| 15 | Lógica del juego | Dani | 0:40 | Monte Carlo, estrategia básica contrastada, Hi-Lo, 92 tests |
-| 16 | La app | Dani | 0:50 | Webcam del Pixel por USB (o móvil por wifi) + portátil sin internet; lobby de casino, blackjack que resuelve la mano (S17), "¿Por qué?", voz |
-| 17 | Demo en directo | Julen y Dani | 2:30 | Póker con la webcam del Pixel por USB, explicación y tabla, blackjack con resolución; plan B: móvil por wifi con https y, si falla todo, vídeo y capturas |
-| 18 | Vídeo: acierto y fallo | Dani | 0:50 | El fallo acaba en "vuelve a enfocar" |
-| 19 | Test final y FPS | Julen | 1:10 | Una sola vez, con la mejora 5: mAP50 0,894, 43/84 fotos correctas (51 %), errores silenciosos 12 % (48 % sin reglas), 0 confusiones 6↔9; FPS 15,8 (misma arquitectura que la mejora 3, medidas seguidas: 10,0 frente a 9,9) |
-| 20 | Riesgo mínimo según el RIA | Dani | 0:40 | Riesgo mínimo; 3 medidas |
-| 21 | Lo que hemos aprendido | Julen | 0:50 | Datos reales · callar antes que mentir · test una vez |
-| | **Total** | | **~18:20** | Deja ~1:40 de margen sobre 20 min |
+| # | Diapositiva | Bloque del guion | Habla | Tiempo | Idea clave |
+|---|---|---|---|---|---|
+| 1 | Portada | Caso de uso (1 min) | Julen | 0:10 | Quiénes somos |
+| 2 | Apuntas a la mesa. Te dice qué jugar. | Caso de uso | Julen | 0:50 | Resultado primero: el vídeo lee 7 cartas y recomienda pasar con un 34 % |
+| 3 | Dos fuentes de cartas | Dataset (5 min) | Dani | 1:00 | 10.100 sintéticas (v3, sin espejo) + 233 fotos nuestras con 2 barajas |
+| 4 | Etiquetamos esquinas, no cartas | Dataset | Dani | 1:00 | Una caja por esquina visible, 52 clases, mitad de las fotos cada uno |
+| 5 | Cada sesión, en un solo conjunto | Dataset | Dani | 0:50 | Train público + s05-s10, validación s04, test s01-s03 (84, una vez): sin fugas |
+| 6 | Aumentar datos: qué sirvió y qué no | Dataset | Julen | 1:10 | Escala (m1) y 20 variantes sin giros (m5, final) sí; giros (m4) y espejo no |
+| 7 | 0,18 → 0,37 | Dataset | Julen | 1:00 | El salto lo dieron 126 fotos reales (m2: 0,19 → 0,35) |
+| 8 | Riesgo mínimo. Y aun así, con cuidado | Riesgos (2 min) | Dani | 1:00 | RIA: riesgo mínimo; +18, sin dinero real, si duda no recomienda |
+| 9 | Nuestras fotos, sin datos de nadie | Riesgos | Dani | 1:00 | RGPD: GPS borrado en 34 fotos, s01_001 excluida, fotos fuera de GitHub |
+| 10 | Cómo trabajamos | Flujo | Dani | 0:50 | Roboflow → Colab → MLflow → Docker → app; todo en pareja (Colab: m2-m4 Julen, m5 Dani) |
+| 11 | YOLO ve. El código decide. | Flujo | Julen | 0:50 | Cámara → YOLO → reglas R1-R4 → probabilidad → jugada; YOLO 71 ms frente a DETR 654 ms |
+| 12 | Qué hace y qué no | Alcance (4 min) | Dani | 1:00 | ~16 FPS en CPU; no cuenta fichas, no sirve para cualquier baraja, el móvil es solo la cámara |
+| 13 | 84 fotos que nunca había visto | Alcance | Julen | 1:30 | Test una vez con la mejora 5: mAP50 0,894, 51 % de fotos enteras (objetivo 80 %), 11,9 % de errores silenciosos, 0 confusiones 6↔9 |
+| 14 | Ve un 3♣. Dice 5♣. | Alcance | Julen | 1:30 | Error silencioso y por qué: salto de dominio y dos barajas; 31 de 41 fallos avisan |
+| 15 | Ahora, en directo. | Demo (5 min) | Julen y Dani | 4:00 | Póker con la webcam del Pixel por USB, "¿Por qué?", blackjack; plan B wifi, plan C vídeos |
+| 16 | Un acierto y un fallo | Demo | Dani | 1:00 | Los vídeos grabados: el fallo acaba en "vuelve a enfocar" |
+| 17 | Mejor callar que mentir. | Reflexión (1 min) | Julen y Dani | 1:00 | Diapositiva de fondo: datos reales, callar antes que mentir, test una sola vez |
+| | **Total** | | | **~19:40** | Deja ~0:20 de margen sobre 20 min |
 
-**Reparto aproximado:** Julen ~9:45 (diapositivas 1-4, 9-13, 19, 21 y la mitad de la demo), Dani ~8:35 (5-8, 14-16, 18, 20 y la otra mitad de la demo). En palabras de notas: ~2.400 en total (~18:25 a 130 ppm).
+**Reparto aproximado:** Julen ~9:30 (1-2, 6-7, 11, 13-14, la mitad de la demo y de la reflexión), Dani ~10:10 (3-5, 8-10, 12, 16, la otra mitad de la demo y de la reflexión).
 
-**Relevo:** Julen 1-4 → Dani 5-8 → Julen 9-13 → Dani 14-16 → Julen y Dani 17 → Dani 18 → Julen 19 → Dani 20 → Julen 21. Cada uno debe poder contar también las diapositivas del otro (el profesor puede preguntar a cualquiera).
+**Relevo:** Julen 1-2 → Dani 3-5 → Julen 6-7 → Dani 8-10 → Julen 11 → Dani 12 → Julen 13-14 → Julen y Dani 15 → Dani 16 → Julen y Dani 17. Cada uno debe poder contar también las diapositivas del otro (el profesor puede preguntar a cualquiera).
 
-**Ensayo:** cronometrar 2 veces entera. Si pasa de 20 min, recortar primero la 8, la 14 y la 15, nunca la 11, la 12 ni la demo.
+**Ensayo:** cronometrar 2 veces entera. Si pasa de 20 min, recortar primero la demo en directo (dejar la 16) y la 10, nunca la 2, la 13 ni la 14.
 
 ## 2. Preguntas probables
 
@@ -48,7 +44,7 @@ Etiquetar 52 clases a mano lleva mucho tiempo: el dataset público trae 10.100 i
 **¿Cómo evitáis fugas de datos entre entrenamiento y test?**
 Las particiones van **por sesión**: una sesión es el mismo sitio, fondo y luz. Las variantes de una foto (girada, oscura, desenfocada) nunca se reparten entre conjuntos. s04 sirve para elegir modelo y s01-s03 es el test. El script de la mejora 2 descarta cualquier foto de s01-s04, y hay un test automático que lo comprueba.
 
-**¿Qué son las "variantes" de la diapositiva 6?**
+**¿Qué son las "variantes" de la diapositiva 5?**
 La misma foto girada, oscurecida o desenfocada. Miden la robustez, pero no son fotos nuevas: la métrica principal usa solo las originales (23 de val y 84 de test).
 
 **¿Por qué no voltear las imágenes al entrenar?**
