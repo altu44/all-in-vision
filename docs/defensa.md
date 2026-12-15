@@ -11,18 +11,18 @@ Hilo: "de un modelo casi perfecto en el laboratorio a uno que funciona en una me
 | # | Diapositiva | Bloque del guion | Habla | Tiempo | Idea clave |
 |---|---|---|---|---|---|
 | 1 | Portada | Caso de uso (1 min) | Julen | 0:10 | Quiénes somos |
-| 2 | Apuntas a la mesa. Te dice qué jugar. | Caso de uso | Julen | 0:50 | Resultado primero: el vídeo lee 7 cartas y recomienda pasar con un 34 % |
+| 2 | Apuntas a la mesa. Te dice qué jugar. | Caso de uso | Julen | 0:50 | Resultado primero: el vídeo lee 7 cartas y recomienda pasar con un 34 %; botón al vídeo en YouTube |
 | 3 | Dos fuentes de cartas | Dataset (5 min) | Dani | 1:00 | 10.100 sintéticas (v3, sin espejo) + 233 fotos nuestras con 2 barajas |
 | 4 | Etiquetamos esquinas, no cartas | Dataset | Dani | 1:00 | Una caja por esquina visible, 52 clases, mitad de las fotos cada uno |
-| 5 | Cada sesión, en un solo conjunto | Dataset | Dani | 0:50 | Train público + s05-s10, validación s04, test s01-s03 (84, una vez): sin fugas |
+| 5 | Cada sesión, en un solo conjunto | Dataset | Dani | 0:50 | Público 70/20/10 % (7.070/2.020/1.010); nuestras 233 fotos 54/10/36 % (126 s05-s10 / 23 s04 / 84 s01-s03) por sesión: sin fugas |
 | 6 | Aumentar datos: qué sirvió y qué no | Dataset | Julen | 1:10 | Escala (m1) y 20 variantes sin giros (m5, final) sí; giros (m4) y espejo no |
 | 7 | 0,18 → 0,37 | Dataset | Julen | 1:00 | El salto lo dieron 126 fotos reales (m2: 0,19 → 0,35) |
 | 8 | Riesgo mínimo. Y aun así, con cuidado | Riesgos (2 min) | Dani | 1:00 | RIA: riesgo mínimo; +18, sin dinero real, si duda no recomienda |
 | 9 | Nuestras fotos, sin datos de nadie | Riesgos | Dani | 1:00 | RGPD: GPS borrado en 34 fotos, s01_001 excluida, fotos fuera de GitHub |
-| 10 | Cómo trabajamos | Flujo | Dani | 0:50 | Roboflow → Colab → MLflow → Docker → app; todo en pareja (Colab: m2-m4 Julen, m5 Dani) |
-| 11 | YOLO ve. El código decide. | Flujo | Julen | 0:50 | Cámara → YOLO → reglas R1-R4 → probabilidad → jugada; YOLO 71 ms frente a DETR 654 ms |
+| 10 | Cómo trabajamos | Flujo | Dani | 0:50 | Roboflow → Colab → MLflow → Docker → Gradio (la app web); todo en pareja (Colab: m2-m4 Julen, m5 Dani) |
+| 11 | YOLO ve. El código decide. | Flujo | Julen | 0:50 | Cámara → YOLO → reglas → probabilidad → jugada; R1-R4 activas y R5 probada y desactivada; YOLO 71 ms frente a DETR 654 ms |
 | 12 | Qué hace y qué no | Alcance (4 min) | Dani | 1:00 | ~16 FPS en CPU; no cuenta fichas, no sirve para cualquier baraja, el móvil es solo la cámara |
-| 13 | 84 fotos que nunca había visto | Alcance | Julen | 1:30 | Test una vez con la mejora 5: mAP50 0,894, 51 % de fotos enteras (objetivo 80 %), 11,9 % de errores silenciosos, 0 confusiones 6↔9 |
+| 13 | 1.468 imágenes que nunca había visto | Alcance | Julen | 1:30 | Test una vez con la mejora 5: 84 originales + 1.384 variantes; mAP50 0,894 en las originales (0,839 en las variantes), 51 % de fotos enteras (objetivo 80 %), 11,9 % de errores silenciosos, 0 confusiones 6↔9 |
 | 14 | Ve un 3♣. Dice 5♣. | Alcance | Julen | 1:30 | Error silencioso y por qué: salto de dominio y dos barajas; 31 de 41 fallos avisan |
 | 15 | Ahora, en directo. | Demo (5 min) | Julen y Dani | 4:00 | Póker con la webcam del Pixel por USB, "¿Por qué?", blackjack; plan B wifi, plan C vídeos |
 | 16 | Un acierto y un fallo | Demo | Dani | 1:00 | Los vídeos grabados: el fallo acaba en "vuelve a enfocar" |
@@ -97,8 +97,8 @@ Si miras el test para decidir, dejas de medir cómo funciona con fotos nuevas: e
 La inferencia a 960 px son 63 ms (15,8 FPS) en PyTorch con la CPU libre, medida con la mejora 3. La mejora 5 tiene la misma arquitectura: medidas seguidas el mismo día dan 10,0 y 9,9 FPS, con el portátil más lento; el objetivo era ≥ 3 FPS. Con la mejora 1 probamos ONNX y OpenVINO: misma precisión, pero en nuestra máquina no son más rápidos que PyTorch (13,1 y 9,8 FPS frente a 14,5).
 
 ### Lógica y producto
-**¿Qué hacen las reglas R1-R4?**
-Usan que una baraja no tiene cartas repetidas: si la misma esquina tiene dos clases, si salen más esquinas de una carta de las posibles, o si una carta ya jugada vuelve a aparecer, la app no recomienda y dice "vuelve a enfocar". Convierten errores silenciosos en abstenciones.
+**¿Qué hacen las reglas R1-R5?**
+Usan que una baraja no tiene cartas repetidas. R1: si dos clases se solapan en la misma esquina, se queda la de más confianza y avisa. R2: junta las esquinas de la misma clase en una carta. R3: avisa si una carta tiene más de 2 esquinas. R4: avisa si sale un 6 o un 9 con confianza menor que 0,6. Con cualquier aviso la app no recomienda y dice "vuelve a enfocar": convierten errores silenciosos en abstenciones. R5 (esquina contradictoria) la probamos y la desactivamos, porque en `s04_001` quitó una Q♥ real.
 
 **¿Por qué "mejor callar que mentir"?**
 El error de mayor impacto es una recomendación equivocada dicha con seguridad: el usuario no puede saber que está mal. Una abstención molesta, pero no engaña.
