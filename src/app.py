@@ -218,7 +218,7 @@ def _css():
     html{background:linear-gradient(180deg,#275A43 0%,#204232 50%,#223C31 100%) no-repeat #204232 !important;min-height:100%}  /* en html: cubre todo el ancho */
     body,gradio-app,.gradio-container{background:transparent !important;color:#D4DED6;font-family:Montserrat,sans-serif}
     body{overflow-x:hidden}
-    .gradio-container{max-width:1240px !important;margin-left:auto !important;margin-right:auto !important}
+    .gradio-container{width:100% !important;max-width:1240px !important;margin-left:auto !important;margin-right:auto !important}  /* width:100%: sin él Gradio lo encoge y el contenido no cuadra con la barra */
     .gradio-container p,.gradio-container li,.gradio-container span,.gradio-container td,h1,h2,h3,label,label span,.block-title,span[data-testid=block-info]{color:#D4DED6}
     label,label span,.block-title{font-weight:700}
     .html-container{padding:0 !important}
@@ -232,9 +232,10 @@ def _css():
     /* --- 1. Barra superior fija a todo el ancho; las pestañas se colocan encima, centradas --- */
     /* fixed y no sticky: Gradio la mete en un bloque de su misma altura y sticky se iba con el scroll, dejando las pestañas sueltas */
     .gradio-container{padding-top:64px !important}  /* hueco de la barra; en body no vale: Gradio lo pisa */
-    #barra-sup{position:fixed;top:0;left:0;z-index:40;width:100vw;margin:0 !important;padding:0 !important;
+    #barra-sup{position:fixed;top:0;left:0;z-index:40;width:100%;margin:0 !important;padding:0 !important;
       background:rgba(34,60,49,.85) !important;backdrop-filter:blur(8px);border-bottom:1px solid rgba(212,222,214,.18) !important;border-radius:0 !important}
-    .barra-sup{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px;padding:0 28px}
+    /* Bordes laterales: la marca y las insignias se alinean con el borde del contenido (contenedor de 1240 px + 32 px de Gradio) */
+    .barra-sup{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px;padding:0 max(32px,calc((100% - 1240px) / 2 + 32px))}
     .marca{display:flex;align-items:center;gap:12px}
     .marca .logo{width:38px;height:38px;flex:none}
     .marca b{display:block;font-size:1.05rem;font-weight:800;color:#D4DED6;line-height:1.1}
@@ -254,7 +255,7 @@ def _css():
 
     /* --- 2. Hero en dos columnas --- */
     #cabecera{background:transparent !important;padding:0 !important;overflow:visible}
-    .hero{display:flex;align-items:center;justify-content:space-between;gap:32px;padding:48px 8px 24px}
+    .hero{display:flex;align-items:center;justify-content:space-between;gap:32px;padding:48px 0 24px}
     .hero-txt{flex:1 1 52%;min-width:0}
     .antetitulo{display:inline-flex;align-items:center;gap:8px;background:#10495A;border:1px solid rgba(152,130,202,.6);border-radius:999px;
       padding:6px 14px;font-size:.68rem;font-weight:700;letter-spacing:.14em;color:#D4DED6 !important;margin-bottom:20px}
@@ -339,7 +340,7 @@ def _css():
 
     /* Cinta de rasgos (marquesina): se para al pasar el ratón */
     /* La pista va en absolute: si no, su ancho (max-content) ensancha toda la página en el móvil */
-    .cinta{position:relative;height:44px;overflow:hidden;margin:18px -8px 4px;border-top:1px solid rgba(212,222,214,.14);border-bottom:1px solid rgba(212,222,214,.14);
+    .cinta{position:relative;height:44px;overflow:hidden;margin:18px 0 4px;border-top:1px solid rgba(212,222,214,.14);border-bottom:1px solid rgba(212,222,214,.14);
       -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
     .cinta-pista{position:absolute;top:0;bottom:0;left:0;display:flex;width:max-content;align-items:center;gap:22px;animation:desplazar 38s linear infinite}
     .cinta:hover .cinta-pista{animation-play-state:paused}
@@ -438,7 +439,7 @@ def _css():
     @media (max-width:640px){
       .gradio-container{padding-left:12px !important;padding-right:12px !important;min-width:0 !important}
       .gradio-container .row,.gradio-container .column{min-width:0 !important;max-width:100% !important}
-      .barra-sup{padding:0 14px;height:56px}
+      .barra-sup{padding:0 16px;height:56px}
       .gradio-container{padding-top:92px !important}  /* barra + cápsula de pestañas */
       .marca small{display:none}
       /* Pestañas debajo del marcador, fijas bajo la barra, centradas */
@@ -585,7 +586,7 @@ def main():
     demo, tema, css = construir(YOLO(args.pesos))
     demo.launch(server_name="0.0.0.0", server_port=args.puerto, theme=tema, css=css, footer_links=[], **ssl,
                 max_file_size="10mb",  # una foto de móvil ocupa menos; evita que una subida enorme tumbe la demo
-                pwa=True, favicon_path=str(ESTATICO / "icono.png"), head=CABECERA_MOVIL + JS_HERO)  # instalable en el móvil
+                pwa=True, favicon_path=str(ESTATICO / "icono.png"), head=CABECERA_MOVIL + CSS_BORDES + JS_HERO)  # instalable en el móvil
 
 
 # Para que, añadida a la pantalla de inicio, se abra a pantalla completa y con los colores de la marca
@@ -608,6 +609,14 @@ CABECERA_MOVIL = f"""
 </script>
 """
 
+
+# Bordes laterales en el móvil. Va en el <head> y no en css=: Gradio mete ese css dentro de .contain
+# y no llega a .main, que es quien pone los 32 px de margen lateral (en 375 px se come casi un 20 % del ancho).
+CSS_BORDES = """
+<style>
+  @media (max-width:640px){ .gradio-container .main{padding-left:16px !important;padding-right:16px !important} }
+</style>
+"""
 
 # Interacción del hero (solo presentación, no toca la detección): barra de progreso, parallax y luz con el puntero
 # y marcador que cuenta hacia arriba. Gradio monta la página después del <head>, así que espera a que exista .hero.
